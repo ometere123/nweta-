@@ -28,3 +28,5 @@ Select frontend as project root, Next.js preset, Node 22. Set public env names f
 - Review Privy auth issuer/audience/key and user wallet recovery; rate limits and privacy controls.
 - Audit contracts and obtain compliance/legal approval before real funds.
 - Complete outstanding integrations listed in docs/STATUS.md.
+
+Recent transfer history reads bounded RPC ranges (up to 10,000 blocks). Configure NEXT_PUBLIC_HISTORY_START_BLOCK if appropriate; implement a durable event indexer for complete cross-device historical receipts before production.
