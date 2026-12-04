@@ -4,7 +4,7 @@ Nweta is an accessibility-first financial application in development. Contributi
 
 ## Before making changes
 
-Read [README.md](README.md), [style.md](style.md), [implementation status](docs/STATUS.md) and [security guidelines](SECURITY.md). Open an issue to discuss substantial architectural changes. Do not assume a public repository grants a license; see [LICENSE.md](LICENSE.md).
+Read [README.md](README.md), [style.md](style.md), [implementation status](docs/STATUS.md) and [security guidelines](SECURITY.md). Open an issue to discuss substantial architectural changes. Contributions to the project's original software are expected to be compatible with its [MIT License](LICENSE); respect third-party license terms. Read [AGENTS.md](AGENTS.md) and [ACCEPTANCE.md](ACCEPTANCE.md) for the engineering mandate and gates.
 
 ## Workflow
 

@@ -8,7 +8,8 @@
 - Added guardian request review, recent on-chain transfer reads and pending approval handling.
 - Added original landing/onboarding illustrations and the Printed Matter design contract.
 - Added camera QR scanning, strict payment-code validation, offline payment guard and PWA service worker.
-- Added product/developer README, contribution guidelines, security reporting guidance and license-status notice.
+- Added product/developer README, contribution guidelines, security reporting guidance and initial license-status notice.
+- Added the owner-authorized MIT license, coding-agent instructions, product and architecture specifications, route/API contract, TapeOut specification, ordered implementation backlog, acceptance gates and test strategy.
 
 The durable indexer, notifications and additional rate-limiting changes from an interrupted engineering session were not committed. No deployment, real-money launch or independent audit is claimed.
 

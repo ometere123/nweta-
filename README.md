@@ -5,6 +5,7 @@
 Nweta is an accessibility-first digital financial application designed to help people send, receive and manage money through familiar languages, currencies and user-controlled financial safeguards.
 
 [![Nweta CI](https://github.com/ometere123/nweta-/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ometere123/nweta-/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-682B35.svg)](LICENSE)
 ![Stage](https://img.shields.io/badge/stage-development%20preview-682B35)
 ![Network](https://img.shields.io/badge/network-X%20Layer-25201D)
 
@@ -301,6 +302,14 @@ See [implementation status](docs/STATUS.md) for limitations and [changelog](CHAN
 | Document | Description |
 | --- | --- |
 | [style.md](style.md) | Visual identity, tokens and interface principles |
+| [AGENTS.md](AGENTS.md) / [CLAUDE.md](CLAUDE.md) | Coding-agent mandate |
+| [PRODUCT.md](PRODUCT.md) | Locked MVP product requirements |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture, trust boundaries and target decisions |
+| [ROUTES.md](ROUTES.md) | Page and API requirements |
+| [CIRCUITS.md](CIRCUITS.md) | TapeOut circuit specification |
+| [IMPLEMENTATION.md](IMPLEMENTATION.md) | Ordered remaining engineering backlog |
+| [ACCEPTANCE.md](ACCEPTANCE.md) | Code-ready, hackathon-ready and production gates |
+| [TESTING.md](TESTING.md) | Test and browser verification standards |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Environment setup and deployment acceptance |
 | [docs/STATUS.md](docs/STATUS.md) | Actual implementation state and known limitations |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Development workflow and pull requests |
@@ -318,7 +327,7 @@ There is no staffed customer-support channel or production financial service at 
 
 ## License
 
-The repository owner has not yet selected a repository-wide license. See the [license status](LICENSE.md). Public visibility alone is not an open-source license; existing file-level notices and third-party license terms remain applicable.
+Nweta is licensed under the [MIT License](LICENSE). Existing file-level notices and third-party license terms remain applicable. See [licensing notes](LICENSE.md). This does not certify the software for real-money use.
 
 ---
 
