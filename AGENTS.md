@@ -1,0 +1,26 @@
+# Nweta — mandatory engineering mandate
+
+Finish the agreed MVP in actual, executable, tested code. Missing credentials are not a reason to omit implementable features. No deployments, funding, real transactions or external configuration without separate owner authorization.
+
+## Read first
+[PRODUCT.md](PRODUCT.md), [ARCHITECTURE.md](ARCHITECTURE.md), [ROUTES.md](ROUTES.md), [CIRCUITS.md](CIRCUITS.md), [IMPLEMENTATION.md](IMPLEMENTATION.md), [ACCEPTANCE.md](ACCEPTANCE.md), [TESTING.md](TESTING.md), [style.md](style.md), [SECURITY.md](SECURITY.md), [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), [docs/STATUS.md](docs/STATUS.md).
+
+## Non-negotiables
+- Exact name Nweta, tagline Money on your terms. No lowercase brand, no punctuation, no green brand palette. No generic AI/fintech templates.
+- Next.js React TypeScript frontend on Vercel; Hono API on Cloudflare Workers; Supabase PostgreSQL, **no D1**. X Layer and USDC settlement; TapeOut must enforce meaningful financial policy.
+- Voice and touch converge on explicit review and user-controlled authorization. AI never signs or independently transfers funds.
+- Separate indicative currency display/entry from actual USDC settlement. No fictional fiat balances, bank payouts or off-ramps.
+- Never trust client-supplied authorization booleans, quotes or HTTP success as evidence of settlement. No alternate calls, allowances, recovery or upgrade paths may silently bypass policy. No admin custody.
+- No private keys, seeds, secrets or financial data in Git, fixtures, public env or logs. Use encrypted local deployment keystores later. Live mode defaults false.
+- Future fiat ramps, remittances, savings and merchant/institutional features are outside MVP.
+
+## Workflow
+1. Inspect current Git state, routes, contracts, migrations and CI; preserve working code and unrelated changes. Establish baseline using TESTING.md.
+2. Work through P0/P1 in IMPLEMENTATION.md in dependency order. Verify official provider ABI/SDK compatibility; use gated, testable adapters when external credentials are unavailable.
+3. Refactor Experience.tsx into route-specific components, feature modules, hooks and typed services without losing functionality. Complete every MVP route and all loading/empty/error/pending/success states.
+4. Follow style.md: editorial, accessible, deliberately composed; use one or two licensed documentary/editorial images, not generic templates. Research Framer and reference libraries, capture real browser screenshots at desktop/tablet/mobile, critique and fix genuine defects.
+5. Implement migrations, tests, provider configuration, rejection paths and secure defaults. Commit lockfiles. Use small reviewable commits and feature branches when collaborating; never force-push shared branches.
+6. Update docs/STATUS.md, README, CHANGELOG, configuration examples and backlog alongside code. Record exact test results and remaining gaps. Never claim live integration, independent audit or accessibility conformance from mocks.
+7. Complete ACCEPTANCE.md code-ready gates. External activation and production approval remain separate. Report branch/commit, changed files, commands, pass/fail results and blockers.
+
+A feature is code-ready only when implementation, configuration interface, authorization, failure states, tests and documentation exist. A disabled route or scaffold alone is not completion.

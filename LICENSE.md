@@ -1,7 +1,3 @@
-# License status
+# Licensing
 
-No repository-wide license has been selected by the repository owner at the time this notice was written.
-
-This notice is informational; it is not a grant of permission to use, modify or distribute the repository. Public repository visibility does not by itself make a project open source. Existing file-specific license notices (including SPDX notices) and third-party license terms remain applicable.
-
-The repository owner must select and approve the appropriate license before this notice is replaced with the corresponding license text.
+Nweta's original software and documentation are released under the [MIT License](LICENSE), authorized by the repository owner. Existing file-specific notices and third-party terms remain applicable. MIT permits copying, modification, redistribution, sublicensing and commercial use subject to retaining the copyright and permission notice. It does not grant rights in third-party assets or certify this software for financial use. Record font, image and component provenance and licensing before bundling assets.
