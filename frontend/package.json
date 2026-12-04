@@ -6,7 +6,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "playwright test"
+    "test": "playwright test",
+    "test:unit": "tsx --test tests/*.unit.ts"
   },
   "dependencies": {
     "next": "^16.0.0",
@@ -15,7 +16,9 @@
     "@privy-io/react-auth": "^3.0.0",
     "viem": "^2.38.0",
     "decimal.js": "^10.6.0",
-    "qrcode.react": "^4.2.0"
+    "qrcode.react": "^4.2.0",
+    "@zxing/browser": "^0.1.5",
+    "@zxing/library": "^0.21.3"
   },
   "devDependencies": {
     "typescript": "^5.9.0",
@@ -23,6 +26,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@playwright/test": "^1.56.0",
-    "@axe-core/playwright": "^4.10.2"
+    "@axe-core/playwright": "^4.10.2",
+    "tsx": "^4.20.0"
   }
 }
