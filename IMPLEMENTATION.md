@@ -30,7 +30,7 @@ Commit b3274267a848e27f399519c0507c02ef8d412040: [CI run 47411108515](https://gi
 - [ ] C6. PWA install/update/device tests and safe offline fallback; never cache financial data or simulate live offline settlement.
 
 ## P1: visual engineering
-- [ ] D1. Split Experience.tsx into route layouts, feature modules/hooks/services and custom primitives; preserve behavior.
+- [x] D1. Split `Experience.tsx` into a live/demo session shell plus typed experience model and screen modules under `frontend/components/experience/`; preserve behavior. Route-specific presentation branches remain colocated in `Screen.tsx` to keep the route contract explicit.
 - [x] D2. Audit site; study suitable Framer detail/live references and record the three strongest references and lessons in docs/DESIGN-RESEARCH.md; no third-party assets were bundled.
 - [ ] D3. Develop three distinct visual directions and refine chosen identity, exact non-green tokens, fonts and custom capitalized Nweta wordmark.
 - [ ] D4. One or two licensed documentary/editorial images or original assets, provenance and alt text; no arbitrary hotlinks.

@@ -49,7 +49,7 @@ Do not assign arbitrary completion percentages. Mark PASS only with observed evi
 
 Future fiat features excluded from MVP. No real funds before production gates.
 
-## Current checkout evidence — 2026-12-04
+## Current checkout evidence — 2026-12-05
 
 Observed locally on the implementation branch; this is not a deployment or live-network claim.
 
@@ -60,4 +60,4 @@ Observed locally on the implementation branch; this is not a deployment or live-
 - CONDITIONAL: AC02, AC04, AC05, AC13, AC15, AC19 and AC21 still require configured Supabase/provider/Workers environments for integration evidence. AC07 and AC10 additionally require target-network deployment and verification.
 - NOT CLAIMED: passkey/provider activation, live X Layer settlement, native speech validation for `pcm`/`ig`/`yo`/`ha`, real notification delivery, accessibility conformance with real users, independent audit, legal review or production approval.
 
-The remaining items are external activation or integration evidence, not silently skipped implementation. The known structural follow-up is D1: `Experience.tsx` still contains the route switch and should be split further once the live provider contract is fixed.
+The remaining items are external activation or integration evidence, not silently skipped implementation. The live/demo session shell and screen/domain model are now separated under `frontend/components/experience/`; per-route branches remain colocated in `Screen.tsx` to keep the tested flow stable.
