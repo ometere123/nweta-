@@ -8,4 +8,3 @@ export type Data={displayName?:string;currency:string;language:string;large:bool
 export const initial:Data={currency:"NGN",language:"en",large:false,audio:false,balance:150,limit:100,single:50,spent:0,guardian:"",contacts:[{name:"Amara",address:"0x1111111111111111111111111111111111111111"},{name:"Chidi",address:"0x2222222222222222222222222222222222222222"}],items:[]};
 export const disabled=async()=>{throw Error("Live payments are not configured")};
 export const demo:Session={approvePayment:disabled,live:false,ready:true,login:()=>{},logout:()=>{},provision:disabled,send:disabled,write:disabled,access:async()=>null};
-
