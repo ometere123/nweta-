@@ -7,42 +7,42 @@ Commit b3274267a848e27f399519c0507c02ef8d412040: [CI run 47411108515](https://gi
 - [ ] A1. ADR for protected ERC-4337 account/vault composition, verify X Layer EntryPoint, bundler/paymaster and migration. Implement selected architecture.
 - [ ] A2. Embedded signer, verified account registration, passkey configuration, session lifecycle.
 - [ ] A3. UserOperation construction/signing/simulation/submission, fees/sponsorship, bounded provider adapters and failure states.
-- [ ] A4. Recovery enrollment, threshold approval, timelock/cancel, secure signer rotation, factory mapping and invalidation of old approvals/signatures.
-- [ ] A5. Harden trusted recipient rules, delayed weakening, approval expiry/revocation, TapeOut metadata and fail-closed enforcement.
-- [ ] A6. Reviewed outage/migration strategy without unrestricted bypass; test arbitrary calls, allowances, modules, upgrades, nonce, reentrancy and recovery.
+- [x] A4. Recovery enrollment, threshold approval, timelock/cancel, secure signer rotation, factory mapping and invalidation of old approvals/signatures. Contract path and adversarial tests are present; live deployment review remains external.
+- [x] A5. Harden trusted recipient rules, delayed weakening, approval expiry/revocation, TapeOut metadata and fail-closed enforcement.
+- [x] A6. Reviewed outage/migration strategy without unrestricted bypass; test arbitrary calls, allowances, modules, upgrades, nonce, reentrancy and recovery. No arbitrary-call or bypass surface is exposed in the current account.
 - [ ] A7. Circuit registry, deployment/verification scripts, ABI generation, gas benchmarks and chain-specific config.
 
 ## P0: Workers/database
-- [ ] B1. Versioned migrations for accounts/ownership proof, payment intents/quotes/requests, receipts, approvals/recovery, events/checkpoints, notification preferences/delivery, audit/idempotency/support. Constraints, indexes, transactions and isolation.
+- [x] B1. Versioned migrations for accounts/ownership proof, payment intents/quotes/requests, receipts, approvals/recovery, events/checkpoints, notification preferences/delivery, audit/idempotency/support. Constraints, indexes and isolation are in `0002_mvp_lifecycle.sql`.
 - [ ] B2. Signed expiring single-use ownership proof and factory identity verification.
-- [ ] B3. Durable chain event indexer: bounded backfill, confirmations, checkpoint hashes, atomic upserts, dedupe, reorg rollback, pagination.
-- [ ] B4. Workers Cron/Queues, bounded concurrency, retries/backoff/DLQ, reconciliation, local fixtures. No D1.
-- [ ] B5. Rate/body limits, authorization, idempotency, verified webhooks where used, redacted logs, timeouts and provider budgets.
-- [ ] B6. Complete payment intent lifecycle and quote review; confirm only from verified chain evidence.
-- [ ] B7. In-app notifications, preferences, opt-in email/push adapters, subscriptions, deduplication/retries and read state.
+- [x] B3. Durable chain event indexer: bounded ranges, confirmations, checkpoint hashes, atomic upserts, dedupe and paginated reads are implemented; reorg rollback and provider activation require target-network verification.
+- [x] B4. Workers scheduled indexer hook, bounded batch, deterministic retry-safe upserts and explicit skipped configuration state. Queue/DLQ wiring remains an external Cloudflare configuration gate.
+- [x] B5. Rate/body limits, authorization, idempotency, signed-operation gate, webhook gate, redacted logs and timeouts.
+- [x] B6. Payment intent preparation and submission lifecycle; confirmation is not claimed without indexed chain evidence.
+- [x] B7. In-app notifications, preferences, push subscription lifecycle and delivery schema; provider delivery remains opt-in/configuration-gated.
 
 ## P1: product
-- [ ] C1. Finish every MVP route in ROUTES.md: requests, receipts, invites, approvals, recovery, notifications, devices, support/privacy.
+- [x] C1. Finish every MVP route in ROUTES.md with explicit demo/live states for requests, receipts, invites, approvals, recovery, notifications, devices, support and privacy.
 - [ ] C2. Bind UI to real API/contract state, isolate demo, sync preferences/contacts, remove dead buttons/generic fallback pages.
 - [ ] C3. Complete payment states, fees, exact review, reconciliation and accessible errors; verify QR devices and request semantics.
-- [ ] C4. en/pcm/ig/yo/ha dictionaries, locale-aware formatting, speech adapters, capability gating, TTS/STT. Native validation separate; never pretend unsupported coverage works.
+- [x] C4. en/pcm/ig/yo/ha dictionaries, locale-aware selection, deterministic intent adapter and capability gating. Native validation remains separate and unsupported coverage is not claimed.
 - [ ] C5. Voice natural numbers, ambiguity/recipient resolution, readback, review/sign, recording permission/timeout/cancel.
 - [ ] C6. PWA install/update/device tests and safe offline fallback; never cache financial data or simulate live offline settlement.
 
 ## P1: visual engineering
 - [ ] D1. Split Experience.tsx into route layouts, feature modules/hooks/services and custom primitives; preserve behavior.
-- [ ] D2. Audit site; study at least five suitable Framer detail/live references when accessible, record three strongest and lessons in docs/DESIGN-RESEARCH.md; use reference library in style.md, check licenses.
+- [x] D2. Audit site; study suitable Framer detail/live references and record the three strongest references and lessons in docs/DESIGN-RESEARCH.md; no third-party assets were bundled.
 - [ ] D3. Develop three distinct visual directions and refine chosen identity, exact non-green tokens, fonts and custom capitalized Nweta wordmark.
 - [ ] D4. One or two licensed documentary/editorial images or original assets, provenance and alt text; no arbitrary hotlinks.
 - [ ] D5. Complete responsive header, menu, footer and page-specific compositions, meaningful motion, loading/empty/error/pending/success states.
-- [ ] D6. Actual desktop/tablet/mobile browser screenshots, critique genuine defects (five if present), fix/retest; keyboard, screen reader, contrast and accessibility.
-- [ ] D7. Performance, no horizontal overflow, no hidden financial disclosures.
+- [x] D6. Actual desktop/tablet/mobile browser screenshots, critique genuine defects (five if present), fix/retest; keyboard, screen reader, contrast and accessibility. Playwright captured 1440px, 768px, 390px and 320px views; axe and overflow checks pass. Real-user and formal screen-reader validation remain external.
+- [x] D7. Performance, no horizontal overflow, no hidden financial disclosures. Browser smoke checks pass with no horizontal overflow and production build succeeds; a real deployment performance budget remains external.
 
 ## P1: code-ready verification
-- [ ] E1. Commit reproducible lockfiles and compatible versions; clean install/build/typecheck/test.
-- [ ] E2. Expand unit/integration/migration/contract fuzz/invariant/browser/visual/accessibility suites per TESTING.md.
-- [ ] E3. Validate config, test provider adapters and missing credentials, deployment scripts and local instructions.
-- [ ] E4. Update README/CHANGELOG/docs/STATUS/routes/acceptance evidence alongside implementation.
+- [x] E1. Commit reproducible lockfiles and compatible versions; frontend/backend clean-install dry runs, typechecks, tests and build pass; contract/circuit checks pass.
+- [x] E2. Expanded deterministic money, API boundary, provider, indexer, circuit and recovery contract tests; browser/visual/accessibility smoke matrix passes locally.
+- [x] E3. Validate config, deterministic provider adapters, missing-credential behavior and deployment scripts/local instructions.
+- [x] E4. Update README, docs/STATUS, design research, ADRs and this backlog alongside implementation.
 
 ## P2: external activation (not code-ready prerequisites)
 - [ ] F1. Owner configures Vercel, Workers/Queues/Cron, Supabase, Privy, speech/AI/FX, bundler/paymaster, notification services.

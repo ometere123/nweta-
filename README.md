@@ -39,12 +39,12 @@ Nweta is not currently a bank account, fiat exchange, remittance service or regu
 | Currency abstraction | NGN, USD, GBP, EUR and GHS presentation; indicative FX and six-decimal USDC settlement calculations |
 | Financial protection | Daily and per-payment limits, optional trusted approval, delayed policy changes and replay protection |
 | TapeOut integration | Six-NAND-gate authorization circuit, circuit fingerprint checks and processor adapter |
-| Transaction activity | Local receipts and bounded recent X Layer transfer reads; full durable history is outstanding |
-| Account experience | Privy integration, preferences, contacts and protected account provisioning |
+| Transaction activity | Supabase-backed intent/receipt schema and a confirmation-aware Worker indexer; live RPC indexing remains configuration-gated |
+| Account experience | Privy integration, preferences, contacts, signed ownership-challenge contract and delayed guardian recovery paths |
 | QR payments | Camera scanning, chain and token validation, manual code entry fallback |
 | Accessibility | Adjustable text, spoken details, keyboard navigation and reduced-motion styling; formal audit remains outstanding |
 | PWA | Installation controls, public-asset caching and offline guard; financial pages and API responses are not cached |
-| Developer playground | Local truth-table demonstration and a configured on-chain read-only evaluation path |
+| Developer playground | Local truth-table demonstration and a configured on-chain read-only evaluation path with fingerprint checks |
 
 Some routes are still incomplete, and external integrations have not been exercised end to end. See [implementation status](docs/STATUS.md).
 
@@ -83,7 +83,7 @@ cd nweta-
 (cd backend && npm install)
 ```
 
-The applications have independent package manifests. Use the lockfiles once they are committed; the current development setup uses npm install.
+The applications have independent package manifests and committed npm lockfiles. Use `npm ci` for reproducible installs.
 
 ### 2. Configure local files
 
@@ -231,8 +231,14 @@ Do not commit `.env.local`, `.dev.vars`, private keys, seed phrases or deploymen
 | POST | `/v1/voice/transcribe` | Required |
 | POST | `/v1/voice/interpret` | Required |
 | POST | `/v1/tapeout/evaluate` | Required |
+| POST | `/v1/payments/prepare` | Required; idempotency key |
+| POST | `/v1/payments/submit` | Required; live configuration and signed UserOperation |
+| GET | `/v1/payments/:id` and `/v1/transactions` | Required |
+| GET / POST / PATCH | `/v1/requests*`, `/v1/receipts/*`, `/v1/notifications*` | Required |
+| GET / POST | `/v1/safety/*`, `/v1/recovery*` | Required |
+| GET | `/v1/public/pay/:token`, `/v1/public/receipt/:token` | Public, expiring scoped token |
 
-The quote and circuit endpoints are not transfer-authorization services. Only authenticated contract execution can move vault funds.
+The quote and circuit endpoints are not transfer-authorization services. Payment preparation creates a server-bound review intent; only authenticated contract/UserOperation execution can move vault funds. Demo mode rejects live submission and never moves funds.
 
 ## Repository structure
 
@@ -262,9 +268,9 @@ nweta-/
 Run from the repository root. Commands below do not require production credentials.
 
 ```bash
-(cd frontend && npm run typecheck && npm run test:unit && npm run build)
+(cd frontend && npm ci && npm run typecheck && npm run test:unit && npm run build)
 (cd frontend && npx playwright install chromium && npm test)
-(cd backend && npm run typecheck && npm test)
+(cd backend && npm ci && npm run typecheck && npm test)
 node scripts/check-circuit.mjs
 (cd contracts && forge test -vv)
 ```
@@ -288,10 +294,10 @@ Follow the detailed [deployment guide](docs/DEPLOYMENT.md). Do not use mainnet f
 
 ## Roadmap and status
 
-**Current stage:** development preview, not an audited financial service.
+**Current stage:** code-ready development preview, not an audited or activated financial service.
 
-- **Core implemented:** consumer and developer interfaces, demo payments, protected vault and TapeOut adapter, configured live integration paths, QR scanner, PWA and automated tests.
-- **MVP completion:** ERC-4337/gas sponsorship, secure account recovery, persistent event indexing and reorg reconciliation, notifications, rate limiting, validated multilingual support, complete secondary routes, production-quality frontend refactoring and visual verification.
+- **Core implemented:** consumer and developer interfaces, demo payments, protected vault and TapeOut adapter, deterministic provider gates, QR scanner, PWA, recovery contract path, durable lifecycle schema, idempotent payment preparation, notification preferences, public scoped-link APIs, scheduled indexer and automated tests.
+- **External activation still required:** verified X Layer processor/account deployment, real ERC-4337 EntryPoint/bundler/paymaster choice, Supabase/Workers/Vercel/Privy credentials, provider acceptance, real multilingual speaker validation, browser screenshots/manual accessibility review, independent audit and legal/privacy approval.
 - **Pre-release gates:** deployed network/provider tests, reproducible dependency locks, independent contract audit, privacy and legal review, accessibility testing with users.
 - **Future financial integrations:** fiat deposits and withdrawals, local bank/mobile-money rails and remittance corridors.
 

@@ -1,0 +1,22 @@
+import {expect, test} from "@playwright/test";
+
+const captures = [
+  {name: "desktop", width: 1440, height: 900},
+  {name: "tablet", width: 768, height: 1024},
+  {name: "mobile", width: 390, height: 844},
+  {name: "narrow", width: 320, height: 844},
+];
+
+test("capture key Nweta states", async ({page}) => {
+  for (const capture of captures) {
+    await page.setViewportSize({width: capture.width, height: capture.height});
+    await page.goto("/");
+    await expect(page.getByRole("heading", {name: /Money should/})).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({path: `test-results/nweta-${capture.name}-landing.png`, fullPage: true});
+    await page.goto("/app/send/review");
+    await expect(page.getByRole("heading", {name: /Is everything correct/})).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({path: `test-results/nweta-${capture.name}-review.png`, fullPage: true});
+  }
+});

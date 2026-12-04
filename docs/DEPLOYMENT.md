@@ -11,10 +11,10 @@ Use the official X Layer deployment registry to obtain processor address and cha
 Generate a dedicated encrypted Foundry keystore locally: cast wallet new ~/.foundry/keystores. Never export or commit a raw private key. Use an interactive keystore password prompt. Fund only the demo network account with the minimum gas needed. Export EXPECTED_CHAIN_ID, TAPEOUT_PROCESSOR_ADDRESS, TAPEOUT_CIRCUIT_ID, USDC_ADDRESS and XLAYER_RPC_URL (verified network and token addresses only). Run from contracts: forge script script/Deploy.s.sol:Deploy --rpc-url "$XLAYER_RPC_URL" --account nweta-deployer --broadcast (replace account with generated keystore name; dry run without --broadcast first). Record verified addresses; verify on explorer. No production seed phrase or private key should enter the frontend, Workers or Supabase.
 
 ## 4. Supabase
-Create project and apply supabase/migrations/0001_init.sql using Supabase CLI or SQL editor. No D1. Backend service key only in Workers secrets.
+Create project and apply `supabase/migrations/0001_init.sql` and `0002_mvp_lifecycle.sql` in order using Supabase CLI or SQL editor. No D1. Backend service key only in Workers secrets. The Worker owns application writes after verifying the Privy subject.
 
 ## 5. Cloudflare Workers
-Set ALLOWED_ORIGIN to exact frontend domain. Set all secrets from backend/.dev.vars.example via wrangler secret put NAME (never commit). Set chain ID as non-secret var. Configure Cloudflare edge rate limits for auth, voice, quotes and public rates before external access. Set provider usage budgets and maximum request body limits. Deploy with npm run deploy. Verify /health, CORS, auth rejection, data isolation, FX and circuit endpoints.
+Set ALLOWED_ORIGIN to exact frontend domain. Set all secrets from backend/.dev.vars.example via wrangler secret put NAME (never commit). Set chain ID as non-secret var. Configure the scheduled indexer cron and Cloudflare edge rate limits for auth, voice, quotes and public rates before external access. Set provider usage budgets and maximum request body limits. Keep LIVE_ENABLED=false until the external gates pass. Deploy with npm run deploy. Verify /health, CORS, auth rejection, data isolation, FX, payment-live rejection and circuit endpoints.
 
 ## 6. Vercel
 Select frontend as project root, Next.js preset, Node 22. Set public env names from frontend/.env.example. Start NEXT_PUBLIC_LIVE_ENABLED=false. Verify preview UI. Configure Privy allowed origins, user-controlled embedded signer, X Layer chain and recovery. Check compatibility of actual wallet SDK and chain. Users need OKB for gas unless compatible sponsorship is separately implemented. Set live enabled only after all payment tests pass. Vercel serves UI; Workers hosts private API. Do not place API keys in public frontend env.
@@ -28,5 +28,7 @@ Select frontend as project root, Next.js preset, Node 22. Set public env names f
 - Review Privy auth issuer/audience/key and user wallet recovery; rate limits and privacy controls.
 - Audit contracts and obtain compliance/legal approval before real funds.
 - Complete outstanding integrations listed in docs/STATUS.md.
+
+The deterministic FX, intent and UserOperation adapters are for local tests only. Before live mode, configure USDC_ADDRESS, INDEXER_START_BLOCK, INDEXER_CONFIRMATIONS, BUNDLER_URL, PAYMASTER_URL and provider secrets from `backend/.dev.vars.example`; never put those values in Git.
 
 Recent transfer history reads bounded RPC ranges (up to 10,000 blocks). Configure NEXT_PUBLIC_HISTORY_START_BLOCK if appropriate; implement a durable event indexer for complete cross-device historical receipts before production.

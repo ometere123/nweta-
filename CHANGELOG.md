@@ -11,6 +11,13 @@
 - Added product/developer README, contribution guidelines, security reporting guidance and initial license-status notice.
 - Added the owner-authorized MIT license, coding-agent instructions, product and architecture specifications, route/API contract, TapeOut specification, ordered implementation backlog, acceptance gates and test strategy.
 
-The durable indexer, notifications and additional rate-limiting changes from an interrupted engineering session were not committed. No deployment, real-money launch or independent audit is claimed.
+The initial baseline did not contain a durable indexer or notification lifecycle. The current unreleased work adds code-ready schema, adapters and safe configuration gates. No deployment, real-money launch or independent audit is claimed.
 
 See [Git history](https://github.com/ometere123/nweta-/commits/main/) for exact commits and [CI history](https://github.com/ometere123/nweta-/actions) for actual test results.
+## Unreleased
+
+- Added versioned lifecycle migrations for account ownership, quotes/intents, requests, receipts, safety, recovery, indexing, notifications, idempotency, audit and support.
+- Added deterministic provider boundaries and safe live-mode gates for FX, intent parsing and UserOperations.
+- Added Worker rate/body limits, request IDs, scoped resource queries, payment preparation/submission, public expiring links, recovery/approval/notification/support routes and a scheduled bounded indexer.
+- Hardened the protected account with delayed guardian-threshold recovery, factory owner rotation, policy cancellation and regression tests for bypass attempts.
+- Added reviewed locale dictionaries/capability flags, recovery/request/notification/support UI routes and visual research notes.
