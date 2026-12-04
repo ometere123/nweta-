@@ -1,0 +1,1 @@
+export type Env={ALLOWED_ORIGIN:string;PRIVY_APP_ID:string;PRIVY_VERIFICATION_KEY:string;SUPABASE_URL:string;SUPABASE_SERVICE_ROLE_KEY:string;OPENAI_API_KEY:string;OPEN_EXCHANGE_RATES_APP_ID:string;XLAYER_RPC_URL:string;TAPEOUT_PROCESSOR_ADDRESS:string;TAPEOUT_CIRCUIT_ID:string;CHAIN_ID:string};export type Context={Bindings:Env;Variables:{subject:string}};

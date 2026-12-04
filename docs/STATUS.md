@@ -1,0 +1,8 @@
+# Implementation status and limits
+Source implementation: React interface, demo payment ledger, currency selection, contact entry, typed and microphone intent workflow, QR deposit address, local receipts, protected-vault client, Worker API for auth, profile, contacts, rates, quotes, speech and circuit read, SQL migration, Solidity policy adapter and vault, tests and CI. Original SVG on landing/welcome; no third-party imagery bundled.
+
+Not verified until CI or local build: npm dependency resolution, Next build, browser tests, Foundry compile/test. No deployment, provider keys or real settlement.
+
+Not yet complete: actual passkey configuration, gas sponsorship/ERC-4337, cross-device history and profile synchronization, on-chain incoming transfer indexing, trusted guardian UI approval and share links, real QR camera scanning, validated multilingual speech/text, offline installable PWA service worker, notifications, scheduled reconciliation, legal terms, production privacy and rate limits. Several secondary routes intentionally display honest unavailable states. Future fiat on/off ramps not implemented.
+
+Security tradeoffs: vault has fixed owner and adapter, no bypass withdrawal; processor outage can lock money; no emergency exit or recovery implementation. Default USDC daily 100, per-payment 50; policy updates delayed 24h. This is a demo candidate not a custody-ready audited product. Do not send unsupported assets. Guardian can approve exact digest, not initiate payment. Local transaction cache is not authoritative. FX quotes are indicative, not guaranteed fiat rates or price oracles. No actual fee sponsor. English only until validated.

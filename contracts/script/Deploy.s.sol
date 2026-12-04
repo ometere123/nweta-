@@ -1,0 +1,5 @@
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28;
+import "../src/NwetaAccount.sol";
+interface VmDeploy{function envAddress(string calldata) external returns(address);function envUint(string calldata) external returns(uint256);function startBroadcast() external;function stopBroadcast() external;}
+contract Deploy {VmDeploy constant vm=VmDeploy(address(uint160(uint256(keccak256("hevm cheat code")))));function run() external returns(TapeOutAdapter adapter,NwetaAccountFactory factory){require(block.chainid==vm.envUint("EXPECTED_CHAIN_ID"),"Wrong network");address cpu=vm.envAddress("TAPEOUT_PROCESSOR_ADDRESS");uint256 id=vm.envUint("TAPEOUT_CIRCUIT_ID");address token=vm.envAddress("USDC_ADDRESS");require(cpu.code.length>0&&token.code.length>0,"Missing deployed contracts");vm.startBroadcast();adapter=new TapeOutAdapter(cpu,id);factory=new NwetaAccountFactory(token,adapter);vm.stopBroadcast();}}
