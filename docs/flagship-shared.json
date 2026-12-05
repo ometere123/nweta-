@@ -1,0 +1,172 @@
+{
+  "profile": "exact uint32 micro-USDC",
+  "primitives": {
+    "compare": {
+      "id": "Compare32",
+      "fields": [
+        [
+          "amount",
+          32
+        ],
+        [
+          "limit",
+          32
+        ]
+      ],
+      "nIn": 64,
+      "nOut": 1,
+      "nState": 0,
+      "gateCount": 157,
+      "netlistSha256": "8c05897e93036a4b3414e588e6cfe2a35a6b2331f169a2d499c6086a29274a3f"
+    },
+    "sum": {
+      "id": "SumLimit32",
+      "fields": [
+        [
+          "used",
+          32
+        ],
+        [
+          "amount",
+          32
+        ],
+        [
+          "limit",
+          32
+        ]
+      ],
+      "nIn": 96,
+      "nOut": 1,
+      "nState": 0,
+      "gateCount": 444,
+      "netlistSha256": "78193a6cd24188a28712a359f0ce2c53eca8807b9d180256c9db062755a7dba7"
+    },
+    "repeat": {
+      "id": "C07",
+      "fields": [
+        [
+          "seen",
+          1
+        ],
+        [
+          "cleared",
+          1
+        ]
+      ],
+      "nIn": 2,
+      "nOut": 1,
+      "nState": 0,
+      "gateCount": 6,
+      "netlistSha256": "5e742fe94ae5e56aba064b239ac15da74fb992b936451dc4e2e7f31dcc5cc069"
+    },
+    "brake": {
+      "id": "C08",
+      "fields": [
+        [
+          "violation",
+          1
+        ],
+        [
+          "reset",
+          1
+        ]
+      ],
+      "nIn": 2,
+      "nOut": 1,
+      "nState": 1,
+      "gateCount": 10,
+      "netlistSha256": "fe71bdf4b13a9269defb68829463ca4531cace22d6041849aa1c19018a0a0e98"
+    }
+  },
+  "rootTemplate": {
+    "id": "R02-shared",
+    "fields": [
+      [
+        "used",
+        32
+      ],
+      [
+        "amount",
+        32
+      ],
+      [
+        "allowance",
+        32
+      ],
+      [
+        "delegated",
+        1
+      ],
+      [
+        "now",
+        32
+      ],
+      [
+        "starts",
+        32
+      ],
+      [
+        "ends",
+        32
+      ],
+      [
+        "seen",
+        1
+      ],
+      [
+        "cleared",
+        1
+      ],
+      [
+        "violation",
+        1
+      ],
+      [
+        "reset",
+        1
+      ]
+    ],
+    "nIn": 197,
+    "nOut": 2,
+    "nState": 1,
+    "gateCount": 790,
+    "netlistSha256": "0dd2e437feeab41c1055434c662cfe74e95b49efe7508edb09cab21648f9dca9",
+    "refs": [
+      "brake",
+      "sum",
+      "compare",
+      "compare",
+      "repeat"
+    ],
+    "bindings": {
+      "compare": {
+        "processor": "0x00000000000000000000000000000000000000aa",
+        "id": 1
+      },
+      "sum": {
+        "processor": "0x00000000000000000000000000000000000000aa",
+        "id": 2
+      },
+      "repeat": {
+        "processor": "0x00000000000000000000000000000000000000aa",
+        "id": 3
+      },
+      "brake": {
+        "processor": "0x00000000000000000000000000000000000000aa",
+        "id": 4
+      }
+    },
+    "outputBits": [
+      "compositeAllowed",
+      "brakeAllows"
+    ],
+    "stateBits": [
+      "brakeLatched"
+    ]
+  },
+  "publication": {
+    "nand": 632,
+    "latch": 1,
+    "circuits": 5
+  }
+}

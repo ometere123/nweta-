@@ -1,5 +1,7 @@
 # Circuit efficiency and deployment options
 
+The preferred two-output shared-arithmetic option is integrated into the hardened account. [Measured account-level fork results](RELEASE-CANDIDATE.md#shared-arithmetic-rehearsal) supersede the earlier direct-processor figures for whole-payment budgeting. The earlier option comparison below remains useful for matching workloads.
+
 ## What Fusebox’s budget covered
 
 At Fusebox revision `ee7dfb54371922db4c2e8d8c51c2ab94b18dc7d5`, the launch script uses 0.0327 OKB and 0.30 USDT0 as fork-wallet starting balances, and labels the OKB amount the real budget. The script registers four circuits. The original deployment manifest lists IDs 15–18, totaling 243 NAND and one LATCH. At the OrderGuard rates used below, buying those transistors in two calls and paying four tape-out fees would cost 0.03092 OKB before gas. The 0.30 USDT0 is a separate token balance for the demonstration, including payment and fee activity. IDs 21–25 were added later. The nine-circuit inventory totals 380 NAND and three LATCH. [Launch script](https://github.com/0xdopewilly/fusebox/blob/ee7dfb54371922db4c2e8d8c51c2ab94b18dc7d5/contracts/script/launch.sh) · [Deployment manifest](https://github.com/0xdopewilly/fusebox/blob/ee7dfb54371922db4c2e8d8c51c2ab94b18dc7d5/deployments/xlayer-mainnet.json) · [Later deployment status](https://github.com/0xdopewilly/fusebox/blob/ee7dfb54371922db4c2e8d8c51c2ab94b18dc7d5/docs/STATUS.md)

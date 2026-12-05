@@ -14,23 +14,34 @@ contract TestPolicyCPU {
     bool public bad;
     bool public unavailable;
     bool public oversizedMetadata;
+    uint8 public rootMutation;
+    function setRootMutation(uint8 x) external {rootMutation=x;}
     function setBad(bool x) external {bad=x;}
     function setUnavailable(bool x) external {unavailable=x;}
     function setOversizedMetadata(bool x) external {oversizedMetadata=x;}
     function isCPU(address a) external view returns(bool){return a==address(this);}
     function circuitInfo(uint256 id) external pure returns(uint32,uint32,uint32,uint32){
+        if(id==6)return(96,1,0,444);
+        if(id==7)return(64,1,0,157);
+        if(id==8)return(197,2,1,790);
+        if(id==9)return(2,1,0,1);
         if(id==1||id==2)return (96,1,0,1);if(id==3)return(76,1,0,1);if(id==4)return(2,1,1,1);return(197,1,1,1);
     }
-    function netlist(uint256) external view returns(bytes memory){
+    function ref(uint64 id,uint8 pins) private view returns(bytes memory){
+        return abi.encodePacked(bytes1(0x02),address(this),id,pins,uint8(1),new bytes(uint256(pins)*3));
+    }
+    function netlist(uint256 id) external view returns(bytes memory){
         if(oversizedMetadata)return new bytes(24_001);
+        if(id==8)return bytes.concat(ref(4,2),ref(6,96),ref(7,64),ref(7,64),ref(9,2));
         return hex"00000000000000";
     }
     function num(bytes memory b,uint256 off,uint256 n) public pure returns(uint256 v){for(uint256 i;i<n;i++)if(((uint8(b[(off+i)/8])>>((off+i)%8))&1)==1)v|=1<<i;}
     function eval(uint256 id,bytes calldata b) external view returns(bytes memory){
         require(!unavailable);
         bool yes;
-        if(id==1)yes=num(b,0,32)+num(b,32,32)<=num(b,64,32);
+        if(id==1||id==6)yes=num(b,0,32)+num(b,32,32)<=num(b,64,32);
         else if(id==2)yes=num(b,32,32)+num(b,64,32)<=num(b,0,32);
+        else if(id==7)yes=num(b,0,32)<=num(b,32,32);
         else yes=num(b,0,32)<=num(b,32,32)||num(b,64,8)>=1;
         return abi.encodePacked(yes!=bad?bytes1(0x01):bytes1(0));
     }
@@ -39,7 +50,15 @@ contract TestPolicyCPU {
         if(id==4){locked=num(b,0,1)==1||(prior[0]==0x01&&num(b,1,1)==0);yes=!locked;}
         else {locked=num(b,195,1)==1||prior[0]==0x01;
             yes=!locked&&num(b,0,32)+num(b,32,32)<=num(b,64,32)&&num(b,96,1)==1&&num(b,97,32)>=num(b,129,32)&&num(b,97,32)<=num(b,161,32)&&(num(b,193,1)==0||num(b,194,1)==1);}
-        return(abi.encodePacked(locked?bytes1(0x01):bytes1(0)),abi.encodePacked(yes!=bad?bytes1(0x01):bytes1(0)));
+        uint8 out=yes!=bad?1:0;
+        uint8 next=locked?1:0;
+        if(id==8){
+            out|=locked?0:2;
+            if(rootMutation==1)out^=1;
+            if(rootMutation==2)out^=2;
+            if(rootMutation==3)next^=1;
+        }
+        return(abi.encodePacked(next),abi.encodePacked(out));
     }
 }
 contract PolicyAccountTest {
@@ -74,6 +93,44 @@ contract PolicyAccountTest {
         require(account.execute(intent(10)));
         NwetaPolicyAccount.Intent memory p=agentIntent(20);vm.prank(AGENT);require(account.execute(p));
         require(token.balanceOf(PAYEE)==30&&account.agentSpent()==20);
+    }
+    function _sharedAccount() private returns(NwetaPolicyAccount) {
+        PolicyCircuit[] memory children=new PolicyCircuit[](5);
+        PolicyCircuit[] memory empty=new PolicyCircuit[](0);
+        children[0]=new PolicyCircuit(address(cpu),address(cpu),4,keccak256(cpu.netlist(4)),[uint32(2),1,1,1],empty);
+        children[1]=new PolicyCircuit(address(cpu),address(cpu),6,keccak256(cpu.netlist(6)),[uint32(96),1,0,444],empty);
+        children[2]=new PolicyCircuit(address(cpu),address(cpu),7,keccak256(cpu.netlist(7)),[uint32(64),1,0,157],empty);
+        children[3]=children[2];
+        children[4]=new PolicyCircuit(address(cpu),address(cpu),9,keccak256(cpu.netlist(9)),[uint32(2),1,0,1],empty);
+        PolicyCircuit root=new PolicyCircuit(address(cpu),address(cpu),8,keccak256(cpu.netlist(8)),[uint32(197),2,1,790],children);
+        return new NwetaPolicyAccount(address(this),AGENT,APPROVER,address(token),
+            NwetaPolicyAccount.Config(100,50,20,25,60,90000,200000),TASK,PAYEE,
+            [children[1],children[1],children[2],PolicyCircuit(address(0)),root]);
+    }
+    function testFuzzSharedDecisionConservesFundsAndIsolatesNonces(uint32 amount,bool approved) public {
+        account=_sharedAccount();
+        token.mint(address(account),62);
+        bytes32 agreed=account.terms();
+        vm.prank(AGENT);account.accept(agreed);
+        amount=amount%121+1;
+        NwetaPolicyAccount.Intent memory p=agentIntent(amount);
+        if(approved){vm.prank(APPROVER);account.approve(p,AGENT);}
+        bool paid=amount<=42&&(amount<=25||approved);
+        vm.prank(AGENT);require(account.execute(p)==paid);
+        require(account.nonce()==0&&account.agentNonce()==1&&account.brakeState()[0]==0);
+        require(account.agentBrakeState()[0]==(amount>42?bytes1(0x01):bytes1(0)));
+        require(token.balanceOf(PAYEE)==(paid?amount:0)&&token.balanceOf(address(account))+token.balanceOf(PAYEE)==62);
+    }
+    function testSharedRootRejectsEachIndependentMutation() public {
+        account=_sharedAccount();
+        token.mint(address(account),62);
+        for(uint8 mutation=1;mutation<=3;mutation++){
+            cpu.setRootMutation(mutation);
+            (bool success,)=address(account).call(abi.encodeCall(account.execute,(intent(10))));
+            require(!success&&account.nonce()==0&&token.balanceOf(PAYEE)==0);
+        }
+        cpu.setRootMutation(0);
+        require(account.execute(intent(10)));
     }
     function testApprovalAndDenial() public {
         NwetaPolicyAccount.Intent memory p=agentIntent(30);

@@ -23,6 +23,7 @@ contract NwetaPolicyAccount is GuardianRecovery {
     PolicyCircuit public immutable quorumCircuit;
     PolicyCircuit public immutable brakeCircuit;
     PolicyCircuit public immutable compositeCircuit;
+    bool public immutable sharedArithmetic;
     Config public config;
     bytes32 public immutable terms;
     bytes32 public immutable taskScope;
@@ -61,7 +62,17 @@ contract NwetaPolicyAccount is GuardianRecovery {
            c.allowance==0||c.starts>=c.ends||c.ends<=block.timestamp)revert Invalid();
         owner=o;agent=a;approver=g;asset=IPolicyAsset(token);config=c;taskScope=task;agentRecipient=recipient;
         budgetCircuit=circuits[0];reserveCircuit=circuits[1];quorumCircuit=circuits[2];brakeCircuit=circuits[3];compositeCircuit=circuits[4];
-        _shape(circuits[0],96,1,0);_shape(circuits[1],96,1,0);_shape(circuits[2],76,1,0);_shape(circuits[3],2,1,1);_shape(circuits[4],197,1,1);
+        bool optimized=address(circuits[3])==address(0);
+        sharedArithmetic=optimized;
+        _shape(circuits[0],96,1,0);
+        if(optimized){
+            if(circuits[0]!=circuits[1]||circuits[0].gateCount()!=444||circuits[2].gateCount()!=157||circuits[4].gateCount()!=790)revert Invalid();
+            _shape(circuits[2],64,1,0);_shape(circuits[4],197,2,1);
+            if(circuits[4].childCount()!=5||circuits[4].childAt(1)!=circuits[0]||
+               circuits[4].childAt(2)!=circuits[2]||circuits[4].childAt(3)!=circuits[2])revert Invalid();
+        }else{
+            _shape(circuits[1],96,1,0);_shape(circuits[2],76,1,0);_shape(circuits[3],2,1,1);_shape(circuits[4],197,1,1);
+        }
         terms=keccak256(abi.encode(block.chainid,address(this),o,a,g,token,c,task,recipient,circuits));
     }
     function _shape(PolicyCircuit p,uint32 ni,uint32 no,uint32 ns) private view {
@@ -112,12 +123,20 @@ contract NwetaPolicyAccount is GuardianRecovery {
         uint32 bal=_reserveInput();
         bytes memory prior=actor==agent?agentBrakeState:brakeState;
         r[0]=_run(budgetCircuit,abi.encodePacked(le32(used),le32(p.amount),le32(c.budget)),"");
-        r[1]=_run(reserveCircuit,abi.encodePacked(le32(bal),le32(p.amount),le32(c.reserve)),"");
-        r[2]=_run(quorumCircuit,abi.encodePacked(le32(p.amount),le32(c.approvalThreshold),approvals[digest(p,actor)]?bytes1(0x01):bytes1(0),bytes1(0x01)),"");
+        bool approved=approvals[digest(p,actor)];
+        if(sharedArithmetic){
+            r[1]=_run(reserveCircuit,abi.encodePacked(le32(c.reserve),le32(p.amount),le32(bal)),"");
+            r[2]=_run(quorumCircuit,abi.encodePacked(le32(p.amount),le32(c.approvalThreshold)),"");
+        }else{
+            r[1]=_run(reserveCircuit,abi.encodePacked(le32(bal),le32(p.amount),le32(c.reserve)),"");
+            r[2]=_run(quorumCircuit,abi.encodePacked(le32(p.amount),le32(c.approvalThreshold),approved?bytes1(0x01):bytes1(0),bytes1(0x01)),"");
+        }
         bool delegation=actor!=agent||(accepted&&!revoked&&block.timestamp>=c.starts&&block.timestamp<=c.ends&&p.recipient==agentRecipient&&p.task==taskScope&&uint256(agentSpent)+p.amount<=c.allowance);
         bool violation=!r[0].allowed||!r[1].allowed||p.amount>c.cap||!delegation;
-        r[3]=_run(brakeCircuit,abi.encodePacked(violation?bytes1(0x01):bytes1(0)),prior);
+        if(sharedArithmetic)r[3]=Decision(false,"","","","");
+        else r[3]=_run(brakeCircuit,abi.encodePacked(violation?bytes1(0x01):bytes1(0)),prior);
         r[4]=_run(compositeCircuit,_compositeInput(p,actor,violation),prior);
+        if(sharedArithmetic)r[4].allowed=(uint8(r[4].output[0])&1)!=0;
     }
     function preview(Intent calldata p,address actor) external view returns(Decision[5] memory){return _checks(p,actor);}
     function execute(Intent calldata p) external lock returns(bool paid){
@@ -129,19 +148,25 @@ contract NwetaPolicyAccount is GuardianRecovery {
         // Independent arithmetic/transition mirror: fail closed if upgraded processor returns unexpected results.
         bool budget=uint256(used)+p.amount<=c.budget;
         bool reserve=uint256(p.amount)+c.reserve<=_reserveInput();
-        bool quorum=p.amount<=c.approvalThreshold||approvals[d];
+        bool belowThreshold=p.amount<=c.approvalThreshold;
+        bool quorum=belowThreshold||approvals[d];
         bool delegation=actor!=agent||(accepted&&!revoked&&block.timestamp>=c.starts&&block.timestamp<=c.ends&&p.recipient==agentRecipient&&p.task==taskScope&&uint256(agentSpent)+p.amount<=c.allowance);
         bool violation=!budget||!reserve||p.amount>c.cap||!delegation;
         bool blocked=violation||(actor==agent?agentBrakeState[0]:brakeState[0])==0x01;
-        if(r[0].allowed!=budget||r[1].allowed!=reserve||r[2].allowed!=quorum||r[3].allowed==blocked||r[3].next.length!=1||r[3].next[0]!=(blocked?bytes1(0x01):bytes1(0)))revert UnexpectedOutput();
         bool composed=!blocked&&delegation&&(!isRepeat(p,actor)||approvals[d]);
-        if(r[4].allowed!=composed||keccak256(r[4].next)!=keccak256(r[3].next))revert UnexpectedOutput();
+        if(r[0].allowed!=budget||r[1].allowed!=reserve||r[2].allowed!=(sharedArithmetic?belowThreshold:quorum)||
+           r[4].allowed!=composed||r[4].next.length!=1||r[4].next[0]!=(blocked?bytes1(0x01):bytes1(0)))revert UnexpectedOutput();
+        if(sharedArithmetic){
+            if(r[4].output[0]!=(blocked?bytes1(0):composed?bytes1(0x03):bytes1(0x02)))revert UnexpectedOutput();
+        }else if(r[3].allowed==blocked||keccak256(r[4].next)!=keccak256(r[3].next))revert UnexpectedOutput();
         paid=budget&&reserve&&quorum&&r[4].allowed;
         // Nonce is consumed even on a denied request; denial state and proof persist.
-        if(actor==agent){agentNonce++;agentBrakeState=r[3].next;}
-        else{nonce++;brakeState=r[3].next;}
+        if(actor==agent){agentNonce++;agentBrakeState=r[4].next;}
+        else{nonce++;brakeState=r[4].next;}
         delete approvals[d];
-        _emit(d,budgetCircuit,r[0]);_emit(d,reserveCircuit,r[1]);_emit(d,quorumCircuit,r[2]);_emit(d,brakeCircuit,r[3]);_emit(d,compositeCircuit,r[4]);
+        _emit(d,budgetCircuit,r[0]);_emit(d,reserveCircuit,r[1]);_emit(d,quorumCircuit,r[2]);
+        if(!sharedArithmetic)_emit(d,brakeCircuit,r[3]);
+        _emit(d,compositeCircuit,r[4]);
         if(paid){
             lastPaidAt[repeatKey(p,actor)]=uint64(block.timestamp);
             epoch=uint32(block.timestamp/1 days);spent=used+p.amount;if(actor==agent)agentSpent+=p.amount;

@@ -24,13 +24,21 @@ const receiptForm = `<section class="rule"><h2>Replay a payment receipt</h2>
 <label for="receipt-hash">Transaction hash</label><input id="receipt-hash" required><button>Replay receipt</button></form>
 <pre class="proof" id="receipt-result" role="status" aria-live="polite"></pre></section>`;
 const receiptScript = `
+const receiptParams=new URLSearchParams(location.search);
+for(const [name,size] of [['account',40],['hash',64]]){
+ const value=receiptParams.get(name);
+ if(value&&value.length===size+2&&/^0x[0-9a-f]+$/i.test(value))
+  document.getElementById('receipt-'+name).value=value;
+}
 document.getElementById('receipt-form').onsubmit=async event=>{
  event.preventDefault();
  const button=event.currentTarget.querySelector('button'), result=document.getElementById('receipt-result');
  button.disabled=true;result.textContent='Reading X Layer receipt…';
  try {
   const evidence=await new TapeRpc().replayDecision(document.getElementById('receipt-hash').value.trim(),document.getElementById('receipt-account').value.trim());
-  result.textContent=JSON.stringify(evidence,null,2);
+  const summary=(evidence.paid?'The account recorded a permitted payment.':'The account recorded a denial.')+
+   ' '+(evidence.allMatch?'All recorded vectors reproduced.':'One or more recorded vectors differed.');
+  result.textContent=summary+'\\n\\n'+JSON.stringify(evidence,null,2);
  } catch(error) {result.textContent='Replay unavailable: '+error.message;}
  finally {button.disabled=false;}
 };`;

@@ -4,7 +4,39 @@
 
 Tested implementation commit `6a189f13c7705bdd42f3c0b522f8863388f16338`. The evidence-only follow-up records this immutable revision without changing its contract, application or circuit sources.
 
-The [circuit efficiency comparison](CIRCUIT-EFFICIENCY.md) evaluates lower-cost candidates without changing the frozen account or circuit manifest. The preferred candidate targets 0.10 OKB with a reusable exact sum-limit primitive, a shared comparator and a native REF root exposing brake evidence. It needs account integration, fresh end-to-end rehearsal, an independently checked maximum budget and release approval.
+The preferred candidate uses the 0.10 OKB planning envelope. The integrated shared layout uses the [four primitives and native REF root](flagship-shared.json), and preserves the [earlier frozen circuit artifacts](circuit-candidate.json). The table in the next section is the optimized rehearsal. Later sections retain the historical original rehearsal.
+
+## Shared-arithmetic rehearsal
+
+`node protocol/rehearse-registration.mjs <local-anvil-port> shared` ran against a local X Layer fork pinned to block 77,698,498. The candidate deploys four primitive descriptors and one root descriptor. Its primary arithmetic remains exact uint32 micro-USDC. The four proof calls expose budget, reserve, approval threshold, and composite decisions. The root exposes both the consolidated allow bit and brake allow bit, with the brake's next state independently checked before storage. Recovery, brake reset and matured closure remain available during an evaluator outage.
+
+| Operation | Fork measurement |
+| --- | ---: |
+| Mint 632 new NAND and one LATCH plus five tape-outs | 0.07112 OKB protocol value and 3,391,265 gas |
+| Five descriptors | 9,455,760 gas |
+| Fixed-term account | 4,593,448 gas |
+| Human payment | 5,802,926 gas |
+| Scoped agent payment | 5,757,039 gas |
+| Out-of-policy agent denial | 5,717,957 gas |
+| Missing-approval denial | 5,728,441 gas |
+| Exact approved human payment | 5,773,984 gas |
+| Demo token funding | 2 USDC plus 10 micro-USDC for the late deposit test |
+
+Replayed 20 circuit vectors at their five receipt blocks. Settled exactly 0.60 USDC to the payee, returned 1.40 USDC after expiry and returned a subsequent 10 micro-USDC deposit to the recovered owner. Quorum recovery rotated the unavailable owner and approver. Fork-only evaluator code substitution caused an attestation failure while processor-independent brake reset remained available. The fork allocated IDs 35–39. Neither those IDs nor a bound root hash have been allocated for this release on mainnet. The template manifest SHA-256 is `4e0a54f020d5e2780591506abfdd0fd67dbb12c718e160542e3c08ad192b2c7e`.
+
+Observed mainnet prices were 0.00010 OKB per transistor, 0.00066 OKB per mint and 0.00130 OKB per registration. Gas price was 20,000,001 wei and sampled oracle L1 and operator values were zero. These reads do not fix future fees. The measured 46,220,820 gas subtotal for registration, contracts and five decisions is approximately 0.00092442 OKB at that gas price. Reserve 0.005 OKB for gas and 0.02388 OKB for contingency within the 0.10 OKB settlement-only planning envelope. Existing C01 inventory stays reserved. Confirm fee caps across each transaction, authority-setup and exit costs, actual wallet behavior and publication fees before any spending proposal. A new paid DeWEB container is outside this envelope pending a verified quote and publication approval.
+
+An additional rehearsal measured 248,808 gas for guardian setup, acceptance and exact approval, 392,702 gas for reset, revocation and guardian recovery, and 158,521 gas for closure and late recovery. The fork's separate token mint setup consumed 273,716 gas and is excluded from a deployer transaction plan.
+
+The OrderGuard proxy embeds beacon `0xf70d1ed4f62CF3780157B0b421b7E2F45bD0991C`. The descriptor pins the factory runtime at construction, and pins the processor proxy, beacon, current implementation address `0x977f217887E085D298Cb3819cDAD5A0ee35F29B2` and implementation code at each evaluation. REF checks reach the installed child metadata and bytes. An unreviewed processor upgrade halts evaluation. The transistor beacon's observed implementation was `0x265bf10faB9ddEC0eE0A649C6B9DB845f1b9a06b`. Issuer freezes and experimental-contract risk remain.
+
+### Agreement lifecycle and paid APIs
+
+C11 remains in the source portfolio. It has 12 NAND and two LATCH, costing 0.00270 OKB before gas when purchases are pooled with the flagship. Its persistent activation and closure bits would duplicate existing state for this fixed-term agreement. Making the TapeOut lifecycle authoritative for closure would also add an outage dependency to the owner's disclosed matured exit. The preferred release keeps C11 out of the settlement path.
+
+The agreement route uses the configured shared-account address, checks native USDC and reads the terms at one block. Signing stays gated by live mode. Browser management remains incomplete.
+
+The fresh-fork rehearsal also served an actual local HTTP resource. The buyer discovered a 0.20 USDC quote, rejected it with a 0.19 USDC ceiling, and used its accepted agent scope to settle the valid quote. The seller verified the four historical vectors and exact native USDC Transfer, granted access, accepted the same proof for a retry, and refused reuse against a different challenge. This uses `nweta-receipt` on X Layer with x402 v2 HTTP headers. It requires an authenticated buyer and a seller-side verifier. The local example uses one confirmation and an in-memory atomic store. Hosted use needs durable replay storage, resource authentication, a chosen finality policy and operator-executed validation. No external facilitator or standard EVM `exact` compatibility has been established. [Official x402 network and token support](https://github.com/x402-foundation/x402/blob/main/docs/core-concepts/network-and-token-support.mdx) · [Fusebox custom scheme](https://github.com/0xdopewilly/fusebox/blob/main/sdk/src/x402.ts)
 
 ## Security changes
 

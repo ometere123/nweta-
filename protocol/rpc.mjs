@@ -48,7 +48,10 @@ export class TapeRpc{
   const paid=readWord(resultData,64);
   if(resultData.length!==128||paid>1n)throw Error('Invalid payment decision');
   const proofs=logs.filter(log=>log.topics[0]==='0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf'&&log.topics[1]===digest);
-  if(proofs.length!==5)throw Error('Expected five circuit decisions');
+  if(proofs.length!==5){
+   if(proofs.length!==4||readWord(await this.call(account,'0xe21aba64',block),0)!==1n)
+    throw Error('Unexpected number of circuit decisions');
+  }
   const circuits=await Promise.all(proofs.map(async(proof)=>{
    const descriptor=address('0x'+proof.topics[2].slice(-40));
    await this.call(descriptor,'0xfc735e99',block); // verify() checks the descriptor hash and REF closure.
@@ -62,6 +65,6 @@ export class TapeRpc{
   }));
   const terms='0x'+await this.call(account,'0xd5025625',block);
   if(!await canonical())throw Error('Receipt block changed during replay');
-  return {transactionHash,account,block,blockHash:receipt.blockHash,terms,digest,amountBaseUnits:String(readWord(resultData,0)),paid:paid===1n,circuits,allMatch:circuits.every(result=>result.matches),scope:'Block-end RPC replay. Exact intra-block implementation and independent token settlement are separate checks.'};
+  return {transactionHash,account,actor:address('0x'+decision.topics[2].slice(-40)),recipient:address('0x'+decision.topics[3].slice(-40)),block,blockHash:receipt.blockHash,terms,digest,amountBaseUnits:String(readWord(resultData,0)),paid:paid===1n,circuits,allMatch:circuits.every(result=>result.matches),scope:'Block-end RPC replay. Exact intra-block implementation and independent token settlement are separate checks.'};
  }
 }

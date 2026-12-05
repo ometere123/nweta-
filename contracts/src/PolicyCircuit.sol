@@ -24,12 +24,17 @@ contract PolicyCircuit {
     uint256 private constant MAX_NETLIST_BYTES = 24_000;
     uint256 private constant MAX_REF_DEPTH = 4;
     PolicyCircuit[] private children;
+    address public constant ORDERGUARD = 0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355;
+    address private constant ORDERGUARD_BEACON = 0xf70d1ed4f62CF3780157B0b421b7E2F45bD0991C;
+    address private constant ORDERGUARD_IMPLEMENTATION = 0x977f217887E085D298Cb3819cDAD5A0ee35F29B2;
 
     error InvalidCircuit();
     constructor(address factory,address cpu,uint256 id,bytes32 expected,uint32[4] memory shape,PolicyCircuit[] memory refs) {
         if(factory.code.length==0 || cpu.code.length==0 || !ITapePolicyFactory(factory).isCPU(cpu) ||
            shape[0]>1024 || shape[1]==0 || shape[1]>255 || shape[2]>64 || shape[3]>20000 ||
            refs.length>8) revert InvalidCircuit();
+        if(cpu==ORDERGUARD&&(factory!=0x1f09DAeFA827f02CBb40967cc91b259763760761||
+           factory.codehash!=0x5cddc08137fc81eb8ba1d37902e77553152c2f639b6bf6f601ecb094e2cae5c8))revert InvalidCircuit();
         processor=cpu; circuitId=id;netlistHash=expected;
         nIn=shape[0];nOut=shape[1];nState=shape[2];gateCount=shape[3];
         for(uint256 i;i<refs.length;i++) {
@@ -39,10 +44,23 @@ contract PolicyCircuit {
         verify();
     }
     function verify() public view { verifyBounded(MAX_REF_DEPTH); }
+    function childCount() external view returns(uint256){return children.length;}
+    function childAt(uint256 index) external view returns(PolicyCircuit){return children[index];}
+
+    function _attestOrderGuard() private view {
+        // The pinned proxy runtime embeds this beacon address and delegates only
+        // to the implementation returned by it. An upgrade suspends evaluation.
+        if(processor.codehash!=0x57aa306fd0be97087da3534e03398f5ff4efd533b5be4e45a405ce86fa6717d5||
+           ORDERGUARD_BEACON.codehash!=0xc7cc9854e1465f48d6d8d6d220c04efa6509939832930be4b04ee7fe86575362||
+           ORDERGUARD_IMPLEMENTATION.codehash!=0x7a15c353205e5245f40f5f5524542a982a4bb3b9a28476e4f10845163f941b30||
+           abi.decode(_read(ORDERGUARD_BEACON,abi.encodeWithSignature("implementation()"),30_000,32),(address))!=ORDERGUARD_IMPLEMENTATION)
+            revert InvalidCircuit();
+    }
 
     function verifyBounded(uint256 depth) public view {
         if(depth>MAX_REF_DEPTH)revert InvalidCircuit();
         uint256 startingGas=gasleft();
+        if(processor==ORDERGUARD)_attestOrderGuard();
         bytes memory info=_read(processor,abi.encodeCall(ITapePolicyCPU.circuitInfo,(circuitId)),150_000,128);
         if(info.length!=128)revert InvalidCircuit();
         (uint32 a,uint32 b,uint32 c,uint32 d)=abi.decode(info,(uint32,uint32,uint32,uint32));
@@ -60,6 +78,7 @@ contract PolicyCircuit {
                 for(uint256 j=1;j<=20;j++)cpu=address(uint160(cpu)<<8|uint160(uint8(nl[p+j])));
                 for(uint256 j=21;j<=28;j++)id=(id<<8)|uint64(uint8(nl[p+j]));
                 PolicyCircuit child=children[r++];
+                if(processor==ORDERGUARD&&cpu!=ORDERGUARD)revert InvalidCircuit();
                 if(_descriptorWord(child,child.processor.selector)!=uint160(cpu)||
                    _descriptorWord(child,child.circuitId.selector)!=id||
                    _descriptorWord(child,child.nIn.selector)!=uint8(nl[p+29])||

@@ -8,6 +8,7 @@
   "exports": {
     ".": "./sdk.mjs",
     "./catalog": "./catalog.mjs",
+    "./x402": "./x402.mjs",
     "./netlist": "./netlist.mjs"
   },
   "bin": {

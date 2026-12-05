@@ -4,34 +4,7 @@ import {Builder, bytes, encodeInputs, evaluate} from './netlist.mjs';
 import {originals} from './catalog.mjs';
 import {execFileSync} from 'node:child_process';
 import {TapeRpc} from './rpc.mjs';
-
-function carryCompare(builder,a,b) {
-  let carry=builder.nand(a[0],builder.not(b[0]));
-  for(let i=1;i<a.length;i++){
-    const shared=builder.nand(a[i],b[i]);
-    const noGenerate=builder.nand(b[i],shared);
-    const propagate=builder.nand(a[i],shared);
-    carry=builder.nand(noGenerate,builder.nand(carry,propagate));
-  }
-  return carry;
-}
-
-function cap(width,style,sum) {
-  const fields=[['amount',width],['limit',width]];
-  if(sum)fields.unshift(['used',width]);
-  const builder=new Builder(fields);
-  const {used,amount,limit}=builder.inputs;
-  const a=sum?builder.add(used,amount):amount;
-  // Full carry is a rejection bit when the limit is only width bits.
-  const output=style==='current'
-    ?builder.le(a,sum?[...limit,0]:limit)
-    :sum?builder.and(carryCompare(builder,a.slice(0,width),limit),builder.not(a[width]))
-        :carryCompare(builder,a,limit);
-  if(style==='carry'&&output===builder.next-1){
-    return {fields,nIn:builder.nIn,nOut:1,nState:0,gateCount:builder.gates,netlist:'0x'+Buffer.from(builder.records.flat()).toString('hex')};
-  }
-  return builder.finish('benchmark',[output]);
-}
+import {exactKernel as cap, flagshipRoot, sharedOutputs} from './flagship.mjs';
 
 const published=Object.fromEntries(originals().map(circuit=>[circuit.id,circuit]));
 const compare32=cap(32,'carry',false);
@@ -79,28 +52,24 @@ for(const seen of [0,1]){
   assert.deepEqual(evaluate(lean,encodeInputs(lean.fields,values),prior?'0x01':'0x00',resolve),{output:expected?'0x01':'0x00',state:blocked?'0x01':'0x00'});
 }
 
-const reuseFields=[['used',32],['amount',32],['allowance',32],['delegated',1],['now',32],['starts',32],['ends',32],['seen',1],['cleared',1],['violation',1],['reset',1]];
-function reuseOutputs(b,i,ref){
-  const brakeAllowed=ref(brake,[...i.violation,...i.reset]);
-  return [b.all([
-    ref(sum,[...i.used,...i.amount,...i.allowance]),i.delegated[0],
-    ref(compare,[...i.starts,...i.now]),ref(compare,[...i.now,...i.ends]),
-    ref(repeat,[...i.seen,...i.cleared]),brakeAllowed,
-  ]),brakeAllowed];
-}
+const bindings={compare,sum,repeat,brake};
+const releaseRoot=flagshipRoot(bindings);
 const reuse=composition(
-  reuseFields,(b,i,ref)=>reuseOutputs(b,i,ref)[0],'exact shared sum and comparison',[compare,sum,repeat,brake],
+  releaseRoot.fields,(b,i,ref)=>sharedOutputs(b,i,ref,bindings)[0],'exact shared sum and comparison',[compare,sum,repeat,brake],
 );
-const multi=composition(reuseFields,reuseOutputs,'exact shared arithmetic with explicit brake output',[compare,sum,repeat,brake]);
+const multi=composition(releaseRoot.fields,(b,i,ref)=>sharedOutputs(b,i,ref,bindings),'exact shared arithmetic with explicit brake output',[compare,sum,repeat,brake]);
+assert.equal(multi.netlist,releaseRoot.netlist);
 for(const now of [0,19,20,30,31,0xffffffff])
 for(const amount of [0,1,9,10,11,0xffffffff])
 for(const delegated of [0,1])
 for(const prior of [0,1])
 for(const violation of [0,1])
+for(const seen of [0,1])
+for(const cleared of [0,1])
 for(const reset of [0,1]){
-  const values={used:90,amount,allowance:100,delegated,now,starts:20,ends:30,seen:1,cleared:1,violation,reset};
+  const values={used:90,amount,allowance:100,delegated,now,starts:20,ends:30,seen,cleared,violation,reset};
   const blocked=Boolean(violation||(prior&&!reset));
-  const allowed=Boolean(delegated&&90+amount<=100&&now>=20&&now<=30&&!blocked);
+  const allowed=Boolean(delegated&&90+amount<=100&&now>=20&&now<=30&&(!seen||cleared)&&!blocked);
   const input=encodeInputs(reuse.fields,values), state=prior?'0x01':'0x00', next=blocked?'0x01':'0x00';
   assert.deepEqual(evaluate(reuse,input,state,resolve),{output:allowed?'0x01':'0x00',state:next});
   assert.deepEqual(evaluate(multi,input,state,resolve),{output:blocked?'0x00':allowed?'0x03':'0x02',state:next});

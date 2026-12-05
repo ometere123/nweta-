@@ -2,6 +2,8 @@
 
 The verified consolidation and flagship rehearsal below are historical milestones. The [pre-mainnet release freeze](RELEASE-CANDIDATE.md) tracks current contract hardening, the corrected budget and release blockers.
 
+The preferred shared-arithmetic account has now completed a local mainnet-fork settlement and recovery rehearsal. See the [optimized results](RELEASE-CANDIDATE.md#shared-arithmetic-rehearsal) and [engineering handover](HANDOVER.md) for the remaining product and release work.
+
 Nweta provides shared programmable financial policy and agreement infrastructure for humans, agents and developers. Pay is the consumer application. Protocol, Agents, Agreements, Studio, Library, Proof and Developers share the same policy and evidence model.
 
 | Area | Current evidence and remaining work |
