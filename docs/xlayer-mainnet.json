@@ -1,6 +1,14 @@
 {
   "chainId": 196,
   "deployments": {},
+  "deploymentJournal": "DEPLOYMENT-JOURNAL.md",
+  "pendingProposal": {
+    "stage": "C07 + C08",
+    "authorization": "pending",
+    "unsignedPlan": "xlayer-stage-one.json",
+    "maximumWei": "5559938200000000",
+    "actualExpenditureWei": "0"
+  },
   "tapeOut": {
     "factory": "0x1f09DAeFA827f02CBb40967cc91b259763760761",
     "processor": "0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355",

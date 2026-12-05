@@ -1,0 +1,185 @@
+{
+  "stage": "C07 + C08",
+  "authorization": "pending",
+  "chainId": 196,
+  "block": 77726791,
+  "blockHash": "0xc2b1843912874561dcc95d4a3923c9f99740494ee636cd3ef471302ab581e245",
+  "deployer": "0x13f0a2d6D9f5fE9beC60CedF53D2a020Da3A3710",
+  "balanceWei": "13735680050000000",
+  "reservedC01Nand": "6",
+  "existingLatch": "0",
+  "firstNonce": "1",
+  "baseFeeWei": "20000000",
+  "observedGasPriceWei": "20000001",
+  "maxFeePerGasWei": "50000000",
+  "maxPriorityFeePerGasWei": "1",
+  "attestation": [
+    {
+      "kind": "factory",
+      "target": "0x1f09DAeFA827f02CBb40967cc91b259763760761",
+      "deploymentHash": "0x5cddc08137fc81eb8ba1d37902e77553152c2f639b6bf6f601ecb094e2cae5c8",
+      "beacon": null,
+      "beaconHash": null,
+      "implementation": "0x336e9f0f4c3fee7c8c803377e4dea00293f4ae2a",
+      "implementationHash": "0x8310648246b9825d2861cd4a5a980eed1d3b7165b2aed247b1c55abe049b7f60"
+    },
+    {
+      "kind": "processor",
+      "target": "0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355",
+      "deploymentHash": "0x57aa306fd0be97087da3534e03398f5ff4efd533b5be4e45a405ce86fa6717d5",
+      "beacon": "0xf70d1ed4f62cf3780157b0b421b7e2f45bd0991c",
+      "beaconHash": "0xc7cc9854e1465f48d6d8d6d220c04efa6509939832930be4b04ee7fe86575362",
+      "implementation": "0x977f217887e085d298cb3819cdad5a0ee35f29b2",
+      "implementationHash": "0x7a15c353205e5245f40f5f5524542a982a4bb3b9a28476e4f10845163f941b30"
+    },
+    {
+      "kind": "transistors",
+      "target": "0x8e71FC45ff47E5a7bA1ad2960793ebAdD2739D9e",
+      "deploymentHash": "0x393e8ae4a91482c3c172adb22b95a659007edd781d2125ed01bd0f0d701ed436",
+      "beacon": "0x1059ad62cabb6a6925bb65aa617300556c60a51b",
+      "beaconHash": "0xc7cc9854e1465f48d6d8d6d220c04efa6509939832930be4b04ee7fe86575362",
+      "implementation": "0x265bf10fab9ddec0ee0a649c6b9db845f1b9a06b",
+      "implementationHash": "0x7fa762458d81355706c09e46f4286f61d99fee10a832f21c9fa3317b658e17e9"
+    }
+  ],
+  "artifacts": {
+    "docs/flagship-shared.json": "4e0a54f020d5e2780591506abfdd0fd67dbb12c718e160542e3c08ad192b2c7e",
+    "frontend/lib/shared-account-bytecode.json": "507e74519b9637c9850622cc104c2944b4d5444b53c8bb563fd5d62b8bb0857c",
+    "circuits/authorization.json": "1369e8838fcf77b26fc0eb9d69e54c54c5a1dba5ba3c5208524798360f13e8e0"
+  },
+  "creationBytecodeKeccak256": "0x1e7d9d41b90e76ce2333fb9ca9ed2335a9c0b365a525a185102ba041355ae4b3",
+  "runtimeTemplateKeccak256": "0xb01314c6d4ba0189724724460b766774484cdeda299d543ce4750af10426df27",
+  "observedNextCircuitId": "37",
+  "transactions": [
+    {
+      "label": "Mint 15 NAND",
+      "signature": "mint(uint256,uint256)",
+      "unsignedTransaction": {
+        "chainId": 196,
+        "type": 2,
+        "from": "0x13f0a2d6D9f5fE9beC60CedF53D2a020Da3A3710",
+        "to": "0x8e71FC45ff47E5a7bA1ad2960793ebAdD2739D9e",
+        "data": "0x1b2ef1ca0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000f",
+        "value": "0x7ac8230b70000",
+        "nonce": "0x1",
+        "maxFeePerGas": "0x2faf080",
+        "maxPriorityFeePerGas": "0x1",
+        "gas": "0x15f72"
+      },
+      "valueWei": "2160000000000000",
+      "estimateGas": "74975",
+      "gasLimit": "89970",
+      "forkGasUsed": "69299",
+      "l1FeeUpperBoundWei": "0",
+      "operatorFeeWei": "0",
+      "maximumWei": "2164498500000000",
+      "expectedTopics": [
+        "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+        "0x5a3358a3d27a5373c0df2604662088d37894d56b7cfd27f315770440f4e0d919"
+      ]
+    },
+    {
+      "label": "Mint one LATCH",
+      "signature": "mint(uint256,uint256)",
+      "unsignedTransaction": {
+        "chainId": 196,
+        "type": 2,
+        "from": "0x13f0a2d6D9f5fE9beC60CedF53D2a020Da3A3710",
+        "to": "0x8e71FC45ff47E5a7bA1ad2960793ebAdD2739D9e",
+        "data": "0x1b2ef1ca00000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000001",
+        "value": "0x2b3374a078000",
+        "nonce": "0x2",
+        "maxFeePerGas": "0x2faf080",
+        "maxPriorityFeePerGas": "0x1",
+        "gas": "0x1b10b"
+      },
+      "valueWei": "760000000000000",
+      "estimateGas": "92382",
+      "gasLimit": "110859",
+      "forkGasUsed": "86434",
+      "l1FeeUpperBoundWei": "0",
+      "operatorFeeWei": "0",
+      "maximumWei": "765542950000000",
+      "expectedTopics": [
+        "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+        "0x5a3358a3d27a5373c0df2604662088d37894d56b7cfd27f315770440f4e0d919"
+      ]
+    },
+    {
+      "label": "C07",
+      "signature": "tapeout(bytes,uint32,uint32)",
+      "unsignedTransaction": {
+        "chainId": 196,
+        "type": 2,
+        "from": "0x13f0a2d6D9f5fE9beC60CedF53D2a020Da3A3710",
+        "to": "0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355",
+        "data": "0x7bd3ac1d000000000000000000000000000000000000000000000000000000000000006000000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000002a00000002000002000000040000040000000300000300000005000006000000070000070000000800000800000000000000000000000000000000000000000000",
+        "value": "0x49e57d6354000",
+        "nonce": "0x3",
+        "maxFeePerGas": "0x2faf080",
+        "maxPriorityFeePerGas": "0x1",
+        "gas": "0x482db"
+      },
+      "valueWei": "1300000000000000",
+      "estimateGas": "246369",
+      "gasLimit": "295643",
+      "forkGasUsed": "240840",
+      "l1FeeUpperBoundWei": "0",
+      "operatorFeeWei": "0",
+      "maximumWei": "1314782150000000",
+      "expectedTopics": [
+        "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+        "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+        "0xc11215e417669c143c8a07aeb778034c0a0a85ebdf305d64a629b19a7a9ce031"
+      ],
+      "dimensions": [
+        2,
+        1,
+        0,
+        6
+      ],
+      "netlistKeccak256": "0x9979bbb4d3a13f6922fd0354d9d5ec2465f7b9d5e77db27837d66d641ab602de",
+      "vectors": 4
+    },
+    {
+      "label": "C08",
+      "signature": "tapeout(bytes,uint32,uint32)",
+      "unsignedTransaction": {
+        "chainId": 196,
+        "type": 2,
+        "from": "0x13f0a2d6D9f5fE9beC60CedF53D2a020Da3A3710",
+        "to": "0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355",
+        "data": "0x7bd3ac1d00000000000000000000000000000000000000000000000000000000000000600000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000430100000a0000000300000300000004000005000000060000060000000200000200000007000007000000080000090000000a00000a0000000b00000b0000000c00000c0000000000000000000000000000000000000000000000000000000000",
+        "value": "0x49e57d6354000",
+        "nonce": "0x4",
+        "maxFeePerGas": "0x2faf080",
+        "maxPriorityFeePerGas": "0x1",
+        "gas": "0x49cd4"
+      },
+      "valueWei": "1300000000000000",
+      "estimateGas": "251910",
+      "gasLimit": "302292",
+      "forkGasUsed": "241498",
+      "l1FeeUpperBoundWei": "0",
+      "operatorFeeWei": "0",
+      "maximumWei": "1315114600000000",
+      "expectedTopics": [
+        "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+        "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+        "0xc11215e417669c143c8a07aeb778034c0a0a85ebdf305d64a629b19a7a9ce031"
+      ],
+      "dimensions": [
+        2,
+        1,
+        1,
+        10
+      ],
+      "netlistKeccak256": "0xaf404bd3968d10ff0af71f5c7bbe17b74873f2559a68defa506e121486e27239",
+      "vectors": 8
+    }
+  ],
+  "protocolValueWei": "5520000000000000",
+  "maximumWei": "5559938200000000",
+  "minimumRemainderWei": "8175741850000000",
+  "laterMainnetCircuitIds": null
+}

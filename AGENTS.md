@@ -6,6 +6,8 @@ Codex and Claude Code share this repository and the same release freeze. At sess
 
 The preferred release uses shared exact micro-USDC arithmetic and a two-output native REF root. The 0.10 OKB envelope is a planning target. Mainnet broadcasting, spending and publication remain frozen pending explicit owner approval.
 
+Controlled deployment proceeds one separately approved stage at a time. Record the exact ceiling, next nonce, transaction hashes, actual fees and verified receipt-derived identifiers in the [deployment journal](docs/DEPLOYMENT-JOURNAL.md). Pending proposals convey no signing or spending authority.
+
 Nweta Protocol serves humans, agents and developers through Pay, Agents, Agreements, Studio, Library, Proof and Developers. Preserve the consumer application and prioritize the fixed-term human-agent agreement and independently replayable decisions for the competition.
 
 Finish the agreed MVP in actual, executable, tested code. Missing credentials are not a reason to omit implementable features. No deployments, funding, real transactions or external configuration without separate owner authorization.

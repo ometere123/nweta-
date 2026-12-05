@@ -2,6 +2,10 @@
 
 ## Current checkpoint
 
+### Controlled Stage 1 preparation
+
+The C07/C08 proposal is ready for owner review. Mainnet block 77,726,791 confirmed the deployer balance and reserved inventory. The isolated fork passed all four operations and all 12 circuit vectors. The maximum is **0.00555993820 OKB** and Stage 1 needs no top-up. No stage is approved or submitted. Use the [deployment journal](DEPLOYMENT-JOURNAL.md) and [unsigned transaction payloads](xlayer-stage-one.json). The raw next circuit counter must never be used as a confirmed registration ID.
+
 ### Final sprint
 
 - The final-sprint implementation is `39e60b23c3fb643825ae2190199151f76e2623aa`, based on the accepted and CI-green `0a9fd3021843d3a2583d7e67437d94e4c5b92119` browser and settlement fork checkpoint. The mainnet freeze is still active.
