@@ -2,6 +2,10 @@
 
 ## Unreleased — shared policy protocol
 
+- Added guardian-initiated delayed recovery to both account types and isolated human and agent nonces and brake states.
+- Bounded TapeOut descriptor calls and added an estimate-derived gas limit to the policy SDK and fork rehearsal.
+- Added exact-token and late-deposit checks, a reproducible circuit candidate manifest, and a mainnet freeze report.
+
 - Consolidated the fixed-term human-agent account, 28 circuit designs and local developer tools on main.
 - Reduced primitive circuit gate counts without changing C01’s approved bytes.
 - Added a fork rehearsal for native REF and exact-token settlement checks in the shared policy account.

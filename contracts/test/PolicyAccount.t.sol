@@ -12,14 +12,22 @@ contract TestPolicyToken {
 // Mock processor implements the expected math independently, not evidence of actual TapeOut execution.
 contract TestPolicyCPU {
     bool public bad;
+    bool public unavailable;
+    bool public oversizedMetadata;
     function setBad(bool x) external {bad=x;}
+    function setUnavailable(bool x) external {unavailable=x;}
+    function setOversizedMetadata(bool x) external {oversizedMetadata=x;}
     function isCPU(address a) external view returns(bool){return a==address(this);}
     function circuitInfo(uint256 id) external pure returns(uint32,uint32,uint32,uint32){
         if(id==1||id==2)return (96,1,0,1);if(id==3)return(76,1,0,1);if(id==4)return(2,1,1,1);return(197,1,1,1);
     }
-    function netlist(uint256) external pure returns(bytes memory){return hex"00000000000000";}
+    function netlist(uint256) external view returns(bytes memory){
+        if(oversizedMetadata)return new bytes(24_001);
+        return hex"00000000000000";
+    }
     function num(bytes memory b,uint256 off,uint256 n) public pure returns(uint256 v){for(uint256 i;i<n;i++)if(((uint8(b[(off+i)/8])>>((off+i)%8))&1)==1)v|=1<<i;}
     function eval(uint256 id,bytes calldata b) external view returns(bytes memory){
+        require(!unavailable);
         bool yes;
         if(id==1)yes=num(b,0,32)+num(b,32,32)<=num(b,64,32);
         else if(id==2)yes=num(b,32,32)+num(b,64,32)<=num(b,0,32);
@@ -52,6 +60,9 @@ contract PolicyAccountTest {
         bytes32 terms=account.terms();vm.prank(AGENT);account.accept(terms);
     }
     function intent(uint32 amount) private view returns(NwetaPolicyAccount.Intent memory){return NwetaPolicyAccount.Intent(PAYEE,amount,account.nonce(),uint64(block.timestamp+100),TASK);}
+    function agentIntent(uint32 amount) private view returns(NwetaPolicyAccount.Intent memory){
+        return NwetaPolicyAccount.Intent(PAYEE,amount,account.agentNonce(),uint64(block.timestamp+100),TASK);
+    }
     function testFalseSettlementRollsBackDecision() public {
         token.setSkipTransfer(true);
         (bool success,)=address(account).call(abi.encodeCall(NwetaPolicyAccount.execute,(intent(10))));
@@ -61,14 +72,14 @@ contract PolicyAccountTest {
     }
     function testHumanThenAgent() public {
         require(account.execute(intent(10)));
-        NwetaPolicyAccount.Intent memory p=intent(20);vm.prank(AGENT);require(account.execute(p));
+        NwetaPolicyAccount.Intent memory p=agentIntent(20);vm.prank(AGENT);require(account.execute(p));
         require(token.balanceOf(PAYEE)==30&&account.agentSpent()==20);
     }
     function testApprovalAndDenial() public {
-        NwetaPolicyAccount.Intent memory p=intent(30);
+        NwetaPolicyAccount.Intent memory p=agentIntent(30);
         vm.prank(AGENT);require(!account.execute(p));
-        require(account.nonce()==1&&token.balanceOf(PAYEE)==0);
-        p=intent(30);vm.prank(APPROVER);account.approve(p,AGENT);
+        require(account.nonce()==0&&account.agentNonce()==1&&token.balanceOf(PAYEE)==0);
+        p=agentIntent(30);vm.prank(APPROVER);account.approve(p,AGENT);
         vm.prank(AGENT);require(account.execute(p));
         require(token.balanceOf(PAYEE)==30);
     }
@@ -90,5 +101,67 @@ contract PolicyAccountTest {
     }
     function testFixedTermExit() public {
         vm.warp(200001);account.close();require(token.balanceOf(address(this))==200);
+        token.mint(address(account),15);
+        cpu.setBad(true);
+        account.recoverLateDeposit();
+        require(token.balanceOf(address(this))==215&&token.balanceOf(address(account))==0);
+    }
+    function testAgentDenialsCannotConsumeHumanBrakeOrNonce() public {
+        NwetaPolicyAccount.Intent memory pending=intent(10);
+        for(uint256 i;i<3;i++){
+            NwetaPolicyAccount.Intent memory attack=agentIntent(51);
+            vm.prank(AGENT);
+            require(!account.execute(attack));
+        }
+        require(account.nonce()==0&&account.agentNonce()==3);
+        require(keccak256(account.agentBrakeState())==keccak256(hex"01"));
+        require(account.execute(pending));
+    }
+    function testFuzzUnsolicitedBalanceDoesNotBlockEligiblePayment(uint128 extra) public {
+        token.mint(address(account),uint256(type(uint32).max)+extra);
+        require(account.execute(intent(10))&&token.balanceOf(PAYEE)==10);
+    }
+    function testProcessorOutageAllowsResetAndOnlyMaturedExit() public {
+        require(!account.execute(intent(51)));
+        cpu.setUnavailable(true);
+        account.resetBrake();
+        require(keccak256(account.brakeState())==keccak256(hex"00"));
+        (bool ok,)=address(account).call(abi.encodeCall(account.execute,(intent(10))));
+        require(!ok&&token.balanceOf(PAYEE)==0);
+        (ok,)=address(account).call(abi.encodeCall(account.close,()));require(!ok);
+        vm.warp(200001);
+        account.close();
+        require(token.balanceOf(address(this))==200);
+    }
+    function testOversizedMetadataRejectedWithoutConsumingIntent() public {
+        cpu.setOversizedMetadata(true);
+        (bool ok,)=address(account).call(abi.encodeCall(account.execute,(intent(10))));
+        require(!ok&&account.nonce()==0&&token.balanceOf(PAYEE)==0);
+    }
+    function testGuardianQuorumRotatesUnavailableOwnerAndApprover() public {
+        address first=address(0xD1);address second=address(0xD2);
+        address replacement=address(0xE1);address newApprover=address(0xE2);
+        address[] memory guardians=new address[](2);guardians[0]=first;guardians[1]=second;
+        account.configureRecoveryGuardians(guardians,2);
+        vm.prank(first);account.scheduleRecovery(replacement,newApprover);
+        uint256 stale=account.recoveryId();
+        account.cancelRecovery();
+        require(account.recoveryThreshold()==2);
+        vm.prank(first);account.scheduleRecovery(replacement,newApprover);
+        uint256 id=account.recoveryId();
+        (bool ok,)=address(account).call(abi.encodeCall(account.configureRecoveryGuardians,(guardians,1)));require(!ok);
+        vm.prank(first);(ok,)=address(account).call(abi.encodeCall(account.approveRecovery,(stale)));require(!ok);
+        vm.prank(first);account.approveRecovery(id);
+        vm.prank(first);(ok,)=address(account).call(abi.encodeCall(account.approveRecovery,(id)));require(!ok);
+        vm.prank(first);(ok,)=address(account).call(abi.encodeCall(account.cancelRecovery,()));require(!ok);
+        vm.prank(second);account.approveRecovery(id);
+        (ok,)=address(account).call(abi.encodeCall(account.executeRecovery,()));require(!ok);
+        vm.warp(block.timestamp+1 days);
+        vm.prank(replacement);account.executeRecovery();
+        require(account.owner()==replacement&&account.approver()==newApprover&&account.revoked()&&!account.accepted());
+        require(account.authorityVersion()==1&&account.nonce()==1&&account.agentNonce()==1);
+        (ok,)=address(account).call(abi.encodeCall(account.executeRecovery,()));require(!ok);
+        NwetaPolicyAccount.Intent memory human=intent(10);
+        vm.prank(replacement);require(account.execute(human));
     }
 }

@@ -1,5 +1,7 @@
 # Nweta final delivery
 
+The verified consolidation and flagship rehearsal below are historical milestones. The [pre-mainnet release freeze](RELEASE-CANDIDATE.md) tracks current contract hardening, the corrected budget and release blockers.
+
 Nweta provides shared programmable financial policy and agreement infrastructure for humans, agents and developers. Pay is the consumer application. Protocol, Agents, Agreements, Studio, Library, Proof and Developers share the same policy and evidence model.
 
 | Area | Current evidence and remaining work |
@@ -24,7 +26,7 @@ The approved C01 NAND mint succeeded at block `77691017`. Its receipt shows six 
 
 Generation against the pre-consolidation branch and the optimized builder counted 30,492 and 15,213 primitive gates respectively. The flagship C03 budget and C04 reserve dropped from 911 to 515 gates each, C06 quorum from 967 to 375, C12 allowance from 913 to 517 and C13 expiry from 836 to 420. C01 retains the exact approved six-gate bytes. These measurements are generator gate counts. Registration and execution gas for the optimized portfolio require chain-fork measurements.
 
-The current flagship needs seven primitive publications and one R02 publication. The compiler counts 2,367 top-level NAND gates and one LATCH across the eight publications. With six NAND already held, pooling the mint into one call per transistor type yields 0.24782 OKB in protocol payments at the observed OrderGuard rates, before gas. This is a preliminary budget and exceeds the last verified deployer balance. Real child IDs determine the REF bytes.
+The flagship needs seven primitive publications and one R02 publication. The compiler counts 2,367 top-level NAND gates and one LATCH across the eight publications. With six NAND already held, pooling the mint into one call per transistor type yields 0.24792 OKB in protocol payments at the observed OrderGuard rates, before gas. This corrects a prior estimate that omitted the LATCH purchase. Real child IDs determine the REF bytes.
 
 ## Contract review
 

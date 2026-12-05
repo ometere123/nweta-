@@ -5,6 +5,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {alternatives, composite, originals, reference} from './catalog.mjs';
 import {encodeInputs, pack} from './netlist.mjs';
 import {TapeRpc, decodeDecisionProof} from './rpc.mjs';
+import {gasWithHeadroom} from './sdk.mjs';
 
 const port = process.argv[2] ?? '8562';
 if (!/^\d{4,5}$/.test(port)) throw Error('Expected a local Anvil port');
@@ -59,7 +60,13 @@ try {
     const metadata = await rpc.metadata(processor,id,block);
     for (const [key,value] of Object.entries(metadata)) assert.equal(value,circuit[key],key);
     assert.equal(call(processor,'ownerOf(uint256)(address)',id).toLowerCase(),sender.toLowerCase());
-    console.log(circuit.id, {id, gas:Number(BigInt(receipt.gasUsed)), block});
+    const input='0x'+'00'.repeat(Math.ceil(circuit.nIn/8));
+    const prior='0x'+'00'.repeat(Math.ceil(circuit.nState/8));
+    const evaluationData=circuit.nState
+      ?cast('calldata','step(uint256,bytes,bytes)',id,prior,input)
+      :cast('calldata','eval(uint256,bytes)',id,input);
+    const evaluationGas=Number(BigInt(await rpc.rpc('eth_estimateGas',[{to:processor,data:evaluationData}])));
+    console.log(circuit.id, {id, gas:Number(BigInt(receipt.gasUsed)), evaluationGas, block});
     return {...circuit, processor, id, block};
   }
   for (const rule of rules) targets[rule] = await register(catalog.get(rule));
@@ -125,18 +132,24 @@ try {
   send(account,'accept(bytes32)',[call(account,'terms()(bytes32)')],0,agent);
   const intent = (amount,nonce) => '('+[recipient,amount,nonce,now+1800,task]+')';
   const execute = 'execute((address,uint32,uint64,uint64,bytes32))';
-  function executePayment(amount,nonce,actor) {
+  async function executePayment(amount,nonce,actor) {
     const args = [account,execute,intent(amount,nonce)];
-    call(...args,'--from',actor,'--gas-limit',15000000);
-    return transaction(['--gas-limit','15000000',...args],0,actor);
+    const data=cast('calldata',execute,intent(amount,nonce));
+    const estimate=BigInt(await rpc.rpc('eth_estimateGas',[{from:actor,to:account,data}]));
+    const head=await rpc.rpc('eth_getBlockByNumber',['latest',false]);
+    const limit=gasWithHeadroom(estimate,BigInt(head.gasLimit));
+    console.log({actor,estimate:String(estimate),limit:String(limit)});
+    return transaction(['--gas-limit',String(limit),...args],0,actor);
   }
   const balanceBefore = number(call(usdc,'balanceOf(address)(uint256)',recipient));
-  const humanPayment = executePayment(100000,0,sender);
-  const agentPayment = executePayment(200000,1,agent);
-  const denial = executePayment(600000,2,agent);
+  const humanPayment = await executePayment(100000,0,sender);
+  const agentPayment = await executePayment(200000,0,agent);
+  const denial = await executePayment(600000,1,agent);
   assert.equal(number(call(usdc,'balanceOf(address)(uint256)',recipient)),balanceBefore+300000n);
-  assert.equal(number(call(account,'nonce()(uint64)')),3n);
-  assert.equal(call(account,'brakeState()(bytes)'),'0x01');
+  assert.equal(number(call(account,'nonce()(uint64)')),1n);
+  assert.equal(number(call(account,'agentNonce()(uint64)')),2n);
+  assert.equal(call(account,'agentBrakeState()(bytes)'),'0x01');
+  assert.equal(call(account,'brakeState()(bytes)'),'0x00');
   const decisionTopic = cast('keccak','PaymentDecision(bytes32,address,address,uint32,bool)');
   const proofTopic = cast('keccak','DecisionProof(bytes32,address,bytes,bytes,bytes,bytes)');
   const replayTargets = new Map(Object.entries(descriptors).map(([key,value]) => [value.toLowerCase(),key==='R02'?root:targets[key]]));
@@ -159,6 +172,33 @@ try {
     assert.equal(evidence.allMatch,true);
     assert.equal(evidence.paid,paid);
   }
+  const guard1='0x00000000000000000000000000000000000000d1';
+  const guard2='0x00000000000000000000000000000000000000d2';
+  const replacement='0x00000000000000000000000000000000000000e1';
+  const replacementApprover='0x00000000000000000000000000000000000000e2';
+  for(const actor of [guard1,guard2,replacement]){
+    await rpc.rpc('anvil_impersonateAccount',[actor]);
+    await rpc.rpc('anvil_setBalance',[actor,'0xde0b6b3a7640000']);
+  }
+  send(account,'revoke()',[],0);
+  send(account,'configureRecoveryGuardians(address[],uint8)',['['+[guard1,guard2]+']',2],0);
+  send(account,'scheduleRecovery(address,address)',[replacement,replacementApprover],0,guard1);
+  const proposal=number(call(account,'recoveryId()(uint256)'));
+  for(const actor of [guard1,guard2])send(account,'approveRecovery(uint256)',[proposal],0,actor);
+  await rpc.rpc('evm_increaseTime',[86401]);
+  await rpc.rpc('evm_mine');
+  send(account,'executeRecovery()',[],0,replacement);
+  assert.equal(call(account,'owner()(address)').toLowerCase(),replacement);
+  assert.equal(call(account,'approver()(address)').toLowerCase(),replacementApprover);
+  const exitBefore=number(call(usdc,'balanceOf(address)(uint256)',replacement));
+  send(account,'close()',[],0,replacement);
+  assert.equal(number(call(usdc,'balanceOf(address)(uint256)',replacement)),exitBefore+1700000n);
+  send(usdc,'configureMinter(address,uint256)',[sender,10],0,minterAuthority);
+  send(usdc,'mint(address,uint256)',[account,10],0);
+  send(account,'recoverLateDeposit()',[],0,replacement);
+  assert.equal(number(call(usdc,'balanceOf(address)(uint256)',replacement)),exitBefore+1700010n);
+  assert.equal(number(call(usdc,'balanceOf(address)(uint256)',account)),0n);
+  console.log('Fork recovery, expiry, and late deposit reconciliation passed.');
 } finally {
   assert.equal(await rpc.rpc('evm_revert',[snapshot]),true);
 }

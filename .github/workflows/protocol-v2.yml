@@ -25,4 +25,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: foundry-rs/foundry-toolchain@v1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node protocol/release-manifest.mjs | diff - docs/circuit-candidate.json
       - run: cd contracts && forge test -vv

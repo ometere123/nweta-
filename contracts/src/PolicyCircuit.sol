@@ -20,6 +20,9 @@ contract PolicyCircuit {
     uint32 public immutable nState;
     uint32 public immutable gateCount;
     uint256 public constant MAX_CALL_GAS = 3_000_000;
+    uint256 public constant MAX_VERIFY_GAS = 2_500_000;
+    uint256 private constant MAX_NETLIST_BYTES = 24_000;
+    uint256 private constant MAX_REF_DEPTH = 4;
     PolicyCircuit[] private children;
 
     error InvalidCircuit();
@@ -35,28 +38,54 @@ contract PolicyCircuit {
         }
         verify();
     }
-    function verify() public view {
-        (uint32 a,uint32 b,uint32 c,uint32 d)=ITapePolicyCPU(processor).circuitInfo(circuitId);
-        bytes memory nl=ITapePolicyCPU(processor).netlist(circuitId);
+    function verify() public view { verifyBounded(MAX_REF_DEPTH); }
+
+    function verifyBounded(uint256 depth) public view {
+        if(depth>MAX_REF_DEPTH)revert InvalidCircuit();
+        uint256 startingGas=gasleft();
+        bytes memory info=_read(processor,abi.encodeCall(ITapePolicyCPU.circuitInfo,(circuitId)),150_000,128);
+        if(info.length!=128)revert InvalidCircuit();
+        (uint32 a,uint32 b,uint32 c,uint32 d)=abi.decode(info,(uint32,uint32,uint32,uint32));
+        bytes memory nl=abi.decode(_read(processor,abi.encodeCall(ITapePolicyCPU.netlist,(circuitId)),600_000,MAX_NETLIST_BYTES+64),(bytes));
         if(a!=nIn||b!=nOut||c!=nState||d!=gateCount||keccak256(nl)!=netlistHash)revert InvalidCircuit();
         uint256 p;uint256 r;
         while(p<nl.length){
+            if(startingGas-gasleft()>MAX_VERIFY_GAS)revert InvalidCircuit();
             uint8 op=uint8(nl[p]);
             if(op==0){p+=7;}
             else if(op==1){p+=4;}
             else if(op==2){
-                if(p+31>nl.length||r>=children.length)revert InvalidCircuit();
+                if(depth==0||p+31>nl.length||r>=children.length)revert InvalidCircuit();
                 address cpu;uint64 id;
                 for(uint256 j=1;j<=20;j++)cpu=address(uint160(cpu)<<8|uint160(uint8(nl[p+j])));
                 for(uint256 j=21;j<=28;j++)id=(id<<8)|uint64(uint8(nl[p+j]));
                 PolicyCircuit child=children[r++];
-                if(child.processor()!=cpu||child.circuitId()!=id||child.nIn()!=uint8(nl[p+29])||child.nOut()!=uint8(nl[p+30]))revert InvalidCircuit();
-                child.verify();
+                if(_descriptorWord(child,child.processor.selector)!=uint160(cpu)||
+                   _descriptorWord(child,child.circuitId.selector)!=id||
+                   _descriptorWord(child,child.nIn.selector)!=uint8(nl[p+29])||
+                   _descriptorWord(child,child.nOut.selector)!=uint8(nl[p+30]))revert InvalidCircuit();
+                uint256 consumed=startingGas-gasleft();
+                if(consumed>=MAX_VERIFY_GAS)revert InvalidCircuit();
+                _read(address(child),abi.encodeCall(child.verifyBounded,(depth-1)),MAX_VERIFY_GAS-consumed,0);
                 p+=31+3*uint256(uint8(nl[p+29]));
             } else revert InvalidCircuit();
             if(p>nl.length)revert InvalidCircuit();
         }
         if(r!=children.length)revert InvalidCircuit();
+    }
+    function _descriptorWord(PolicyCircuit descriptor,bytes4 selector) private view returns(uint256) {
+        return abi.decode(_read(address(descriptor),abi.encodeWithSelector(selector),30_000,32),(uint256));
+    }
+    function _read(address target,bytes memory input,uint256 gasLimit,uint256 maxBytes) private view returns(bytes memory result) {
+        bool ok;
+        uint256 size;
+        assembly ("memory-safe") {
+            ok := staticcall(gasLimit,target,add(input,32),mload(input),0,0)
+            size := returndatasize()
+        }
+        if(!ok||size>maxBytes)revert InvalidCircuit();
+        result=new bytes(size);
+        assembly ("memory-safe") { returndatacopy(add(result,32),0,size) }
     }
     function canonical(bytes memory v,uint256 n) internal pure returns(bool) {
         return v.length==(n+7)/8&&(n%8==0||uint8(v[v.length-1])>>(n%8)==0);
@@ -64,8 +93,12 @@ contract PolicyCircuit {
     function run(bytes calldata input,bytes calldata state) external view returns(bytes memory next,bytes memory out){
         verify();
         if(!canonical(input,nIn)||!canonical(state,nState))revert InvalidCircuit();
-        if(nState==0){out=ITapePolicyCPU(processor).eval{gas:MAX_CALL_GAS}(circuitId,input);next=new bytes(0);}
-        else (next,out)=ITapePolicyCPU(processor).step{gas:MAX_CALL_GAS}(circuitId,state,input);
+        if(nState==0){
+            out=abi.decode(_read(processor,abi.encodeCall(ITapePolicyCPU.eval,(circuitId,input)),MAX_CALL_GAS,96),(bytes));
+            next=new bytes(0);
+        }else{
+            (next,out)=abi.decode(_read(processor,abi.encodeCall(ITapePolicyCPU.step,(circuitId,state,input)),MAX_CALL_GAS,192),(bytes,bytes));
+        }
         if(!canonical(next,nState)||!canonical(out,nOut))revert InvalidCircuit();
     }
 }

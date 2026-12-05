@@ -1,0 +1,341 @@
+{
+  "version": 1,
+  "chainId": 196,
+  "primitives": [
+    {
+      "id": "C03",
+      "inputs": [
+        {
+          "name": "spent",
+          "bits": 32
+        },
+        {
+          "name": "amount",
+          "bits": 32
+        },
+        {
+          "name": "limit",
+          "bits": 32
+        }
+      ],
+      "output": {
+        "bits": 1,
+        "encoding": "boolean authorization"
+      },
+      "state": [],
+      "encoding": "unsigned integers, least-significant bit first; monetary inputs use token base units",
+      "gateCount": 515,
+      "nand": 515,
+      "latch": 0,
+      "netlistKeccak256": "0x99f825125c2cb0d666ff499b94bedfd5fba4dc9b13e04233f939ef674fdd3d24",
+      "netlistSha256": "d2093cb0c9fe6c9540a10e927b441c54ee471db6956e31b59d99004589121cdd",
+      "semantics": "Spent plus amount is at most the budget, with full carry."
+    },
+    {
+      "id": "C04",
+      "inputs": [
+        {
+          "name": "balance",
+          "bits": 32
+        },
+        {
+          "name": "amount",
+          "bits": 32
+        },
+        {
+          "name": "reserve",
+          "bits": 32
+        }
+      ],
+      "output": {
+        "bits": 1,
+        "encoding": "boolean authorization"
+      },
+      "state": [],
+      "encoding": "unsigned integers, least-significant bit first; monetary inputs use token base units",
+      "gateCount": 515,
+      "nand": 515,
+      "latch": 0,
+      "netlistKeccak256": "0x8496a0bfce71f2e66467899d3c51151db794e18eede98e7012df3573f579ecca",
+      "netlistSha256": "87d685eeef9437288ea76b26577f3741835a1d2485830c53567714d0678264a0",
+      "semantics": "Amount plus reserve is at most balance, with full carry."
+    },
+    {
+      "id": "C06",
+      "inputs": [
+        {
+          "name": "amount",
+          "bits": 32
+        },
+        {
+          "name": "threshold",
+          "bits": 32
+        },
+        {
+          "name": "votes",
+          "bits": 8
+        },
+        {
+          "name": "required",
+          "bits": 4
+        }
+      ],
+      "output": {
+        "bits": 1,
+        "encoding": "boolean authorization"
+      },
+      "state": [],
+      "encoding": "unsigned integers, least-significant bit first; monetary inputs use token base units",
+      "gateCount": 375,
+      "nand": 375,
+      "latch": 0,
+      "netlistKeccak256": "0x3d0f23df645e1dc627e58d46adaa266ba42177e6f34b5fb57f946b7b1ba4a113",
+      "netlistSha256": "f737a675791c5209e785a53040c2a810955b81006d3ed31279dd8a2d14b84190",
+      "semantics": "Amount is at most threshold, or a nonzero vote threshold is met."
+    },
+    {
+      "id": "C07",
+      "inputs": [
+        {
+          "name": "seen",
+          "bits": 1
+        },
+        {
+          "name": "cleared",
+          "bits": 1
+        }
+      ],
+      "output": {
+        "bits": 1,
+        "encoding": "boolean authorization"
+      },
+      "state": [],
+      "encoding": "unsigned integers, least-significant bit first; monetary inputs use token base units",
+      "gateCount": 6,
+      "nand": 6,
+      "latch": 0,
+      "netlistKeccak256": "0x9979bbb4d3a13f6922fd0354d9d5ec2465f7b9d5e77db27837d66d641ab602de",
+      "netlistSha256": "5e742fe94ae5e56aba064b239ac15da74fb992b936451dc4e2e7f31dcc5cc069",
+      "semantics": "The intent is unseen or explicitly cleared."
+    },
+    {
+      "id": "C08",
+      "inputs": [
+        {
+          "name": "violation",
+          "bits": 1
+        },
+        {
+          "name": "reset",
+          "bits": 1
+        }
+      ],
+      "output": {
+        "bits": 1,
+        "encoding": "boolean authorization"
+      },
+      "state": [
+        {
+          "name": "brake",
+          "bits": 1,
+          "initial": 0
+        }
+      ],
+      "encoding": "unsigned integers, least-significant bit first; monetary inputs use token base units",
+      "gateCount": 10,
+      "nand": 9,
+      "latch": 1,
+      "netlistKeccak256": "0xaf404bd3968d10ff0af71f5c7bbe17b74873f2559a68defa506e121486e27239",
+      "netlistSha256": "fe71bdf4b13a9269defb68829463ca4531cace22d6041849aa1c19018a0a0e98",
+      "semantics": "Allow only when the updated brake is clear. Violation sets the brake and reset clears it in the absence of a violation."
+    },
+    {
+      "id": "C12",
+      "inputs": [
+        {
+          "name": "used",
+          "bits": 32
+        },
+        {
+          "name": "amount",
+          "bits": 32
+        },
+        {
+          "name": "allowance",
+          "bits": 32
+        },
+        {
+          "name": "delegated",
+          "bits": 1
+        }
+      ],
+      "output": {
+        "bits": 1,
+        "encoding": "boolean authorization"
+      },
+      "state": [],
+      "encoding": "unsigned integers, least-significant bit first; monetary inputs use token base units",
+      "gateCount": 517,
+      "nand": 517,
+      "latch": 0,
+      "netlistKeccak256": "0x4bbf76384af9602bebe0db9925263dbbfc683a1b56064f67ed9b4295b171f07c",
+      "netlistSha256": "065b39ad17a3465d3ad585e76cbf71f7546c6a3b5b2eb0bac4031f01324513b5",
+      "semantics": "Delegation is active and used plus amount is at most the allowance."
+    },
+    {
+      "id": "C13",
+      "inputs": [
+        {
+          "name": "now",
+          "bits": 32
+        },
+        {
+          "name": "starts",
+          "bits": 32
+        },
+        {
+          "name": "ends",
+          "bits": 32
+        }
+      ],
+      "output": {
+        "bits": 1,
+        "encoding": "boolean authorization"
+      },
+      "state": [],
+      "encoding": "unsigned integers, least-significant bit first; monetary inputs use token base units",
+      "gateCount": 420,
+      "nand": 420,
+      "latch": 0,
+      "netlistKeccak256": "0x65ee5cbb654994c327ef88952cbd607afccb0e3d45beae2a86704bb2c8a3f367",
+      "netlistSha256": "39ec91ba8b6fcd68638662ca23b916ed569a640a8ee98433e7136251b9548018",
+      "semantics": "Current time lies in the inclusive delegation interval."
+    }
+  ],
+  "composition": {
+    "id": "R02",
+    "dependencies": [
+      "C12",
+      "C13",
+      "C07",
+      "C08"
+    ],
+    "inputs": [
+      {
+        "name": "C12.used",
+        "bits": 32
+      },
+      {
+        "name": "C12.amount",
+        "bits": 32
+      },
+      {
+        "name": "C12.allowance",
+        "bits": 32
+      },
+      {
+        "name": "C12.delegated",
+        "bits": 1
+      },
+      {
+        "name": "C13.now",
+        "bits": 32
+      },
+      {
+        "name": "C13.starts",
+        "bits": 32
+      },
+      {
+        "name": "C13.ends",
+        "bits": 32
+      },
+      {
+        "name": "C07.seen",
+        "bits": 1
+      },
+      {
+        "name": "C07.cleared",
+        "bits": 1
+      },
+      {
+        "name": "C08.violation",
+        "bits": 1
+      },
+      {
+        "name": "C08.reset",
+        "bits": 1
+      }
+    ],
+    "output": {
+      "bits": 1,
+      "encoding": "AND of child authorizations"
+    },
+    "state": [
+      {
+        "name": "C08.brake",
+        "bits": 1,
+        "initial": 0
+      }
+    ],
+    "flattenedGateCount": 963,
+    "topLevelNand": 10,
+    "topLevelLatch": 0,
+    "mainnetNetlistKeccak256": null,
+    "mainnetIds": null,
+    "status": "Recipe frozen. Final REF bytes require confirmed mainnet child IDs."
+  },
+  "originalC01": {
+    "id": "C01",
+    "inputs": [
+      {
+        "name": "authenticated",
+        "bits": 1
+      },
+      {
+        "name": "within_limits",
+        "bits": 1
+      },
+      {
+        "name": "guardian_required",
+        "bits": 1
+      },
+      {
+        "name": "guardian_approved",
+        "bits": 1
+      }
+    ],
+    "output": {
+      "bits": 1,
+      "encoding": "boolean authorization"
+    },
+    "state": [],
+    "encoding": "unsigned integers, least-significant bit first; monetary inputs use token base units",
+    "gateCount": 6,
+    "nand": 6,
+    "latch": 0,
+    "netlistKeccak256": "0x086aba74846eab0b2770a1066874488aef6e2c75d34add67e580c4c7d3288188",
+    "netlistSha256": "554e28d4a01246e47c0cfc16e36452b27f3e4531173230675e411033d7b35527",
+    "semantics": "Authenticated and within limits and approval satisfied when required."
+  },
+  "verification": {
+    "kind": "deterministic finite tests",
+    "reference": "catalog.mjs#reference",
+    "commands": [
+      "node --test protocol/*.test.mjs",
+      "node protocol/rehearse-registration.mjs <local-anvil-port>"
+    ]
+  },
+  "fees": {
+    "denomination": "native OKB",
+    "basis": "observed OrderGuard fees; recheck at approval",
+    "heldNand": "6",
+    "topLevelNand": 2367,
+    "topLevelLatch": 1,
+    "additionalNand": "2361",
+    "mintPriceWei": "100000000000000",
+    "mintFeeWei": "660000000000000",
+    "registrationFeeWei": "1300000000000000",
+    "flagshipUsingHoldingsWei": "247920000000000000",
+    "freshForkWei": "248520000000000000"
+  }
+}
