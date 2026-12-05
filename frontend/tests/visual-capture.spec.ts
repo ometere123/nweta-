@@ -8,13 +8,14 @@ const captures = [
 ];
 
 test("capture key Nweta states", async ({page}) => {
+  test.setTimeout(180_000);
   for (const capture of captures) {
     await page.setViewportSize({width: capture.width, height: capture.height});
-    await page.goto("/");
+    await page.goto("/", {waitUntil: "domcontentloaded", timeout: 60_000});
     await expect(page.getByRole("heading", {name: /Money should/})).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({path: `test-results/nweta-${capture.name}-landing.png`, fullPage: true});
-    await page.goto("/app/send/review");
+    await page.goto("/app/send/review", {waitUntil: "domcontentloaded", timeout: 60_000});
     await expect(page.getByRole("heading", {name: /Is everything correct/})).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({path: `test-results/nweta-${capture.name}-review.png`, fullPage: true});

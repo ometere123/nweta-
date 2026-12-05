@@ -21,3 +21,4 @@ See [Git history](https://github.com/ometere123/nweta-/commits/main/) for exact 
 - Added Worker rate/body limits, request IDs, scoped resource queries, payment preparation/submission, public expiring links, recovery/approval/notification/support routes and a scheduled bounded indexer.
 - Hardened the protected account with delayed guardian-threshold recovery, factory owner rotation, policy cancellation and regression tests for bypass attempts.
 - Added reviewed locale dictionaries/capability flags, recovery/request/notification/support UI routes and visual research notes.
+- Hardened visual-capture browser tests for cold Next.js compilation and verified the mainnet TapeOut gate: no exact authorization circuit exists in the published factory scan, and the current unlisted factory implementation is not used or bypassed.
