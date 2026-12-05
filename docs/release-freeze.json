@@ -86,8 +86,8 @@
   },
   "contracts": {
     "PolicyCircuit": {
-      "creationSha256": "b85daad3feb14a43fb34f7b929bcfcc7186668b42e9e40f151b3005884ae6ac2",
-      "runtimeSha256": "b3863e00ce1bcaaae58bc2a0817525adcd4b247a1cf676cc7847f6e78ba578cb",
+      "creationSha256": "1752dac5dfa0a655ff23dab9af17434bafee1381b3906a0aaf76b65ae88f9c80",
+      "runtimeSha256": "2fcf35edf8bb79c60aed153c4ab3e954d5d9518c5c0e354fcda9075c2ce57388",
       "sourceSha256": "b14ad56241ebf53c1d458f749a7bfdbd87d070f293270bfb6219d282cbf5d971"
     },
     "NwetaPolicyAccount": {
