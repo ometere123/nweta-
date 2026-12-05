@@ -2,6 +2,7 @@
 import {encodeInputs,evaluate,hex,bytes} from './netlist.mjs';
 import {originals,alternatives,composite} from './catalog.mjs';
 export {originals,alternatives,composite,encodeInputs,evaluate};
+export {numericProfiles,encodeExactAmount} from './numeric-profiles.mjs';
 export const descriptorAbi=[
  {type:'function',name:'verify',stateMutability:'view',inputs:[],outputs:[]},
  {type:'function',name:'run',stateMutability:'view',inputs:[{name:'input',type:'bytes'},{name:'state',type:'bytes'}],outputs:[{name:'next',type:'bytes'},{name:'out',type:'bytes'}]}

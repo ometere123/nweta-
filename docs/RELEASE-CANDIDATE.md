@@ -4,6 +4,8 @@
 
 Tested implementation commit `6a189f13c7705bdd42f3c0b522f8863388f16338`. The evidence-only follow-up records this immutable revision without changing its contract, application or circuit sources.
 
+The [circuit efficiency comparison](CIRCUIT-EFFICIENCY.md) evaluates lower-cost candidates without changing the frozen account or circuit manifest. The preferred candidate targets 0.10 OKB with a reusable exact sum-limit primitive, a shared comparator and a native REF root exposing brake evidence. It needs account integration, fresh end-to-end rehearsal, an independently checked maximum budget and release approval.
+
 ## Security changes
 
 - Both accounts accept a proposal from a configured guardian when the owner key is unavailable. Guardians vote on a unique proposal ID and the 24-hour delay starts at quorum. Proposals expire after seven days. The currently authenticated owner can veto during that window. Guardian membership and threshold stay fixed while a proposal is active, and cancellation preserves enrollment.
