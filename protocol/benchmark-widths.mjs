@@ -1,3 +1,4 @@
+import {certify} from './bdd.mjs';
 // Isolated design comparison. This file does not change release circuit bytes.
 import assert from 'node:assert/strict';
 import {Builder, bytes, encodeInputs, evaluate} from './netlist.mjs';
@@ -78,56 +79,6 @@ for(const reset of [0,1]){
 const generalNand=compare.gateCount+sum.gateCount+repeat.gateCount+brake.gateCount-1+
   reuse.gateCount-(sum.gateCount+2*compare.gateCount+repeat.gateCount+brake.gateCount)+quorum.gateCount;
 console.log(JSON.stringify({profile:'exact shared arithmetic with general quorum',nand:generalNand,latch:1,publications:6,nativeValueWei:String(BigInt(generalNand+1)*100000000000000n+2n*660000000000000n+6n*1300000000000000n)}));
-
-// Canonical reduced ordered BDD with a shared LSB-first, interleaved variable order.
-// The oracle uses signed base-2 borrow across columns, independently of the NAND generator.
-function certify(circuit,width,sum) {
-  const count=sum?3:2;
-  const nodes=[{level:Infinity},{level:Infinity}];
-  const unique=new Map();
-  const memo=new Map();
-  function node(level,lo,hi){
-    if(lo===hi)return lo;
-    const key=[level,lo,hi].join(':');
-    if(unique.has(key))return unique.get(key);
-    if(nodes.length>=250000)throw Error('BDD resource limit');
-    const index=nodes.length;
-    nodes.push({level,lo,hi});unique.set(key,index);
-    return index;
-  }
-  function nand(a,b){
-    if(a===0||b===0)return 1;
-    if(a===1&&b===1)return 0;
-    const key=[Math.min(a,b),Math.max(a,b)].join(':');
-    if(memo.has(key))return memo.get(key);
-    const level=Math.min(nodes[a].level,nodes[b].level);
-    const branch=(n,k)=>nodes[n].level===level?nodes[n][k]:n;
-    const result=node(level,nand(branch(a,'lo'),branch(b,'lo')),nand(branch(a,'hi'),branch(b,'hi')));
-    memo.set(key,result);return result;
-  }
-  const signals=[0,1];
-  for(let bus=0;bus<count;bus++)for(let bit=0;bit<width;bit++)signals.push(node(bit*count+bus,0,1));
-  const raw=bytes(circuit.netlist);
-  const u24=offset=>raw[offset]*65536+raw[offset+1]*256+raw[offset+2];
-  for(let p=0;p<raw.length;p+=7){
-    assert.equal(raw[p],0);
-    signals.push(nand(signals[u24(p+1)],signals[u24(p+4)]));
-  }
-  const oracleMemo=new Map();
-  function oracle(level,borrow,value){
-    if(level===count*width)return Number(borrow>=0);
-    const key=[level,borrow,value].join(':');
-    if(oracleMemo.has(key))return oracleMemo.get(key);
-    const columnEnd=level%count===count-1;
-    const next=bit=>columnEnd
-      ?oracle(level+1,Math.floor((borrow+value+bit)/2),0)
-      :oracle(level+1,borrow,value-bit);
-    const result=node(level,next(0),next(1));oracleMemo.set(key,result);
-    return result;
-  }
-  assert.equal(signals.at(-1),oracle(0,0,0),'BDD functions differ');
-  return nodes.length;
-}
 
 // Confirm the checker catches an inverted authorization bit.
 {

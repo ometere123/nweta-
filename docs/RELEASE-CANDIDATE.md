@@ -4,6 +4,8 @@
 
 Controlled registration preparation is tracked in the [deployment journal](DEPLOYMENT-JOURNAL.md). Its current C07/C08 stage is separate from the superseded whole-release planning envelopes, and all later identifiers depend on verified receipts.
 
+The final [hierarchical REF investigation](HIERARCHICAL-REF.md) retained the accepted 632-NAND release. No signing, registration or spending was authorized by the benchmark.
+
 The [deployment economics report](DEPLOYMENT-ECONOMICS.md) tracks transaction-level verification and the lower expenditure targets. The [recovery handover](HANDOVER.md) distinguishes new local verification from the historical complete fork rehearsal below.
 
 ## Final-sprint release manifest

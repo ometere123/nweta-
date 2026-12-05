@@ -2,6 +2,10 @@
 
 ## Current checkpoint
 
+### Bounded hierarchical REF investigation
+
+The accepted 632-NAND account remains selected and the unapproved Stage 1 plan at `44d4b17` remains intact. All three hierarchical profiles passed full-domain arithmetic and carry-order mutation checks. The 8-bit and 4-bit candidates failed the existing evaluator gate. The 16-bit candidate passed sampled accounting and receipt replay in a benchmark-only fork account, but requires stronger gas and end-to-end release evidence. No security bounds or release artifacts were changed. See [hierarchical REF benchmark](HIERARCHICAL-REF.md) for the native measurements and decision.
+
 ### Controlled Stage 1 preparation
 
 The C07/C08 proposal is ready for owner review. Mainnet block 77,726,791 confirmed the deployer balance and reserved inventory. The isolated fork passed all four operations and all 12 circuit vectors. The maximum is **0.00555993820 OKB** and Stage 1 needs no top-up. No stage is approved or submitted. Use the [deployment journal](DEPLOYMENT-JOURNAL.md) and [unsigned transaction payloads](xlayer-stage-one.json). The raw next circuit counter must never be used as a confirmed registration ID.

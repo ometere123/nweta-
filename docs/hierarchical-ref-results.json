@@ -1,0 +1,452 @@
+{
+  "scope": "Local Anvil X Layer mainnet fork only. Circuit IDs are local receipt evidence.",
+  "boundedInputs": "Three representative vectors, each evaluated with both prior brake states.",
+  "runs": [
+    {
+      "width": 8,
+      "forkBlock": 77726791,
+      "nand": 196,
+      "latch": 1,
+      "registrations": 7,
+      "protocolWei": "30120000000000000",
+      "registrationGas": 2925732,
+      "descriptorGas": 13813367,
+      "observations": [
+        {
+          "prior": "0x00",
+          "gas": 3010927,
+          "under3mTransactionEnvelope": false
+        },
+        {
+          "prior": "0x01",
+          "gas": 3011060,
+          "under3mTransactionEnvelope": false
+        },
+        {
+          "prior": "0x00",
+          "gas": 3144909,
+          "under3mTransactionEnvelope": false
+        },
+        {
+          "prior": "0x01",
+          "gas": 3145167,
+          "under3mTransactionEnvelope": false
+        },
+        {
+          "prior": "0x00",
+          "gas": 3178188,
+          "under3mTransactionEnvelope": false
+        },
+        {
+          "prior": "0x01",
+          "gas": 3178465,
+          "under3mTransactionEnvelope": false
+        }
+      ],
+      "rows": {
+        "compareBlock": {
+          "id": "38",
+          "flattenedGates": 42,
+          "localNand": 42,
+          "registrationGas": 342789,
+          "verifyEstimate": 64371
+        },
+        "sumBlock": {
+          "id": "39",
+          "flattenedGates": 116,
+          "localNand": 116,
+          "registrationGas": 535109,
+          "verifyEstimate": 88234
+        },
+        "compare": {
+          "id": "40",
+          "flattenedGates": 170,
+          "localNand": 2,
+          "registrationGas": 371654,
+          "verifyEstimate": 227836
+        },
+        "sum": {
+          "id": "41",
+          "flattenedGates": 469,
+          "localNand": 5,
+          "registrationGas": 422040,
+          "verifyEstimate": 324837
+        },
+        "repeat": {
+          "id": "42",
+          "flattenedGates": 6,
+          "localNand": 6,
+          "registrationGas": 223740,
+          "verifyEstimate": 52734
+        },
+        "brake": {
+          "id": "43",
+          "flattenedGates": 10,
+          "localNand": 9,
+          "registrationGas": 241498,
+          "verifyEstimate": 54077
+        },
+        "root": {
+          "id": "44",
+          "flattenedGates": 841,
+          "localNand": 16,
+          "registrationGas": 616069,
+          "verifyEstimate": 859917,
+          "boundedRuns": [
+            3876710,
+            3876846,
+            null,
+            null,
+            null,
+            null
+          ],
+          "wrongChildRejected": true
+        }
+      }
+    },
+    {
+      "width": 16,
+      "forkBlock": 77726791,
+      "nand": 348,
+      "latch": 1,
+      "registrations": 7,
+      "protocolWei": "45320000000000000",
+      "registrationGas": 3280061,
+      "descriptorGas": 13498195,
+      "observations": [
+        {
+          "prior": "0x00",
+          "gas": 2790918,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x01",
+          "gas": 2791051,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x00",
+          "gas": 2924900,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x01",
+          "gas": 2925158,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x00",
+          "gas": 2958179,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x01",
+          "gas": 2958456,
+          "under3mTransactionEnvelope": true
+        }
+      ],
+      "rows": {
+        "compareBlock": {
+          "id": "38",
+          "flattenedGates": 82,
+          "localNand": 82,
+          "registrationGas": 455803,
+          "verifyEstimate": 77156
+        },
+        "sumBlock": {
+          "id": "39",
+          "flattenedGates": 228,
+          "localNand": 228,
+          "registrationGas": 852443,
+          "verifyEstimate": 124340
+        },
+        "compare": {
+          "id": "40",
+          "flattenedGates": 166,
+          "localNand": 2,
+          "registrationGas": 334776,
+          "verifyEstimate": 172209
+        },
+        "sum": {
+          "id": "41",
+          "flattenedGates": 461,
+          "localNand": 5,
+          "registrationGas": 382887,
+          "verifyEstimate": 268125
+        },
+        "repeat": {
+          "id": "42",
+          "flattenedGates": 6,
+          "localNand": 6,
+          "registrationGas": 223740,
+          "verifyEstimate": 52734
+        },
+        "brake": {
+          "id": "43",
+          "flattenedGates": 10,
+          "localNand": 9,
+          "registrationGas": 241498,
+          "verifyEstimate": 54077
+        },
+        "root": {
+          "id": "44",
+          "flattenedGates": 825,
+          "localNand": 16,
+          "registrationGas": 616069,
+          "verifyEstimate": 695507,
+          "boundedRuns": [
+            3485250,
+            3485387,
+            3623515,
+            3623780,
+            3657858,
+            3658144
+          ],
+          "wrongChildRejected": true
+        }
+      },
+      "account": {
+        "deploymentGas": 4902562,
+        "payments": {
+          "human": {
+            "gas": 7230570,
+            "estimate": 7276032
+          },
+          "agent": {
+            "gas": 7172634,
+            "estimate": 7254401
+          },
+          "denial": {
+            "gas": 7140711,
+            "estimate": 7263916
+          },
+          "needsApproval": {
+            "gas": 7166430,
+            "estimate": 7292906
+          },
+          "approved": {
+            "gas": 7203625,
+            "estimate": 7285049
+          }
+        },
+        "replayed": 20
+      }
+    },
+    {
+      "width": 4,
+      "forkBlock": 77726791,
+      "nand": 120,
+      "latch": 1,
+      "registrations": 7,
+      "protocolWei": "22520000000000000",
+      "registrationGas": 2862817,
+      "descriptorGas": 14513632,
+      "observations": [
+        {
+          "prior": "0x00",
+          "gas": 3450656,
+          "under3mTransactionEnvelope": false
+        },
+        {
+          "prior": "0x01",
+          "gas": 3450789,
+          "under3mTransactionEnvelope": false
+        },
+        {
+          "prior": "0x00",
+          "gas": 3583953,
+          "under3mTransactionEnvelope": false
+        },
+        {
+          "prior": "0x01",
+          "gas": 3584211,
+          "under3mTransactionEnvelope": false
+        },
+        {
+          "prior": "0x00",
+          "gas": 3617232,
+          "under3mTransactionEnvelope": false
+        },
+        {
+          "prior": "0x01",
+          "gas": 3617509,
+          "under3mTransactionEnvelope": false
+        }
+      ],
+      "rows": {
+        "compareBlock": {
+          "id": "38",
+          "flattenedGates": 22,
+          "localNand": 22,
+          "registrationGas": 285989,
+          "verifyEstimate": 57809
+        },
+        "sumBlock": {
+          "id": "39",
+          "flattenedGates": 60,
+          "localNand": 60,
+          "registrationGas": 376658,
+          "verifyEstimate": 70194
+        },
+        "compare": {
+          "id": "40",
+          "flattenedGates": 178,
+          "localNand": 2,
+          "registrationGas": 445403,
+          "verifyEstimate": 337756
+        },
+        "sum": {
+          "id": "41",
+          "flattenedGates": 485,
+          "localNand": 5,
+          "registrationGas": 500627,
+          "verifyEstimate": 438564
+        },
+        "repeat": {
+          "id": "42",
+          "flattenedGates": 6,
+          "localNand": 6,
+          "registrationGas": 223740,
+          "verifyEstimate": 52734
+        },
+        "brake": {
+          "id": "43",
+          "flattenedGates": 10,
+          "localNand": 9,
+          "registrationGas": 241498,
+          "verifyEstimate": 54077
+        },
+        "root": {
+          "id": "44",
+          "flattenedGates": 873,
+          "localNand": 16,
+          "registrationGas": 616069,
+          "verifyEstimate": 1186372,
+          "boundedRuns": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "wrongChildRejected": true
+        }
+      }
+    },
+    {
+      "width": 0,
+      "forkBlock": 77726791,
+      "nand": 632,
+      "latch": 1,
+      "registrations": 5,
+      "protocolWei": "71120000000000000",
+      "registrationGas": 3391265,
+      "descriptorGas": 9455748,
+      "observations": [
+        {
+          "prior": "0x00",
+          "gas": 2289123,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x01",
+          "gas": 2289256,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x00",
+          "gas": 2363885,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x01",
+          "gas": 2364143,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x00",
+          "gas": 2383724,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x01",
+          "gas": 2384001,
+          "under3mTransactionEnvelope": true
+        }
+      ],
+      "rows": {
+        "compare": {
+          "id": "38",
+          "flattenedGates": 157,
+          "localNand": 157,
+          "registrationGas": 668288,
+          "verifyEstimate": 101485
+        },
+        "sum": {
+          "id": "39",
+          "flattenedGates": 444,
+          "localNand": 444,
+          "registrationGas": 1468825,
+          "verifyEstimate": 194364
+        },
+        "repeat": {
+          "id": "40",
+          "flattenedGates": 6,
+          "localNand": 6,
+          "registrationGas": 223740,
+          "verifyEstimate": 52734
+        },
+        "brake": {
+          "id": "41",
+          "flattenedGates": 10,
+          "localNand": 9,
+          "registrationGas": 241498,
+          "verifyEstimate": 54077
+        },
+        "root": {
+          "id": "42",
+          "flattenedGates": 790,
+          "localNand": 16,
+          "registrationGas": 616069,
+          "verifyEstimate": 496854,
+          "boundedRuns": [
+            2786290,
+            2786427,
+            2863439,
+            2863705,
+            2883913,
+            2884198
+          ],
+          "wrongChildRejected": true
+        }
+      },
+      "account": {
+        "deploymentGas": 4593424,
+        "payments": {
+          "human": {
+            "gas": 5800408,
+            "estimate": 5822494
+          },
+          "agent": {
+            "gas": 5744448,
+            "estimate": 5796700
+          },
+          "denial": {
+            "gas": 5706594,
+            "estimate": 5805722
+          },
+          "needsApproval": {
+            "gas": 5723429,
+            "estimate": 5824149
+          },
+          "approved": {
+            "gas": 5766478,
+            "estimate": 5822404
+          }
+        },
+        "replayed": 20
+      }
+    }
+  ]
+}

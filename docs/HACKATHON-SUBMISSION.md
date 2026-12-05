@@ -10,6 +10,8 @@ The initial audiences are people who want accessible payment review and develope
 
 Use `/judge` as the entry point. It identifies demo and fork evidence and links all eight surfaces, including receipt replay and the developer example. Capture the connected-wallet fork footage separately and label its network on screen. Keep the published DeWEB link and mainnet settlement receipts blank until verified. The TapeSend implementation mismatch is documented in [deployment economics](DEPLOYMENT-ECONOMICS.md).
 
+Use the accepted flat flagship for release footage and receipt verification. The [hierarchical arithmetic investigation](HIERARCHICAL-REF.md) can illustrate the trade-off between registration cost and bounded execution. Keep experimental fork registrations separate from the release sequence and any eventual mainnet IDs.
+
 - **0:00–0:25** Show the problem with reviewing an unfamiliar wallet transaction and introduce the shared voice and touch flow.
 - **0:25–1:10** Speak a payment instruction, check the recipient and USDC amount, then authorize explicitly. Show the touch path as an alternative.
 - **1:10–1:45** Show an over-limit rejection, then explain when trusted approval is needed and how it binds to the specific payment. Label any simulated example on screen.
