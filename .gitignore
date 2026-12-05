@@ -16,3 +16,6 @@ coverage/
 playwright-report/
 test-results/
 *.tsbuildinfo
+protocol/generated/
+frontend/public/protocol/
+/deweb/index.html

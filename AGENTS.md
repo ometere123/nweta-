@@ -1,5 +1,9 @@
 # Nweta — mandatory engineering mandate
 
+Work directly on `main`. Use PAPITO <45469370+ometere123@users.noreply.github.com> for both Git identities and omit attribution trailers. Keep [Final delivery](docs/FINAL-DELIVERY.md) current.
+
+Nweta Protocol serves humans, agents and developers through Pay, Agents, Agreements, Studio, Library, Proof and Developers. Preserve the consumer application and prioritize the fixed-term human-agent agreement and independently replayable decisions for the competition.
+
 Finish the agreed MVP in actual, executable, tested code. Missing credentials are not a reason to omit implementable features. No deployments, funding, real transactions or external configuration without separate owner authorization.
 
 ## Read first

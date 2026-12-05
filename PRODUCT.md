@@ -1,9 +1,11 @@
 # Nweta — product requirements
 
-**Money on your terms.**
+**Money on your terms**
+
+Nweta is programmable financial policy and agreement infrastructure for humans, AI agents and developers. The shared Protocol supports Pay, Agents, Agreements, Studio, Library, Proof and Developers. The existing payment experience remains in scope. The first shared agreement is the fixed-term human-agent demonstration described in [Protocol v2](docs/PROTOCOL-V2.md).
 
 ## Purpose and audience
-Make financial independence accessible regardless of age, literacy, disability, language or technical experience. Nweta is a consumer financial experience with stablecoin settlement and user-controlled programmable safeguards, not a conventional crypto wallet or AI chat app. Initial use cases reflect Nigerian needs with global ambition; market demand and usability still require validation.
+Make financial independence accessible regardless of age, literacy, disability, language or technical experience. Nweta Pay gives consumers stablecoin settlement and user-controlled safeguards. Initial use cases reflect Nigerian needs with global ambition. Market demand and usability still require validation.
 
 | Audience | Job | Design implication |
 | --- | --- | --- |

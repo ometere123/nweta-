@@ -1,0 +1,28 @@
+name: Protocol v2
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  circuits:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --test protocol/*.test.mjs
+      - run: node protocol/generate.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: generated-circuit-candidates
+          path: protocol/generated/
+  solidity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: foundry-rs/foundry-toolchain@v1
+      - run: cd contracts && forge test -vv

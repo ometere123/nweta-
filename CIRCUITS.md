@@ -1,5 +1,7 @@
 # Nweta — TapeOut specification
 
+C01 retains its exact original bytes. The complete portfolio lives in `protocol/catalog.mjs` and includes 24 primitive definitions and four native REF recipes. Use receipt-derived child IDs and verified metadata when generating deployment bytes. See [Protocol v2](docs/PROTOCOL-V2.md).
+
 TapeOut participates in actual protected execution. Solidity authenticates, derives trusted facts and enforces result; AI never authorizes. Playground simulation is not on-chain evidence.
 
 ## Authorization v1

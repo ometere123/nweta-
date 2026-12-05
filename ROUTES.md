@@ -1,5 +1,7 @@
 # Nweta — page and API contract
 
+Keep these Pay routes. The generated read-only policy laboratory is available at `/protocol/index.html`. Agents, Agreements, Studio, Library, Proof and Developers need product routes backed by the shared protocol. Their current local tools and contract capabilities are tracked in [Final delivery](docs/FINAL-DELIVERY.md).
+
 Target requirements, not proof of existing functionality. Compare against frontend/lib/routes.ts and actual components. A whitelisted route or generic fallback is not complete. Each protected route requires authentication and resource authorization; loading, empty, error, offline, pending and success states where appropriate.
 
 ## Public and onboarding

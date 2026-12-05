@@ -1,0 +1,24 @@
+{
+  "name": "nweta-policy-sdk",
+  "version": "0.1.0",
+  "description": "Nweta typed financial policy toolkit for TAP-02",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "exports": {
+    ".": "./sdk.mjs",
+    "./catalog": "./catalog.mjs",
+    "./netlist": "./netlist.mjs"
+  },
+  "bin": {
+    "nweta-cli": "./cli.mjs"
+  },
+  "scripts": {
+    "test": "node --test *.test.mjs",
+    "generate": "node generate.mjs",
+    "mcp": "node mcp.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

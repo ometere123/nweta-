@@ -1,5 +1,7 @@
 # Nweta — definition of done
 
+The competition path adds a mutually accepted fixed-term agreement, actual native REF evaluation, a permitted and denied payment with verified receipts, and no-wallet decision replay. See [Final delivery](docs/FINAL-DELIVERY.md) for evidence.
+
 Do not assign arbitrary completion percentages. Mark PASS only with observed evidence; BLOCKED must identify dependency and required action. Demo/mock success is not live integration success.
 
 ## Code-ready MVP

@@ -1,5 +1,7 @@
 # Nweta — architecture
 
+Pay and the fixed-term human-agent account are two entry points to shared policy and evidence. Studio compiles reviewed templates from the Library. Agreements binds scoped authority to consent and an exact terms digest. Agents and Pay submit intents to their respective account contracts. Proof and developer tooling use circuit metadata and execution evidence. Current implementation coverage is tracked in [Final delivery](docs/FINAL-DELIVERY.md).
+
 ```mermaid
 flowchart TD
  U[User: voice or touch] --> F[Next.js frontend on Vercel]

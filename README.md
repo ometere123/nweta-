@@ -2,338 +2,300 @@
 
 **Money on your terms.**
 
-Nweta is an accessibility-first digital financial application designed to help people send, receive and manage money through familiar languages, currencies and user-controlled financial safeguards.
+Open programmable financial policy infrastructure for **humans, AI agents and developers**, powered by TapeOut computation and X Layer settlement.
 
-[![Nweta CI](https://github.com/ometere123/nweta-/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ometere123/nweta-/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-682B35.svg)](LICENSE)
-![Stage](https://img.shields.io/badge/stage-development%20preview-682B35)
-![Network](https://img.shields.io/badge/network-X%20Layer-25201D)
+[![Protocol CI](https://github.com/ometere123/nweta-/actions/workflows/protocol-v2.yml/badge.svg?branch=main)](https://github.com/ometere123/nweta-/actions/workflows/protocol-v2.yml)
+[![Application CI](https://github.com/ometere123/nweta-/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ometere123/nweta-/actions/workflows/ci.yml)
+[![MIT](https://img.shields.io/badge/license-MIT-682B35)](LICENSE)
+![Network](https://img.shields.io/badge/target-X%20Layer%20196-682B35)
+![Status](https://img.shields.io/badge/status-development%20preview-675C54)
 
-[Quick start](#quick-start) · [Features](#features) · [Architecture](#architecture) · [Documentation](#documentation) · [Contributing](CONTRIBUTING.md)
+[Quickstart](#quickstart) · [Architecture](#architecture) · [Circuits](#circuit-library) · [Developers](#developer-integrations) · [Evidence](#verification-and-evidence) · [Deployment](#deployment) · [Documentation](#documentation)
 
 <p align="center">
-  <img src="frontend/public/images/connection.svg" width="320" alt="Nweta editorial illustration of two hands meeting across a shared financial receipt">
-  <img src="frontend/public/images/independence.svg" width="320" alt="Nweta editorial illustration of personal financial independence">
+  <img src="frontend/public/images/connection.svg" width="300" alt="Two hands meeting across a shared financial receipt">
+  <img src="frontend/public/images/independence.svg" width="300" alt="Editorial illustration of personal financial independence">
 </p>
 
-*Original illustrations from Nweta's landing and onboarding experience. These are brand assets, not screenshots of a deployed service.*
+*Original Nweta brand illustrations, not screenshots of a deployed service.*
 
-> **Development preview:** Nweta is not an audited or publicly deployed financial service. Use the local demonstration without credentials or funds. Do not deposit real assets into the experimental contracts.
+> **Development preview — protocol-v2.** The circuit library, fixed-term human-agent account and local verification tools are implemented. Product interfaces and some integrations remain incomplete. Mainnet registration, settlement and public deployment of this version are not established. No independent audit. Do not deposit customer funds.
 
-## Overview
+## Why Nweta
 
-Financial applications often assume that everyone can read complex instructions, navigate conventional interfaces, recognize unfamiliar payment details and understand the underlying technology.
+Money should respect the boundaries of the people and applications that control it. Conventional financial interfaces make those boundaries difficult to express. Autonomous software introduces further risks when given unrestricted spending authority.
 
-Nweta aims to remove those barriers without taking control away from the individual. It combines familiar touch interactions, voice-guided payment initiation, local-currency presentation and deterministic financial policies. The intended audience includes older adults, people with limited literacy, people with disabilities, families and anyone who wants a more understandable financial experience.
+Nweta addresses both problems using a shared financial policy engine:
 
-Rather than asking users to learn blockchain mechanics, Nweta uses X Layer for stablecoin settlement and TapeOut for programmable payment authorization. AI interprets instructions; it does not independently approve or transfer funds.
-
-Nweta is not currently a bank account, fiat exchange, remittance service or regulated deposit product. Currency displays represent estimated values of USDC, not separately held fiat balances.
-
-## Features
-
-| Capability | Current implementation |
+| Audience | Value |
 | --- | --- |
-| Send and receive | Guided payment review, protected USDC account, receive address and QR code; live path requires deployment |
-| Voice and touch | Typed payment instructions in demo mode; microphone transcription and structured intent interpretation with configured speech/AI services |
-| Currency abstraction | NGN, USD, GBP, EUR and GHS presentation; indicative FX and six-decimal USDC settlement calculations |
-| Financial protection | Daily and per-payment limits, optional trusted approval, delayed policy changes and replay protection |
-| TapeOut integration | Six-NAND-gate authorization circuit, circuit fingerprint checks and processor adapter |
-| Transaction activity | Supabase-backed intent/receipt schema and a confirmation-aware Worker indexer; live RPC indexing remains configuration-gated |
-| Account experience | Privy integration, preferences, contacts, signed ownership-challenge contract and delayed guardian recovery paths |
-| QR payments | Camera scanning, chain and token validation, manual code entry fallback |
-| Accessibility | Adjustable text, spoken details, keyboard navigation and reduced-motion styling; formal audit remains outstanding |
-| PWA | Installation controls, public-asset caching and offline guard; financial pages and API responses are not cached |
-| Developer playground | Local truth-table demonstration and a configured on-chain read-only evaluation path with fingerprint checks |
+| Humans | Accessible payments, personal financial boundaries and trusted assistance |
+| Agents | Explicit, revocable, task-, recipient-, time- and amount-scoped authority |
+| Developers | Reusable financial computation, deterministic simulation and reproducible evidence |
 
-Some routes are still incomplete, and external integrations have not been exercised end to end. See [implementation status](docs/STATUS.md).
+AI interprets intent; it never independently authorizes funds. Solidity authenticates facts and participants, TapeOut evaluates deterministic policy computation, and X Layer enforces settlement.
 
-## Demo and quick usage
+The original accessibility-first application remains part of Nweta. This branch extends the underlying protocol while preserving the tested [main branch](https://github.com/ometere123/nweta-/tree/main).
 
-There is no public live demo URL yet. Run the frontend locally using the instructions below; it defaults to an explicitly labelled demo with sample balances and transactions.
+## For TapeOut Accelerate judges
 
-1. Open [http://localhost:3000](http://localhost:3000) and choose **Get started**.
-2. Select a display currency and accessibility preferences, then open the demo account.
-3. Visit **Voice** and type `Send 5000 naira to Amara`.
-4. Review the recipient, amount and settlement estimate, then confirm the demo payment.
-5. Open the resulting receipt or **Activity**. No blockchain transaction is submitted.
+| Dimension | Contribution | Evidence / status |
+| --- | --- | --- |
+| User value | Human financial protection and restricted agent authority | Consumer demo; new account tested |
+| Innovation | Numerical policies, LATCH, native REF and exact state replay | [Catalog](protocol/catalog.mjs), [account](contracts/src/NwetaPolicyAccount.sol) |
+| Ecosystem | TapeOut computation and X Layer execution | Local tests; live v2 registration pending |
+| Developer adoption | SDK, CLI, read-only MCP and reusable policies | [Toolkit](protocol/) |
+| Experience | Guided payment demo and no-wallet policy laboratory | Local frontend |
+| Commercial potential | Financial policy infrastructure and future optional designer royalties | Hypothesis; no claimed revenue |
 
-For a blocked-payment example, enter `999999` NGN to the sample contact Amara. The demo's spending limits reject the payment.
+Try locally at `/protocol/index.html` for the protocol laboratory and `/` for the consumer demonstration. No wallet, keys or funds are required for local simulations. Public judge URL, video and mainnet receipts remain pending.
 
-To inspect the policy logic, open [http://localhost:3000/developers/playground](http://localhost:3000/developers/playground). Change the authorization, spending-limit and trusted-approval inputs. The local result is a simulation, not evidence of an on-chain transaction.
+## Product modules
 
-## Quick start
-
-### Prerequisites
-
-- Git and Node.js 22 or newer, with npm.
-- Foundry (Forge and Cast) for Solidity development and deployment.
-- Chromium installed through Playwright for browser tests.
-- For live integration only: Supabase, Cloudflare, Vercel, Privy, OpenAI, Open Exchange Rates, verified X Layer RPC and deployed TapeOut/USDC/account contracts.
-
-No API keys or wallet funding are needed for the local frontend demo or mock-based contract tests.
-
-### 1. Clone and install
-
-```bash
-git clone https://github.com/ometere123/nweta-.git
-cd nweta-
-
-(cd frontend && npm install)
-(cd backend && npm install)
-```
-
-The applications have independent package manifests and committed npm lockfiles. Use `npm ci` for reproducible installs.
-
-### 2. Configure local files
-
-From the repository root:
-
-```bash
-cp frontend/.env.example frontend/.env.local
-cp backend/.dev.vars.example backend/.dev.vars
-```
-
-Keep `NEXT_PUBLIC_LIVE_ENABLED=false` for local demonstration. Do not put private credentials into frontend configuration.
-
-### 3. Start the application
-
-Terminal A — frontend:
-
-```bash
-cd frontend
-npm run dev
-```
-
-Terminal B — backend (optional for the standalone demo):
-
-```bash
-cd backend
-npm run dev
-```
-
-| Service | Local address |
+| Module | Current implementation |
 | --- | --- |
-| Frontend | http://localhost:3000 |
-| Workers API | http://localhost:8787 |
-| Developer playground | http://localhost:3000/developers/playground |
-
-Check that the API is running:
-
-```bash
-curl http://localhost:8787/health
-```
-
-Expected response:
-
-```json
-{"ok":true,"service":"nweta-api"}
-```
-
-Protected routes require a valid configured authentication token; FX and speech endpoints require their respective provider credentials.
+| Nweta Protocol | TAP-02 builder/interpreter, circuit descriptors and selected financial enforcement |
+| Nweta Pay | Original guided payment demo, voice/touch, contacts, QR and indicative currency presentation |
+| Nweta Agents | Fixed-term account, accepted delegation, restricted execution and revocation; dashboard pending |
+| Nweta Agreements | Human-agent terms bound to parties, token, account and configuration; general agreement management pending |
+| Nweta Studio | Local simulation laboratory; natural-language and visual policy authoring pending |
+| Nweta Library | 24 primitive designs and four tested REF recipes; marketplace pending |
+| Nweta Proof | Input/output and prior/next-state events, pinned-block circuit reads, copyable evidence |
+| Nweta Developers | Local JS SDK, CLI, MCP, RPC client and deployment planners; packages unpublished |
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    U["User · voice / touch"] --> W["Next.js frontend · Vercel"]
-    W --> A["Hono API · Cloudflare Workers"]
-    A --> P[("Supabase PostgreSQL")]
-    A --> S["Speech / intent interpretation"]
-    A --> F["Indicative FX provider"]
-    W --> K["Privy user-controlled signer"]
-    K --> V["Nweta protected USDC account"]
-    V --> T["TapeOut processor · policy evaluation"]
-    T --> V
-    V --> X["USDC settlement · X Layer"]
-    X --> W
+    H["Humans"] --> R["Review and scoped authorization"]
+    A["Agents"] --> R
+    D["Developers · SDK / CLI / MCP"] --> S["Policy templates and simulator"]
+    S --> R
+    R --> C["Nweta policy account · Solidity"]
+    C --> F["Authenticated identities, balances, time, nonce"]
+    F --> T["TapeOut · arithmetic, LATCH, REF"]
+    T --> C
+    C --> X["X Layer · stablecoin settlement"]
+    C --> E["Decision evidence · input, prior state, output, next state"]
+    E --> P["Nweta Proof · replay"]
+    P --> T
+    H --> B["Cloudflare Workers"]
+    B --> DB[("Supabase PostgreSQL")]
+    B --> AI["AI interpretation / indicative FX"]
 ```
 
-The frontend handles presentation, user review and signing. Cloudflare Workers validates API requests and orchestrates private service integrations. Supabase stores application data; it is not the authoritative ledger for on-chain funds. **Cloudflare D1 is not used.**
+The account derives trusted inputs rather than accepting arbitrary frontend or AI assertions. Selected policies perform substantive numerical computation inside TapeOut. An independent arithmetic/state check fails closed if processor results are inconsistent.
 
-### Payment protection
+The baseline six-NAND circuit is retained. The new account consumes C03, C04, C06, C08 and R02; other designs are not yet wired into financial execution.
 
-The experimental protected account is a purpose-built USDC vault, not yet an ERC-4337 account. The contract derives trusted authorization inputs and calls the TapeOut adapter before executing a transfer.
-
-```text
-AUTHORIZED =
-    AUTHENTICATED
-    AND WITHIN_LIMITS
-    AND (NOT GUARDIAN_REQUIRED OR GUARDIAN_APPROVED)
-```
-
-The adapter checks the circuit shape, expected netlist and processor output. The circuit is encoded according to [TAP-02](https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-02.md). Live X Layer compatibility still needs validation.
-
-Policy updates have a 24-hour delay. Approval is tied to the exact recipient, amount, nonce, deadline and policy version. A trusted approver cannot initiate a transfer. The current fixed-owner, fixed-adapter vault needs a reviewed recovery strategy before real funds are used; processor unavailability can prevent withdrawal.
-
-### Technology stack
+A human principal deploys a fixed-term account with a token, agent, separate approver, recipient, task, allowance and expiry. The agent accepts the terms digest. Approvals bind the exact payment; denial can persist circuit state without transferring funds. The owner or agent can revoke delegation. An explicit owner exit is available after expiry. This is not an audited custody service or a generalized ERC-4337 wallet.
 
 | Layer | Technology |
 | --- | --- |
-| Web application | Next.js, React, TypeScript, CSS design tokens |
-| Frontend hosting target | Vercel |
-| API and hosting target | Hono, Cloudflare Workers, Wrangler |
-| Database | Supabase PostgreSQL |
-| Authentication | Privy, JOSE JWT verification |
-| Blockchain | X Layer, Viem, USDC |
-| Policy logic | TapeOut, Solidity, Foundry |
-| Voice | OpenAI transcription and structured intent parsing, browser audio APIs |
-| Monetary calculations | Decimal.js, BigInt |
-| FX | Open Exchange Rates |
-| QR | ZXing, qrcode.react |
-| Quality | TypeScript, Vitest, Playwright, axe-core, Forge, GitHub Actions |
+| Frontend | Next.js, React, TypeScript, Viem |
+| Hosting | Vercel frontend; Cloudflare Workers API |
+| Database | Supabase PostgreSQL, no D1 |
+| Authentication | Privy and verified signers |
+| Computation | TapeOut TAP-02 |
+| Settlement | X Layer, chain ID 196 |
+| Contracts | Solidity 0.8.28, Foundry |
+| Publication | DeWEB candidate; TapeKit access pending |
+| Quality | Node test runner, TypeScript, Playwright, axe-core, Forge, GitHub Actions |
 
-## Configuration
+## Circuit library
 
-Use the versioned templates rather than inventing additional variable names.
+**16 original + eight alternative generators = 24 distinct primitive netlists.** Four native REF recipes bring the design portfolio to 28. The compositions require actual registered child IDs before final deployment bytes can be produced.
 
-### Frontend
+### Originals
 
-See [frontend/.env.example](frontend/.env.example). All variables with `NEXT_PUBLIC_` are visible to the browser.
+| ID | Design | Gates |
+| --- | --- | ---: |
+| C01 | Authorization | 6 |
+| C02 | Transaction cap | 418 |
+| C03 | Cumulative budget | 911 |
+| C04 | Protected reserve | 911 |
+| C05 | Recipient guard | 423 |
+| C06 | Approval quorum | 967 |
+| C07 | Duplicate guard | 6 |
+| C08 | Financial brake | 10 |
+| C09 | Cooling-off | 418 |
+| C10 | Milestone release | 427 |
+| C11 | Agreement lifecycle | 15 |
+| C12 | Agent allowance | 913 |
+| C13 | Delegation expiry | 836 |
+| C14 | Recurring payment | 1,009 |
+| C15 | Revenue split | 6,358 |
+| C16 | Conditional release | 12 |
 
-| Variable | Purpose |
-| --- | --- |
-| `NEXT_PUBLIC_LIVE_ENABLED` | Enable live flow only after acceptance testing; default false |
-| `NEXT_PUBLIC_API_URL` | Workers API URL |
-| `NEXT_PUBLIC_PRIVY_APP_ID` | Public Privy application identifier |
-| `NEXT_PUBLIC_XLAYER_RPC_URL` | Browser-safe RPC endpoint, no privileged secret |
-| `NEXT_PUBLIC_CHAIN_ID` | Verified network ID (configured default 196) |
-| `NEXT_PUBLIC_USDC_ADDRESS` | Verified settlement token contract |
-| `NEXT_PUBLIC_FACTORY_ADDRESS` | Deployed Nweta account factory |
-| `NEXT_PUBLIC_HISTORY_START_BLOCK` | Optional earliest block for recent transfer reads |
+### Alternatives
 
-### Backend
+| ID | Design | Gates |
+| --- | --- | ---: |
+| A01 | Conservative two-bucket rolling budget | 1,419 |
+| A02 | Strict recipient guard | 4 |
+| A03 | Weighted quorum | 492 |
+| A04 | Two-strike brake | 22 |
+| A05 | Percentage reserve | 7,141 |
+| A06 | Task allowance | 917 |
+| A07 | Sequential milestones | 11 |
+| A08 | Tiered distribution | 6,846 |
 
-See [backend/.dev.vars.example](backend/.dev.vars.example) and [Wrangler configuration](backend/wrangler.jsonc). Use Workers secrets for private credentials.
+### Native REF compositions
 
-| Variable | Purpose |
-| --- | --- |
-| `ALLOWED_ORIGIN` | Exact allowed frontend origin |
-| `PRIVY_APP_ID`, `PRIVY_VERIFICATION_KEY` | Validate authenticated sessions |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Server-only database access |
-| `OPENAI_API_KEY` | Voice transcription and intent interpretation |
-| `OPEN_EXCHANGE_RATES_APP_ID` | FX data |
-| `XLAYER_RPC_URL`, `CHAIN_ID` | Network connectivity and identity |
-| `TAPEOUT_PROCESSOR_ADDRESS`, `TAPEOUT_CIRCUIT_ID` | Verified deployed circuit |
-
-Do not commit `.env.local`, `.dev.vars`, private keys, seed phrases or deployment keystore passwords. This repository is public.
-
-### API overview
-
-| Method | Endpoint | Authentication |
+| ID | Recipe | Children |
 | --- | --- | --- |
-| GET | `/health` | No |
-| GET | `/v1/rates` | No |
-| POST | `/v1/quotes` | Required |
-| GET / PATCH | `/v1/profile` | Required |
-| GET / POST | `/v1/contacts` | Required |
-| DELETE | `/v1/contacts/:address` | Required |
-| POST | `/v1/voice/transcribe` | Required |
-| POST | `/v1/voice/interpret` | Required |
-| POST | `/v1/tapeout/evaluate` | Required |
-| POST | `/v1/payments/prepare` | Required; idempotency key |
-| POST | `/v1/payments/submit` | Required; live configuration and signed UserOperation |
-| GET | `/v1/payments/:id` and `/v1/transactions` | Required |
-| GET / POST / PATCH | `/v1/requests*`, `/v1/receipts/*`, `/v1/notifications*` | Required |
-| GET / POST | `/v1/safety/*`, `/v1/recovery*` | Required |
-| GET | `/v1/public/pay/:token`, `/v1/public/receipt/:token` | Public, expiring scoped token |
+| R01 | Personal protection | C03, C04, C05, C06 |
+| R02 | Agent protection | C12, C13, C07, C08 |
+| R03 | Financial agreement | C11, C06, C10, C16 |
+| R04 | Treasury protection | C03, C04, C06, C15 |
 
-The quote and circuit endpoints are not transfer-authorization services. Payment preparation creates a server-bound review intent; only authenticated contract/UserOperation execution can move vault funds. Demo mode rejects live submission and never moves funds.
+The toolchain implements [TAP-02](https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-02.md) NAND, LATCH and REF records and LSB-first packing. Gate counts include LATCH elements. Optimization and live gas measurement remain necessary.
 
-## Repository structure
+Amounts use uint32 base units (maximum 4,294.967295 for a six-decimal token); time fields are uint32. C15/A05/A08 use binary fractions with denominator 256, not basis points. A01 requires trusted bucket accounting. Milestone and similar external facts require authenticated attestations.
 
-```text
-nweta-/
-├── frontend/                    # Next.js UI, routes, assets and tests
-│   ├── app/
-│   ├── components/
-│   ├── lib/
-│   ├── public/
-│   └── tests/
-├── backend/                     # Hono Workers API
-│   ├── src/
-│   └── test/
-├── contracts/                   # Solidity contracts, deployment and Foundry tests
-├── circuits/                    # TapeOut netlist and truth-table vectors
-├── supabase/migrations/         # PostgreSQL schema
-├── scripts/                     # Independent circuit verification
-├── docs/                        # Deployment and implementation status
-├── .github/workflows/           # CI
-├── style.md                     # Design authority
-└── README.md
-```
+## Quickstart
 
-## Testing
-
-Run from the repository root. Commands below do not require production credentials.
+Git and Node.js 22+ are required. Foundry is required for Solidity tests; Playwright Chromium is required for browser tests.
 
 ```bash
-(cd frontend && npm ci && npm run typecheck && npm run test:unit && npm run build)
-(cd frontend && npx playwright install chromium && npm test)
-(cd backend && npm ci && npm run typecheck && npm test)
-node scripts/check-circuit.mjs
-(cd contracts && forge test -vv)
+git clone -b main https://github.com/ometere123/nweta-.git
+cd nweta-
+node --test protocol/*.test.mjs
+node protocol/cli.mjs list
+node protocol/cli.mjs simulate C03 '{"spent":65,"amount":25,"limit":100}'
+node protocol/generate.mjs
 ```
 
-On a fresh Linux CI environment, use `npx playwright install --with-deps chromium` if system browser dependencies are missing.
+The example evaluates 65 + 25 <= 100 in raw integer units. It produces local packed evidence, not a financial authorization.
 
-GitHub Actions verifies the frontend, backend and Solidity jobs. See the [CI history](https://github.com/ometere123/nweta-/actions). The independent circuit checker should report `16/16 circuit vectors passed`. A passing test suite does not constitute an independent security audit or a full accessibility certification.
+### Run the app
+
+```bash
+cd frontend
+npm ci
+cp .env.example .env.local
+npm run dev
+```
+
+| Experience | Local URL |
+| --- | --- |
+| Consumer demo | http://localhost:3000 |
+| Protocol laboratory | http://localhost:3000/protocol/index.html |
+| Baseline playground | http://localhost:3000/developers/playground |
+
+Predev/prebuild generate the browser laboratory. Keep `NEXT_PUBLIC_LIVE_ENABLED=false` for the original demo. For the optional Workers API, install dependencies in `backend/`, copy `.dev.vars.example` to `.dev.vars` and run `npm run dev`. The default local API is port 8787. Live credentials are not required for circuit tests.
+
+## Developer integrations
+
+The [SDK](protocol/sdk.mjs) accepts injected public and wallet clients, supports payment simulation and explicit confirmation, and verifies actual decision evidence. Direct Solidity integrations use [PolicyCircuit](contracts/src/PolicyCircuit.sol) and [NwetaPolicyAccount](contracts/src/NwetaPolicyAccount.sol).
+
+```js
+import { Nweta } from './protocol/sdk.mjs';
+
+// Supply a configured viem public client and actual event evidence.
+const nweta = new Nweta({ publicClient, chainId: 196 });
+const proof = await nweta.verifyDecision({
+  descriptor, input, prior, next, output, blockNumber
+});
+console.log(proof.matches);
+```
+
+```bash
+node protocol/cli.mjs compile C08
+node protocol/cli.mjs simulate C08 '{"violation":1,"reset":0}' 0x00
+node protocol/mcp.mjs
+node protocol/build-web.mjs
+```
+
+The MCP server exposes local discovery and simulation, not signing. The package is private and unpublished. The build generates `frontend/public/protocol/index.html` and `deweb/index.html`.
+
+The [RPC client](protocol/rpc.mjs) verifies circuit metadata and exact bytes at a pinned block before eval/step. The [DeWEB helper](protocol/deweb.mjs) prepares unsigned publication chunks and verifies published content. A confirmed opened container is required. Neither DeWEB publication nor TapeKit access is established.
+
+## Verification and evidence
+
+| Check | Result |
+| --- | --- |
+| Protocol tests | 31 passed |
+| Additional primitive evaluations | 1,536 matched mathematical/state references |
+| Distinct primitive netlists | 24 |
+| REF recipes | Four tested using local fixture references |
+| Solidity | 18 passed (11 baseline + seven mock-processor account tests) |
+| Application CI | Frontend, backend and contracts passed |
+
+Verified snapshot: [2327c20](https://github.com/ometere123/nweta-/commit/2327c202795fb11c0b2aa7f1325ff7598d0a4026). Both [protocol CI](https://github.com/ometere123/nweta-/actions/runs/47502374334) and [application CI](https://github.com/ometere123/nweta-/actions/runs/47502374302) completed successfully. [Earlier detailed test run](https://github.com/ometere123/nweta-/actions/runs/47500561402).
+
+```bash
+node --test protocol/*.test.mjs
+node scripts/check-circuit.mjs
+(cd contracts && forge test -vv)
+(cd backend && npm ci && npm run typecheck && npm test)
+(cd frontend && npm ci && npm run typecheck && npm run test:unit && npm run build)
+(cd frontend && npx playwright install chromium && npm test)
+```
+
+These tests do not establish mainnet execution, independent audit or full SDK/MCP/browser laboratory integration coverage. Original C01 registration was reported successful on an OrderGuard mainnet fork; its fork ID must not be used as a live ID.
 
 ## Deployment
 
-Deployment is intentionally separate from local development.
+| Ecosystem component | Current state |
+| --- | --- |
+| X Layer | Target chain 196; v2 settlement unverified |
+| TapeOut NAND/LATCH | Generated and locally tested |
+| TapeOut REF | Tested recipes; live registration pending |
+| DeWEB | Build and publication/read-back tooling |
+| TapeKit | Access after publication |
+| TapeSend, FabX, TapeCode, x402 | Not implemented |
 
-1. Verify the TapeOut processor and circuit on the intended X Layer network.
-2. Generate a dedicated encrypted local deployment keystore and deploy the adapter and account factory.
-3. Apply the Supabase PostgreSQL migration and configure server-only database access.
-4. Deploy the Hono API from `backend/` to Cloudflare Workers.
-5. Deploy the Next.js application from `frontend/` to Vercel.
-6. Configure live credentials and contract addresses, then complete provider acceptance and security tests before enabling live mode.
+Generate netlists, check actual processor implementations, fee denomination and supply, and rehearse registration on a fork using [the fee planner](scripts/plan-policy-registration.sh). Register children before generating final REF bytes from confirmed receipt IDs. Verify metadata, byte hashes and outputs. Dry-run [DeployPolicy.s.sol](contracts/script/DeployPolicy.s.sol) with verified descriptor and token configuration; use keccak256 netlist hashes, not SHA-256 artifact hashes.
 
-Follow the detailed [deployment guide](docs/DEPLOYMENT.md). Do not use mainnet funds until recovery, external integrations, independent contract review and compliance requirements are resolved.
+Only broadcast after explicit owner approval of fees and gas. Never commit keys or credentials. Configure hosting and providers only after the correct contract integration is established. The original factory environment is not interchangeable with the new account.
 
-## Roadmap and status
+See [protocol runbook](docs/PROTOCOL-V2.md) and [baseline deployment guide](docs/DEPLOYMENT.md).
 
-**Current stage:** code-ready development preview, not an audited or activated financial service.
+## Security and limitations
 
-- **Core implemented:** consumer and developer interfaces, demo payments, protected vault and TapeOut adapter, deterministic provider gates, QR scanner, PWA, recovery contract path, durable lifecycle schema, idempotent payment preparation, notification preferences, public scoped-link APIs, scheduled indexer and automated tests.
-- **External activation still required:** verified X Layer processor/account deployment, real ERC-4337 EntryPoint/bundler/paymaster choice, Supabase/Workers/Vercel/Privy credentials, provider acceptance, real multilingual speaker validation, browser screenshots/manual accessibility review, independent audit and legal/privacy approval.
-- **Pre-release gates:** deployed network/provider tests, reproducible dependency locks, independent contract audit, privacy and legal review, accessibility testing with users.
-- **Future financial integrations:** fiat deposits and withdrawals, local bank/mobile-money rails and remittance corridors.
+Unaudited contracts: controlled demonstration funds only after explicit approval. Processor implementations are upgradeable; pinning netlists and checking results reduces but does not remove execution or availability risk. Exact evidence is public; never include personal transcripts or unnecessary financial information. The fixed-term account is not generalized agreement/recovery infrastructure. No gas sponsorship, fiat banking, validated revenue, audited custody or published SDK packages are claimed.
 
-See [implementation status](docs/STATUS.md) for limitations and [changelog](CHANGELOG.md) for progress.
+Remaining engineering: integrated agent/agreement/Studio interfaces, optimized circuits and gas benchmarks, dedicated SDK/MCP/browser tests, broader fuzz/invariant coverage, general policy activation, TapeSend, x402, FabX/TapeCode and optional designer royalties. Mainnet fork verification of the expanded path and subsequent authorized deployment remain separate gates.
+
+## Repository
+
+```text
+nweta-/
+├── protocol/           # Compiler, interpreter, catalog, SDK, CLI, MCP, proof tools
+├── circuits/           # Original authorization circuit and vectors
+├── contracts/          # Vault, descriptors, registry, accounts, scripts, tests
+├── frontend/           # Consumer app and generated laboratory
+├── backend/            # Cloudflare Workers API
+├── supabase/migrations/
+├── scripts/            # Verification and fee planning
+├── docs/               # Engineering and deployment runbooks
+└── .github/workflows/  # Application and protocol CI
+```
 
 ## Documentation
 
-| Document | Description |
+| Document | Purpose |
 | --- | --- |
-| [style.md](style.md) | Visual identity, tokens and interface principles |
-| [AGENTS.md](AGENTS.md) / [CLAUDE.md](CLAUDE.md) | Coding-agent mandate |
-| [PRODUCT.md](PRODUCT.md) | Locked MVP product requirements |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Architecture, trust boundaries and target decisions |
-| [ROUTES.md](ROUTES.md) | Page and API requirements |
-| [CIRCUITS.md](CIRCUITS.md) | TapeOut circuit specification |
-| [IMPLEMENTATION.md](IMPLEMENTATION.md) | Ordered remaining engineering backlog |
-| [ACCEPTANCE.md](ACCEPTANCE.md) | Code-ready, hackathon-ready and production gates |
-| [TESTING.md](TESTING.md) | Test and browser verification standards |
-| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Environment setup and deployment acceptance |
-| [docs/STATUS.md](docs/STATUS.md) | Actual implementation state and known limitations |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Development workflow and pull requests |
-| [SECURITY.md](SECURITY.md) | Responsible security reporting and fund safety |
-| [CHANGELOG.md](CHANGELOG.md) | Development changes |
-| [circuits/authorization.json](circuits/authorization.json) | Circuit definition and truth table |
+| [Protocol v2](docs/PROTOCOL-V2.md) | Expanded implementation and limits |
+| [Hackathon plan](docs/HACKATHON.md) | Competition priorities |
+| [Product](PRODUCT.md) / [Architecture](ARCHITECTURE.md) | Original scope and trust boundaries |
+| [Routes](ROUTES.md) / [Circuits](CIRCUITS.md) | Baseline interfaces and authorization |
+| [Implementation](IMPLEMENTATION.md) / [Acceptance](ACCEPTANCE.md) | Engineering and release gates |
+| [Testing](TESTING.md) / [Status](docs/STATUS.md) | Baseline evidence |
+| [Deployment](docs/DEPLOYMENT.md) | Baseline environment configuration |
+| [Design system](style.md) | Oxblood, paper and accessible interaction |
+| [Agent instructions](AGENTS.md) / [Claude](CLAUDE.md) | Coding guidance |
+| [Contributing](CONTRIBUTING.md) / [Security](SECURITY.md) | Contributions and responsible disclosure |
+| [Changelog](CHANGELOG.md) | Development history |
 
-## Contributing and support
+Baseline documents predate the protocol pivot. Use the v2 runbook for expanded functionality.
 
-Report ordinary bugs, accessibility issues or feature requests through [GitHub Issues](https://github.com/ometere123/nweta-/issues). Include reproduction steps, expected behavior and the relevant commit. Never attach a private key, real financial data or credentials.
+## Contributing and license
 
-For contributions, read [CONTRIBUTING.md](CONTRIBUTING.md) and submit a focused pull request. For potential security vulnerabilities, follow [SECURITY.md](SECURITY.md) instead of filing public exploit details.
+Submit focused pull requests with reproducible tests and honest deployment evidence. Report ordinary bugs via [GitHub Issues](https://github.com/ometere123/nweta-/issues); report vulnerabilities according to [SECURITY.md](SECURITY.md). Never publish secrets or personal financial data.
 
-There is no staffed customer-support channel or production financial service at this stage.
-
-## License
-
-Nweta is licensed under the [MIT License](LICENSE). Existing file-level notices and third-party license terms remain applicable. See [licensing notes](LICENSE.md). This does not certify the software for real-money use.
+[MIT License](LICENSE) · [Licensing notes](LICENSE.md)
 
 ---
 

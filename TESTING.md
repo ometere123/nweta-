@@ -1,5 +1,7 @@
 # Nweta — testing and verification
 
+Run `node --test protocol/*.test.mjs` and `node protocol/generate.mjs` for the shared policy portfolio. To rehearse flagship TapeOut registration against an Anvil X Layer mainnet fork listening on localhost, run `node protocol/rehearse-registration.mjs 8562`. The script restores its local snapshot. The original application suites remain required.
+
 ## Current baseline commands
 
 Node 22+, npm, Foundry and Chromium. From root:
