@@ -5,6 +5,10 @@ Finish the agreed MVP in actual, executable, tested code. Missing credentials ar
 ## Read first
 [PRODUCT.md](PRODUCT.md), [ARCHITECTURE.md](ARCHITECTURE.md), [ROUTES.md](ROUTES.md), [CIRCUITS.md](CIRCUITS.md), [IMPLEMENTATION.md](IMPLEMENTATION.md), [ACCEPTANCE.md](ACCEPTANCE.md), [TESTING.md](TESTING.md), [style.md](style.md), [SECURITY.md](SECURITY.md), [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), [docs/STATUS.md](docs/STATUS.md).
 
+## Active competition priority
+
+For the TapeOut Accelerate submission, follow [docs/HACKATHON.md](docs/HACKATHON.md) first. It supersedes the order of the commercial implementation backlog, not its eventual scope or safety requirements. Prioritize a genuine circuit registration on a verified existing processor, a self-controlled small payment demonstration and accessible judge experience. Do not pursue a dedicated processor, full sponsorship, recovery expansion or broad localization as prerequisites to a clearly labeled hackathon prototype. No deployment/broadcast without separate owner approval.
+
 ## Non-negotiables
 - Exact name Nweta, tagline Money on your terms. No lowercase brand, no punctuation, no green brand palette. No generic AI/fintech templates.
 - Next.js React TypeScript frontend on Vercel; Hono API on Cloudflare Workers; Supabase PostgreSQL, **no D1**. X Layer and USDC settlement; TapeOut must enforce meaningful financial policy.
