@@ -44,7 +44,7 @@
     }
   ],
   "artifacts": {
-    "docs/release-freeze.json": "f06fa339ee4279a920570710fca429893e381b28e5b19f24b5c9eea7ce696142",
+    "docs/release-freeze.json": "598272b1b7235c2dd8fe9bc31689ca68890b71c7cbe6b99ddd65fb2b4c8965aa",
     "docs/modular-shared.json": "068f35d43765d982f49d36fb56ecefd31f84d4a58bcac68007aaaf05a3339070",
     "docs/flagship-shared.json": "4e0a54f020d5e2780591506abfdd0fd67dbb12c718e160542e3c08ad192b2c7e",
     "frontend/lib/shared-account-bytecode.json": "57e82b287c0dc1bfe26dfcacbc52e7b3ed36cb26f71d89592c7587b445fc5414",
