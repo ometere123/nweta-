@@ -2,6 +2,8 @@
 
 **Decision: hold.** This report records a hardening checkpoint. Mainnet signing, spending and publication require separate owner approval.
 
+Tested implementation commit `6a189f13c7705bdd42f3c0b522f8863388f16338`. The evidence-only follow-up records this immutable revision without changing its contract, application or circuit sources.
+
 ## Security changes
 
 - Both accounts accept a proposal from a configured guardian when the owner key is unavailable. Guardians vote on a unique proposal ID and the 24-hour delay starts at quorum. Proposals expire after seven days. The currently authenticated owner can veto during that window. Guardian membership and threshold stay fixed while a proposal is active, and cancellation preserves enrollment.
