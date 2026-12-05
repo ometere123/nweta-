@@ -1,0 +1,109 @@
+{
+  "release": "d8",
+  "fallback": "flat (docs/flagship-shared.json)",
+  "architecture": {
+    "nand": 312,
+    "latch": 1,
+    "registrations": 6,
+    "comparatorNand": 157,
+    "sumBlockNand": 116,
+    "rootRefs": [
+      "brake",
+      "sumBlock",
+      "sumBlock",
+      "sumBlock",
+      "sumBlock",
+      "compare",
+      "compare",
+      "repeat"
+    ],
+    "evaluatorGasCap": 3000000,
+    "verifyGasCap": 2500000,
+    "maxRefDepth": 4,
+    "maxChildren": 8
+  },
+  "netlists": {
+    "sumBlock": {
+      "shape": [
+        26,
+        2,
+        0,
+        116
+      ],
+      "localNand": 116,
+      "netlistSha256": "1d696fdfea5aaf302073a8391757329a00c6742e3cf7b8e652ab76ccf5a5fd10"
+    },
+    "sum": {
+      "shape": [
+        96,
+        1,
+        0,
+        469
+      ],
+      "localNand": 5,
+      "netlistSha256": "82f29c7d692bf04bc4181bf7f433e406020971008ffa6aebd5a0d5b9a1c9fe44"
+    },
+    "compare": {
+      "shape": [
+        64,
+        1,
+        0,
+        157
+      ],
+      "localNand": 157,
+      "netlistSha256": "8c05897e93036a4b3414e588e6cfe2a35a6b2331f169a2d499c6086a29274a3f"
+    },
+    "repeat": {
+      "shape": [
+        2,
+        1,
+        0,
+        6
+      ],
+      "localNand": 6,
+      "netlistSha256": "5e742fe94ae5e56aba064b239ac15da74fb992b936451dc4e2e7f31dcc5cc069"
+    },
+    "brake": {
+      "shape": [
+        2,
+        1,
+        1,
+        10
+      ],
+      "localNand": 9,
+      "netlistSha256": "fe71bdf4b13a9269defb68829463ca4531cace22d6041849aa1c19018a0a0e98"
+    },
+    "root": {
+      "shape": [
+        197,
+        2,
+        1,
+        813
+      ],
+      "localNand": 19,
+      "netlistSha256": "d99cd937ad2e49e24697c4a7ac31253bfeba73caf83ec9c4597f229b67a954c4"
+    }
+  },
+  "contracts": {
+    "PolicyCircuit": {
+      "creationSha256": "b85daad3feb14a43fb34f7b929bcfcc7186668b42e9e40f151b3005884ae6ac2",
+      "runtimeSha256": "b3863e00ce1bcaaae58bc2a0817525adcd4b247a1cf676cc7847f6e78ba578cb",
+      "sourceSha256": "b14ad56241ebf53c1d458f749a7bfdbd87d070f293270bfb6219d282cbf5d971"
+    },
+    "NwetaPolicyAccount": {
+      "creationSha256": "665fdbdfe23d4d0fcfa4f881ba4110b884b553e98d2fe8af5569e54204cdd2a9",
+      "runtimeSha256": "553f6d24ad871d0b95919f4c8ba95c4d60b9c826ee205f454208fc1e9dea2cd6",
+      "sourceSha256": "9b4776abeae054adfeecc964be4f09cea375762139340d70623b835009a3226f"
+    }
+  },
+  "bytecodeHashing": "sha256 of the hex string without 0x",
+  "files": {
+    "docs/modular-shared.json": "068f35d43765d982f49d36fb56ecefd31f84d4a58bcac68007aaaf05a3339070",
+    "docs/flagship-shared.json": "4e0a54f020d5e2780591506abfdd0fd67dbb12c718e160542e3c08ad192b2c7e",
+    "frontend/lib/shared-account-bytecode.json": "57e82b287c0dc1bfe26dfcacbc52e7b3ed36cb26f71d89592c7587b445fc5414",
+    "contracts/foundry.toml": "26b8d12c6a55bd6d7bb8ee3c7dc29a18aa60a9504147c97f33c4ccf5f78b1779",
+    "contracts/script/DeployPolicy.s.sol": "5ae2732efa85a19e2842ca5bc259a43cec8da8f0aa746c9d196cc93e8f266aba",
+    "protocol/rpc.mjs": "9840deb198aecbca2857cfe168698654e29763f8a14ca0c66d1f71904a378e30",
+    "protocol/sdk.mjs": "29e89820399bebcdf456075e194ebd6a16386ed9768d1df32e7653be32581349"
+  }
+}

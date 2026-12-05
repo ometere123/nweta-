@@ -130,11 +130,12 @@ try{
 }
 const maximum=rows.reduce((total,row)=>total+BigInt(row.maximumWei),0n);
 assert.ok(balance>maximum,'Insufficient pinned deployer balance');
-const artifacts=Object.fromEntries(['docs/flagship-shared.json','frontend/lib/shared-account-bytecode.json','circuits/authorization.json']
+// The d8 release freeze is the selected reference; flat stays listed as the fallback.
+const artifacts=Object.fromEntries(['docs/release-freeze.json','docs/modular-shared.json','docs/flagship-shared.json','frontend/lib/shared-account-bytecode.json','circuits/authorization.json']
   .map(file=>[file,createHash('sha256').update(execFileSync('git',['show','HEAD:'+file])).digest('hex')]));
 const bytecode=JSON.parse(readFileSync('frontend/lib/shared-account-bytecode.json','utf8'));
 assert.equal((await main.rpc('eth_getBlockByNumber',[block,false])).hash,header.hash,'Pinned block changed');
-console.log(JSON.stringify({stage:'C07 + C08',authorization:'pending',chainId:196,block:Number(blockText),blockHash:header.hash,
+console.log(JSON.stringify({stage:'C07 + C08',release:'d8',authorization:'pending',chainId:196,block:Number(blockText),blockHash:header.hash,
   deployer:owner,balanceWei:String(balance),reservedC01Nand:String(nand),existingLatch:String(latch),firstNonce:String(nonce),
   baseFeeWei:String(BigInt(header.baseFeePerGas)),observedGasPriceWei:String(BigInt(await main.rpc('eth_gasPrice'))),
   maxFeePerGasWei:String(maxFee),maxPriorityFeePerGasWei:String(priorityFee),attestation:history,

@@ -16,9 +16,10 @@ contract DeployPolicyDescriptor {
         uint32[4] memory shape;
         string[4] memory names=["NIN","NOUT","NSTATE","GATE_COUNT"];
         for(uint256 i;i<4;i++){uint256 v=vm.envUint(names[i]);require(v<=type(uint32).max,"shape");shape[i]=uint32(v);}
-        uint256 n=vm.envUint("REF_COUNT");require(n<=5,"refs");
+        // The d8 root has eight direct children, the descriptor maximum.
+        uint256 n=vm.envUint("REF_COUNT");require(n<=8,"refs");
         PolicyCircuit[] memory refs=new PolicyCircuit[](n);
-        string[5] memory refNames=["REF_0","REF_1","REF_2","REF_3","REF_4"];
+        string[8] memory refNames=["REF_0","REF_1","REF_2","REF_3","REF_4","REF_5","REF_6","REF_7"];
         for(uint256 i;i<n;i++)refs[i]=PolicyCircuit(vm.envAddress(refNames[i]));
         address factory=vm.envAddress("TAPEOUT_FACTORY");address processor=vm.envAddress("TAPEOUT_PROCESSOR_ADDRESS");
         uint256 id=vm.envUint("TAPEOUT_CIRCUIT_ID");bytes32 hash=vm.envBytes32("EXPECTED_NETLIST_HASH");

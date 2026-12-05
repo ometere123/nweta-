@@ -34,3 +34,4 @@ jobs:
       - run: node protocol/modular-manifest.mjs | diff - docs/modular-shared.json
       - run: cd contracts && forge test -vv
       - run: node protocol/export-shared-account.mjs | diff - frontend/lib/shared-account-bytecode.json
+      - run: node protocol/release-freeze.mjs | diff - docs/release-freeze.json
