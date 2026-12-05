@@ -32,3 +32,4 @@ jobs:
       - run: node protocol/release-manifest.mjs | diff - docs/circuit-candidate.json
       - run: node protocol/flagship-manifest.mjs | diff - docs/flagship-shared.json
       - run: cd contracts && forge test -vv
+      - run: node protocol/export-shared-account.mjs | diff - frontend/lib/shared-account-bytecode.json

@@ -7,10 +7,14 @@ import {
   type Address, type EIP1193Provider, type Hex,
 } from "viem";
 import {chain, client} from "../lib/chain";
+import {CreateSharedAgreement,amountUnits,isSharedAccountRuntime,matchesSharedDescriptors,sharedCreationConfigured} from "./CreateSharedAgreement";
 import {SharedRecovery} from "./SharedRecovery";
 
 const abi = parseAbi([
   "function sharedArithmetic() view returns (bool)",
+  "function budgetCircuit() view returns(address)",
+  "function quorumCircuit() view returns(address)",
+  "function compositeCircuit() view returns(address)",
   "function owner() view returns (address)",
   "function agent() view returns (address)",
   "function approver() view returns (address)",
@@ -21,6 +25,9 @@ const abi = parseAbi([
   "function config() view returns (uint32 budget, uint32 cap, uint32 reserve, uint32 approvalThreshold, uint32 allowance, uint32 starts, uint32 ends)",
   "function accepted() view returns (bool)",
   "function revoked() view returns (bool)",
+  "function closed() view returns (bool)",
+  "function close()",
+  "function recoverLateDeposit()",
   "function nonceFor(address actor) view returns (uint64)",
   "function accept(bytes32 expected)",
   "function revoke()",
@@ -33,24 +40,37 @@ const abi = parseAbi([
 const usdc = "0xB6CEceAB302E2E4948951eE7843FC24E92933061";
 const configured = process.env.NEXT_PUBLIC_SHARED_POLICY_ACCOUNT || "";
 const enabled = process.env.NEXT_PUBLIC_LIVE_ENABLED === "true";
+const fundingAbi=parseAbi(["function transfer(address to,uint256 amount) returns(bool)","function balanceOf(address account) view returns(uint256)","event Transfer(address indexed from,address indexed to,uint256 value)"]);
 const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 async function loadAgreement(address: Address) {
   if (await client.getChainId() !== 196) throw Error("The agreement requires X Layer chain 196");
   const blockNumber = await client.getBlockNumber();
-  async function read<T extends "sharedArithmetic"|"owner"|"agent"|"approver"|"asset"|"terms"|"taskScope"|"agentRecipient"|"config"|"accepted"|"revoked">(functionName: T) {
+  if(!isSharedAccountRuntime(await client.getCode({address,blockNumber})))throw Error("Account runtime does not match the reviewed deployment");
+  async function read<T extends "sharedArithmetic"|"owner"|"agent"|"approver"|"asset"|"terms"|"taskScope"|"agentRecipient"|"config"|"accepted"|"revoked"|"closed"|"budgetCircuit"|"quorumCircuit"|"compositeCircuit">(functionName: T) {
     return client.readContract({address, abi, functionName, blockNumber});
   }
-  const [shared, asset, owner, agent, approver, terms, task, recipient, config, accepted, revoked] = await Promise.all([
+  const [shared, asset, owner, agent, approver, terms, task, recipient, config, accepted, revoked,closed,balance] = await Promise.all([
     read("sharedArithmetic"), read("asset"), read("owner"), read("agent"), read("approver"),
-    read("terms"), read("taskScope"), read("agentRecipient"), read("config"), read("accepted"), read("revoked"),
+    read("terms"), read("taskScope"), read("agentRecipient"), read("config"), read("accepted"), read("revoked"),read("closed"),
+    client.readContract({address:usdc,abi:fundingAbi,functionName:"balanceOf",args:[address],blockNumber}),
   ]);
   if (!shared || !same(asset, usdc)) throw Error("The configured account does not match the expected shared USDC agreement");
-  return {owner, agent, approver, terms, task, recipient, config, accepted, revoked};
+  if(!same(address,configured)&&!matchesSharedDescriptors(await Promise.all([
+    read("budgetCircuit"),read("quorumCircuit"),read("compositeCircuit"),
+  ])))throw Error("Account descriptors are outside this application's reviewed configuration");
+  return {owner, agent, approver, terms, task, recipient, config, accepted, revoked,closed,balance};
 }
 
 type Agreement = Awaited<ReturnType<typeof loadAgreement>>;
 type Intent = {recipient: Address; amount: number; nonce: bigint; deadline: bigint; task: Hex};
+type SpeechInput = {
+  lang:string;
+  onresult:((event:{results:ArrayLike<ArrayLike<{transcript:string}>>})=>void)|null;
+  onerror:(()=>void)|null;
+  onend:(()=>void)|null;
+  start():void;
+};
 
 export function SharedAgreement() {
   const [agreement, setAgreement] = useState<Agreement>();
@@ -63,7 +83,33 @@ export function SharedAgreement() {
   const [approvalText,setApprovalText]=useState("");
   const [approval,setApproval]=useState<{intent:Intent;actor:Address;digest:Hex}>();
   const [hash, setHash] = useState<Hex>();
-  const address = isAddress(configured) ? configured : undefined;
+  const [address,setAddress]=useState<Address|undefined>(isAddress(configured)?configured:undefined);
+  const [lookup,setLookup]=useState(configured);
+  const [funding,setFunding]=useState("");
+  const [fundingReview,setFundingReview]=useState<number>();
+  const [showLookup,setShowLookup]=useState(false);
+  const [instruction,setInstruction]=useState("");
+  const [listening,setListening]=useState(false);
+
+  function listen(){
+    const browser=window as Window&{SpeechRecognition?:new()=>SpeechInput;webkitSpeechRecognition?:new()=>SpeechInput};
+    const Recognition=browser.SpeechRecognition??browser.webkitSpeechRecognition;
+    if(!Recognition)throw Error("Speech input is unavailable in this browser. Type the instruction instead.");
+    const recognition=new Recognition();
+    recognition.lang="en";
+    recognition.onresult=event=>{setInstruction(event.results[0][0].transcript);setReview(undefined);};
+    recognition.onerror=()=>setNotice("No instruction was transcribed. Try again or type instead.");
+    recognition.onend=()=>setListening(false);
+    recognition.start();
+    setListening(true);
+  }
+
+  async function open(target:string){
+    if(!isAddress(target))throw Error("Enter a valid agreement account address");
+    const loaded=await loadAgreement(target);
+    setAddress(target);setLookup(target);setAgreement(loaded);setReview(undefined);setApproval(undefined);
+    setFundingReview(undefined);setHash(undefined);
+  }
 
   async function action(run: () => Promise<void>) {
     setBusy(true);
@@ -84,15 +130,43 @@ export function SharedAgreement() {
   async function prepare() {
     if (!address || !signer || !agreement) return;
     setReview(undefined);
-    if (!/^(0|[1-9]\d{0,3})(\.\d{1,6})?$/.test(amount)) throw Error("Enter an exact USDC amount with at most six decimals");
-    const [whole, fraction = ""] = amount.split(".");
-    const units = BigInt(whole) * 1_000_000n + BigInt(fraction.padEnd(6,"0"));
-    if (units < 1n || units > 0xffffffffn) throw Error("Amount is outside the supported exact range");
+    const units = amountUnits(amount);
     const block = await client.getBlock();
     const nonce = await client.readContract({address, abi, functionName:"nonceFor", args:[signer], blockNumber:block.number});
     const intent = {recipient:agreement.recipient, amount:Number(units), nonce, deadline:block.timestamp + 300n, task:agreement.task};
     const simulation = await client.simulateContract({address, abi, functionName:"execute", args:[intent], account:signer});
     setReview({intent, paid:simulation.result, terms:agreement.terms, actor:signer});
+  }
+  async function manageFunds(operation:"fund"|"close"|"recoverLateDeposit"){
+    if(!enabled||!agreement||!address||!signer||!provider||!same(signer,agreement.owner))
+      throw Error("Connect the agreement owner");
+    const wallet=createWalletClient({account:signer,chain,transport:custom(provider)});
+    if(await wallet.getChainId()!==196||await client.getChainId()!==196)throw Error("Switch to X Layer");
+    const current=await loadAgreement(address);
+    if(!same(signer,current.owner))throw Error("The account owner changed");
+    let transaction:Hex;
+    if(operation==="fund"){
+      if(!fundingReview||current.closed)throw Error("Review a deposit to an open account");
+      const {request,result}=await client.simulateContract({address:usdc,abi:fundingAbi,functionName:"transfer",
+        args:[address,BigInt(fundingReview)],account:signer});
+      if(!result)throw Error("USDC did not accept this transfer");
+      transaction=await wallet.writeContract(request);
+    }else{
+      const {request}=await client.simulateContract({address,abi,functionName:operation,account:signer});
+      transaction=await wallet.writeContract(request);
+    }
+    setNotice("Transaction submitted. Awaiting confirmation.");
+    const receipt=await client.waitForTransactionReceipt({hash:transaction});
+    if(receipt.status!=="success")throw Error("Account transaction reverted");
+    if(operation==="fund"&&!receipt.logs.some(log=>{
+      if(!same(log.address,usdc))return false;
+      try{
+        const {args}=decodeEventLog({abi:fundingAbi,eventName:"Transfer",topics:log.topics,data:log.data});
+        return same(args.from,signer)&&same(args.to,address)&&args.value===BigInt(fundingReview!);
+      }catch{return false;}
+    }))throw Error("The receipt did not verify the reviewed deposit");
+    setAgreement(await loadAgreement(address));setFundingReview(undefined);
+    setNotice(operation==="fund"?"USDC deposit confirmed":operation==="close"?"Agreement closed":"Late deposit recovered");
   }
   async function reviewApproval() {
     if(!address||!agreement||!signer||!same(signer,agreement.approver))throw Error("Connect the named approver");
@@ -187,7 +261,14 @@ export function SharedAgreement() {
     <h1>Human and agent agreement</h1>
     <p>Review the exact terms before accepting or initiating a protected USDC payment.</p>
     {!address && <p className="callout">No shared account is configured. The policy lab is available without a wallet.</p>}
-    {address && <button disabled={busy} onClick={()=>void action(async()=>setAgreement(await loadAgreement(address)))}>Read agreement from X Layer</button>}
+    {address && <button disabled={busy} onClick={()=>void action(()=>open(address))}>Read agreement from X Layer</button>}
+    <button className="secondary" disabled={busy} onClick={()=>setShowLookup(value=>!value)}>Open an agreement by address</button>
+    {showLookup&&<form onSubmit={event=>{event.preventDefault();void action(()=>open(lookup));}}>
+      <label>Agreement account address<input value={lookup} onChange={event=>setLookup(event.target.value)} required/></label>
+      <button disabled={busy}>Read account</button>
+    </form>}
+    {enabled && !signer && (agreement||sharedCreationConfigured) && <button disabled={busy} onClick={()=>void action(connect)}>Connect wallet</button>}
+    {enabled&&signer&&provider&&<CreateSharedAgreement signer={signer} provider={provider} onCreated={open}/>}
     {agreement && <>
       <h2>Fixed-term agreement</h2>
       <dl style={{overflowWrap:"anywhere"}}>
@@ -200,14 +281,35 @@ export function SharedAgreement() {
         {["Daily budget","Payment cap","Protected reserve","Approval threshold","Agent allowance"].map((label,i)=>
           <div key={label}><dt>{label}</dt><dd>{formatUnits(BigInt(agreement.config[i]),6)} USDC</dd></div>)}
         <dt>Delegation window</dt><dd>{new Date(agreement.config[5]*1000).toISOString()} to {new Date(agreement.config[6]*1000).toISOString()}</dd>
-        <dt>Consent</dt><dd>{agreement.revoked ? "Revoked" : agreement.accepted ? "Accepted" : "Awaiting agent acceptance"}</dd>
+        <dt>Consent</dt><dd>{agreement.closed ? "Closed" : agreement.revoked ? "Revoked" : agreement.accepted ? "Accepted" : "Awaiting agent acceptance"}</dd>
+        <dt>Account funds</dt><dd>{formatUnits(agreement.balance,6)} USDC</dd>
       </dl>
-      {enabled && !signer && <button disabled={busy} onClick={()=>void action(connect)}>Connect wallet</button>}
-      {enabled && participant && <>
+      {enabled&&signer&&same(signer,agreement.owner)&&<section aria-labelledby="shared-funds">
+        <h2 id="shared-funds">Account funds</h2>
+        {agreement.closed
+          ? <button disabled={busy||agreement.balance===0n} onClick={()=>void action(()=>manageFunds("recoverLateDeposit"))}>Recover late deposit</button>
+          : <>
+            <label>Deposit amount in USDC<input inputMode="decimal" value={funding} onChange={event=>{setFunding(event.target.value);setFundingReview(undefined);}}/></label>
+            <button disabled={busy} onClick={()=>void action(async()=>setFundingReview(amountUnits(funding)))}>Review deposit</button>
+            {fundingReview&&<div className="callout break">{formatUnits(BigInt(fundingReview),6)} USDC to {address}.
+              <button disabled={busy} onClick={()=>void action(()=>manageFunds("fund"))}>Confirm deposit</button></div>}
+            <p>Closing after the agreement expires returns the remaining USDC to the current owner.</p>
+            <button disabled={busy} onClick={()=>void action(()=>manageFunds("close"))}>Close after expiry</button>
+          </>}
+      </section>}
+      {enabled && participant && !agreement.closed && <>
         {signer && same(signer,agreement.agent) && !agreement.accepted && !agreement.revoked &&
           <button disabled={busy} onClick={()=>void action(()=>write("accept"))}>Accept these exact terms</button>}
         {!agreement.revoked && <button disabled={busy} onClick={()=>void action(()=>write("revoke"))}>Revoke delegation</button>}
         <h2>Protected payment</h2>
+        <label>Voice or typed instruction<input value={instruction} onChange={event=>{setInstruction(event.target.value);setReview(undefined);}} placeholder="Pay 0.25 USDC"/></label>
+        <p className="muted">Speech recognition uses your browser’s speech service. It fills the instruction only. Review the exact amount and recipient before paying.</p>
+        <button className="secondary" disabled={busy||listening} onClick={()=>void action(async()=>listen())}>Use microphone</button>
+        <button className="secondary" disabled={busy||!instruction.trim()} onClick={()=>void action(async()=>{
+          const parsed=/^(?:pay|send)\s+(\d+(?:\.\d{1,6})?)\s+USDC[.!]?$/i.exec(instruction.trim());
+          if(!parsed)throw Error("Use an exact instruction such as Pay 0.25 USDC");
+          amountUnits(parsed[1]);setAmount(parsed[1]);setReview(undefined);
+        })}>Use instruction amount</button>
         <label>Amount in USDC<input inputMode="decimal" value={amount} onChange={event=>{setAmount(event.target.value);setReview(undefined);}} /></label>
         <button disabled={busy} onClick={()=>void action(prepare)}>Review payment</button>
         {review && <>

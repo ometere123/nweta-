@@ -2,6 +2,8 @@
 
 **Decision: hold.** This report records a hardening checkpoint. Mainnet signing, spending and publication require separate owner approval.
 
+The [deployment economics report](DEPLOYMENT-ECONOMICS.md) tracks transaction-level verification and the lower expenditure targets. The [recovery handover](HANDOVER.md) distinguishes new local verification from the historical complete fork rehearsal below.
+
 Tested implementation commit `6a189f13c7705bdd42f3c0b522f8863388f16338`. The evidence-only follow-up records this immutable revision without changing its contract, application or circuit sources.
 
 The preferred candidate uses the 0.10 OKB planning envelope. The integrated shared layout uses the [four primitives and native REF root](flagship-shared.json), and preserves the [earlier frozen circuit artifacts](circuit-candidate.json). The table in the next section is the optimized rehearsal. Later sections retain the historical original rehearsal.

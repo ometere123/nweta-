@@ -12,7 +12,9 @@ import {forkSeller} from './rehearse-x402.mjs';
 
 const port = process.argv[2] ?? '8562';
 if (!/^\d{4,5}$/.test(port)) throw Error('Expected a local Anvil port');
-const optimized = process.argv[3] === 'shared';
+const browserSetup=process.argv[3]==='browser';
+const inventory=process.argv[3]==='inventory';
+const optimized = process.argv[3] === 'shared'||browserSetup||inventory;
 const url = 'http://127.0.0.1:' + port;
 const rpc = new TapeRpc(url);
 const cast = (...args) => execFileSync('cast', args.map(String), {encoding:'utf8'}).trim();
@@ -24,9 +26,14 @@ const call = (...args) => cast('call', ...args, '--rpc-url', url);
 const number = value => BigInt(value.split(/\s/)[0]);
 const receipts=[];
 const transaction = (payload, value, actor = sender) => {
-  const receipt = JSON.parse(cast('send','--value',value,'--from',actor,'--unlocked','--rpc-url',url,'--json',...payload));
+  const explicit=payload[0]==='--gas-limit';
+  const body=explicit?payload.slice(2):payload;
+  const estimate=inventory?number(cast('estimate','--value',value,'--from',actor,'--rpc-url',url,...body)):undefined;
+  const gasLimit=estimate?(estimate*120n+99n)/100n:undefined;
+  const options=explicit||!gasLimit?payload:['--gas-limit',String(gasLimit),...payload];
+  const receipt = JSON.parse(cast('send','--value',value,'--from',actor,'--unlocked','--rpc-url',url,'--json',...options));
   assert.equal(BigInt(receipt.status),1n,'fork receipt '+receipt.transactionHash+' consumed '+BigInt(receipt.gasUsed)+' gas');
-  receipts.push({receipt,bucket:'transaction'});
+  receipts.push({receipt,bucket:'transaction',estimate});
   return receipt;
 };
 const send = (target, signature, args, value, actor) => {
@@ -42,6 +49,8 @@ const start = await rpc.pin();
 assert.equal(call(factory,'isCPU(address)(bool)',processor),'true');
 assert.equal(call(processor,'transistors()(address)').toLowerCase(),transistors.toLowerCase());
 const snapshot = await rpc.rpc('evm_snapshot');
+let retainFixture=false;
+let failed=false;
 try {
   await rpc.rpc('anvil_impersonateAccount',[sender]);
   await rpc.rpc('anvil_setBalance',[sender,'0xde0b6b3a7640000']);
@@ -133,7 +142,7 @@ try {
     }
     assert.ok(receipt,'missing local deployment receipt');
     assert.equal(BigInt(receipt.status),1n);
-    receipts.push({receipt,bucket:contract});
+    receipts.push({receipt,bucket:contract,estimate:budget});
     console.log(contract,{gas:Number(BigInt(receipt.gasUsed))});
     return receipt.contractAddress;
   };
@@ -150,6 +159,19 @@ try {
   const guard2='0x00000000000000000000000000000000000000d2';
   const recipient = '0x00000000000000000000000000000000000000c1';
   const usdc = '0xB6CEceAB302E2E4948951eE7843FC24E92933061';
+  if(browserSetup){
+    const replacement='0x00000000000000000000000000000000000000e1';
+    const replacementApprover='0x00000000000000000000000000000000000000b2';
+    const minter=call(usdc,'masterMinter()(address)');
+    for(const actor of [agent,approver,guard1,guard2,replacement,replacementApprover,minter]){
+      await rpc.rpc('anvil_impersonateAccount',[actor]);
+      await rpc.rpc('anvil_setBalance',[actor,'0xde0b6b3a7640000']);
+    }
+    send(usdc,'configureMinter(address,uint256)',[sender,2000000],0,minter);
+    send(usdc,'mint(address,uint256)',[sender,2000000],0);
+    console.log(JSON.stringify({browserFixture:{url,descriptors,owner:sender,agent,approver,guard1,guard2,recipient,replacement,replacementApprover}}));
+    retainFixture=true;
+  }else{
   const task = cast('keccak','fork-demo-task');
   const block = await rpc.rpc('eth_getBlockByNumber',['latest',false]);
   const now = Number(BigInt(block.timestamp));
@@ -162,7 +184,8 @@ try {
     await rpc.rpc('anvil_setBalance',[actor,'0xde0b6b3a7640000']);
   }
   send(usdc,'configureMinter(address,uint256)',[sender,2000000],0,minterAuthority);
-  send(usdc,'mint(address,uint256)',[account,2000000],0);
+  send(usdc,'mint(address,uint256)',[sender,2000000],0);
+  send(usdc,'transfer(address,uint256)',[account,2000000],0);
   send(account,'configureRecoveryGuardians(address[],uint8)',['['+[guard1,guard2]+']',2],0);
   send(account,'accept(bytes32)',[call(account,'terms()(bytes32)')],0,agent);
   const intent = (amount,nonce) => '('+[recipient,amount,nonce,now+1800,task]+')';
@@ -262,7 +285,8 @@ try {
   send(account,'close()',[],0,replacement);
   assert.equal(number(call(usdc,'balanceOf(address)(uint256)',replacement)),exitBefore+(optimized?1400000n:1700000n));
   send(usdc,'configureMinter(address,uint256)',[sender,10],0,minterAuthority);
-  send(usdc,'mint(address,uint256)',[account,10],0);
+  send(usdc,'mint(address,uint256)',[sender,10],0);
+  send(usdc,'transfer(address,uint256)',[account,10],0);
   send(account,'recoverLateDeposit()',[],0,replacement);
   assert.equal(number(call(usdc,'balanceOf(address)(uint256)',replacement)),exitBefore+(optimized?1400010n:1700010n));
   assert.equal(number(call(usdc,'balanceOf(address)(uint256)',account)),0n);
@@ -272,6 +296,38 @@ try {
     totals[bucket]=(totals[bucket]??0)+Number(BigInt(receipt.gasUsed));
   }
   console.log(JSON.stringify({gasByOperation:totals,transactionCount:receipts.length}));
+  if(inventory){
+    const oracle='0x420000000000000000000000000000000000000F';
+    const maxFee=50_000_000n;
+    const rows=[];
+    for(const {receipt,bucket,estimate} of receipts){
+      if(bucket==='fork USDC funding')continue;
+      const tx=await rpc.rpc('eth_getTransactionByHash',[receipt.transactionHash]);
+      const gas=BigInt(tx.gas);
+      const bytes=(tx.input.length-2)/2;
+      // Allow 256 envelope/signature bytes in addition to exact calldata.
+      const l1=number(call(oracle,'getL1FeeUpperBound(uint256)(uint256)',bytes+256));
+      const operator=number(call(oracle,'getOperatorFee(uint256)(uint256)',gas));
+      rows.push({function:bucket,from:tx.from,to:tx.to,unsignedCalldata:tx.input,
+        nativeValueWei:String(BigInt(tx.value)),estimatedGas:String(estimate),
+        rehearsedGas:String(BigInt(receipt.gasUsed)),gasLimit:String(gas),
+        maxFeePerGasWei:String(maxFee),l1FeeUpperBoundWei:String(l1),operatorFeeWei:String(operator),
+        maximumWei:String(BigInt(tx.value)+gas*maxFee+l1+operator),
+        receipt:{hash:receipt.transactionHash,contract:receipt.contractAddress,topics:receipt.logs.map(log=>log.topics[0])}});
+    }
+    console.log(JSON.stringify({settlementInventory:{forkBlock:Number(BigInt(start)),rows,
+      maxWei:String(rows.reduce((sum,row)=>sum+BigInt(row.maximumWei),0n))}}));
+  }
+  }
+} catch(error) {
+  failed=true;
+  throw error;
 } finally {
-  assert.equal(await rpc.rpc('evm_revert',[snapshot]),true);
+  if(!retainFixture){
+    try { assert.equal(await rpc.rpc('evm_revert',[snapshot]),true); }
+    catch(error) {
+      if(!failed)throw error;
+      console.error('Local fork snapshot could not be restored. Restart the dedicated fork before retrying.');
+    }
+  }
 }

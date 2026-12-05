@@ -1,5 +1,7 @@
 # Circuit efficiency and deployment options
 
+The [deployment economics audit](DEPLOYMENT-ECONOMICS.md) checked exact bytes against the attested OrderGuard inventory. Its results do not justify a circuit reuse discount.
+
 The preferred two-output shared-arithmetic option is integrated into the hardened account. [Measured account-level fork results](RELEASE-CANDIDATE.md#shared-arithmetic-rehearsal) supersede the earlier direct-processor figures for whole-payment budgeting. The earlier option comparison below remains useful for matching workloads.
 
 ## What Fusebox’s budget covered

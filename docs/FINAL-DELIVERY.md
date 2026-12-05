@@ -4,6 +4,8 @@ The verified consolidation and flagship rehearsal below are historical milestone
 
 The preferred shared-arithmetic account has now completed a local mainnet-fork settlement and recovery rehearsal. See the [optimized results](RELEASE-CANDIDATE.md#shared-arithmetic-rehearsal) and [engineering handover](HANDOVER.md) for the remaining product and release work.
 
+The recovery checkpoint adds PostgreSQL-backed x402 replay protection, the browser agreement creator and funding flow, and the exact-byte OrderGuard audit. Browser-connected test wallets completed settlement, approval, revocation, guardian rotation and closure on a fresh local fork. See [deployment economics](DEPLOYMENT-ECONOMICS.md) for the 31-operation inventory and remaining fee gates.
+
 Nweta provides shared programmable financial policy and agreement infrastructure for humans, agents and developers. Pay is the consumer application. Protocol, Agents, Agreements, Studio, Library, Proof and Developers share the same policy and evidence model.
 
 | Area | Current evidence and remaining work |
