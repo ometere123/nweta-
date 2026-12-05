@@ -1,9 +1,10 @@
 {
   "stage": "C07 + C08",
+  "release": "d8",
   "authorization": "pending",
   "chainId": 196,
-  "block": 77726791,
-  "blockHash": "0xc2b1843912874561dcc95d4a3923c9f99740494ee636cd3ef471302ab581e245",
+  "block": 77737789,
+  "blockHash": "0x9ea77467affbeb081cea7ed280596a08574df6e183882f6b484514e37d227e65",
   "deployer": "0x13f0a2d6D9f5fE9beC60CedF53D2a020Da3A3710",
   "balanceWei": "13735680050000000",
   "reservedC01Nand": "6",
@@ -43,12 +44,14 @@
     }
   ],
   "artifacts": {
+    "docs/release-freeze.json": "795ec835b0d8ad78ceeb078d53d5415cea95823c6d77c3cbf7c95d1cb55de6c3",
+    "docs/modular-shared.json": "068f35d43765d982f49d36fb56ecefd31f84d4a58bcac68007aaaf05a3339070",
     "docs/flagship-shared.json": "4e0a54f020d5e2780591506abfdd0fd67dbb12c718e160542e3c08ad192b2c7e",
-    "frontend/lib/shared-account-bytecode.json": "507e74519b9637c9850622cc104c2944b4d5444b53c8bb563fd5d62b8bb0857c",
+    "frontend/lib/shared-account-bytecode.json": "57e82b287c0dc1bfe26dfcacbc52e7b3ed36cb26f71d89592c7587b445fc5414",
     "circuits/authorization.json": "1369e8838fcf77b26fc0eb9d69e54c54c5a1dba5ba3c5208524798360f13e8e0"
   },
-  "creationBytecodeKeccak256": "0x1e7d9d41b90e76ce2333fb9ca9ed2335a9c0b365a525a185102ba041355ae4b3",
-  "runtimeTemplateKeccak256": "0xb01314c6d4ba0189724724460b766774484cdeda299d543ce4750af10426df27",
+  "creationBytecodeKeccak256": "0x402971cfb9d5ede1db8ce44fb7fdac5524c439c79f6005b08485e69641a9dc3d",
+  "runtimeTemplateKeccak256": "0xc76f68db9ae9e77a82fb94736497a765d1dc574987df29fdd775a07c5948ea16",
   "observedNextCircuitId": "37",
   "transactions": [
     {

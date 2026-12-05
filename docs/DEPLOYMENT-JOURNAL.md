@@ -4,18 +4,20 @@ The only authorization currently in effect is read-only preparation. Each stage 
 
 | Field | Status |
 | --- | --- |
-| Stage | C07 Duplicate Guard and C08 Financial Brake proposal ready for approval |
+| Stage | C07 Duplicate Guard and C08 Financial Brake proposal ready for approval. It serves the selected d8 release and the flat fallback. |
 | Approved ceiling for this stage | None |
 | Proposed ceiling | **0.00555993820 OKB** |
 | Actual native expenditure for this stage | 0 OKB |
-| Verified deployer balance | **0.01373568005 OKB** at block 77,726,791 |
+| Verified deployer balance | **0.01373568005 OKB** at block 77,737,789, unchanged since block 77,726,791 |
 | Expected remaining balance | Approximately **0.00820291863 OKB** at sampled gas price. At least **0.00817574185 OKB** under the proposal's caps and fee assumptions. |
 | Stage transaction hashes and circuit IDs | None |
 | Descriptors, shared account and container addresses | None |
 | Failed mainnet operations for this stage | None |
 | Previous verified transaction | C01 NAND mint only, recorded in [mainnet manifest](xlayer-mainnet.json) |
-| Pending | Stage 1 owner approval, followed by a fresh preflight |
-| Next funding requirement | None for Stage 1. Stage 2 protocol value is 0.06626 OKB. Its top-up depends on confirmed Stage 1 spend and freshly estimated gas. |
+| Pending | Owner approval of the refreshed Stage 1 below, followed by a fresh preflight immediately before signing |
+| Next funding requirement | None for Stage 1. The d8 Stage 2 protocol value is 0.03556 OKB. Its top-up depends on confirmed Stage 1 spend and freshly estimated gas. |
+
+**Refresh at block 77,737,789.** Chain 196, a 0.01373568005 OKB balance, and a confirmed and pending nonce of 1 all match. Six reserved C01 NAND and zero LATCH remain. Factory, processor, beacon, transistor and implementation code hashes match block 77,702,281. Fees are unchanged: 0.0001 per transistor, 0.00066 per mint and 0.0013 per tape-out. The base fee is 0.02 gwei. L1 and operator fees are zero. The fork rehearsal reproduced the same gas, all 12 C07 and C08 vectors, and the inventory postconditions. All four unsigned transactions (nonces 1–4, calldata, gas limits and fee caps) are byte-identical to the earlier proposal. Only the artifact references changed, to the d8 [release freeze](release-freeze.json). The maximum is unchanged at **0.00555993820 OKB**, leaving at least **0.00817574185 OKB**, or about 0.00820291863 OKB at the sampled price. No top-up is needed.
 
 ## Stage 1 unsigned record
 
@@ -32,9 +34,9 @@ Mint receipts must increase holdings to 21 NAND and one LATCH. Verify each `Tape
 
 The processor, factory and transistor code hashes, pointers and implementation hashes matched the accepted fork block 77,702,281. Some additional unrelated OrderGuard circuits were present. A refreshed 36-circuit scan found no exact match for any flagship primitive. The accepted circuit template and bytecode regenerated without differences. Both accepted documentation-checkpoint CI workflows passed.
 
-Pooled acquisition of 632 NAND and one LATCH plus all five tape-outs costs **0.07112 OKB** before gas at current fees. Phasing produces **0.07178 OKB** before gas because it needs one additional NAND mint call and its **0.00066 OKB** protocol fee. After confirmed Stage 1, mint only **617 NAND** for Stage 2, and no additional LATCH. Its protocol-only shortfall against the Stage 1 minimum remaining balance is **0.05808425815 OKB**, before Stage 2 gas. This is not a funding request.
+**Selected release: d8.** After a verified Stage 1, Stage 2 mints **297 NAND** and no LATCH. It registers, in order, the 8-bit sum block, the sum wrapper bound to the confirmed block ID, the comparator, and the direct root bound to the confirmed brake, block, comparator and duplicate-guard IDs. Protocol value is **0.03556 OKB** before gas. The protocol-only shortfall against the Stage 1 minimum remaining balance is **0.02738425815 OKB** before Stage 2 gas. Phasing costs one extra 0.00066 OKB mint fee compared with pooling. That fee is already included because Stage 1 makes its own mint. This is not a funding request. The Stage 2 ceiling must be rehearsed on a fresh fork from the verified Stage 1 IDs.
 
-**Candidate Stage 2 (not proposed).** If the owner selects the 312-NAND `d8` graph from the [optimization review](OPTIMIZATION-REVIEW.md), Stage 1 stays unchanged. Stage 2 would mint **297 NAND** and no LATCH. It would then register the 8-bit sum block, the sum wrapper bound to that block's confirmed ID, the comparator, and the direct root bound to all confirmed child IDs. Protocol value would be **0.03556 OKB** before gas, against 0.06626 OKB for flat. The protocol-only shortfall against Stage 1's minimum remaining balance would be 0.02738425815 OKB. This is a planning figure, not a ceiling or a funding request. A Stage 2 proposal needs a fresh-fork rehearsal from the verified Stage 1 IDs and its own approval.
+*Fallback (flat), historical planning only:* Stage 2 would mint 617 NAND and register three circuits, for 0.06626 OKB of protocol value and a 0.05808425815 OKB protocol-only shortfall.
 
 ## Execution checkpoints
 
@@ -44,7 +46,7 @@ If reconnecting after an interrupted submission, reconcile the pending and lates
 
 After Stage 1, verify each receipt for NFT ownership, exact netlist bytes, shape, and all expected evaluation vectors. Keep both live circuit IDs unset until independently verified. Then compute the residual NAND purchase and the comparator and sum-limit registrations. Build the native REF using the actual child IDs, verify the graph, rehearse the resulting calldata on a fresh fork, and report a separate maximum and funding shortfall.
 
-The five descriptors and account use the accepted source and bytecode. Derive constructor arguments from verified mainnet receipts before preparing a deployment. Confirm agent, approver, payout, independent guardian and recovery replacement addresses, roles and native gas balances before deploying or funding. Protected settlement, mature exit and lost-owner drills require separate approval and a separately approved USDC float. Plan around the actual 24-hour guardian delay and agreement expiry.
+The six d8 descriptors and the shared account use the frozen source and bytecode in [release-freeze.json](release-freeze.json). Deploy descriptors in order: the sum block (no children), the sum wrapper (four block references), the comparator, C07, C08, and the root (eight references: brake, four blocks, two comparators, duplicate guard). Then deploy the account with `[wrapper, wrapper, comparator, 0x0, root]`. Derive every constructor argument from verified mainnet receipts. Before deploying or funding, confirm the agent, approver, payout, independent guardian and recovery-replacement addresses, roles, recovery enrollment and native gas balances. The account must not receive USDC until its runtime bytecode, descriptor graph and attestation are verified. Protected settlement, matured exit and lost-owner drills require separate approval and a separately approved USDC float. Plan around the actual 24-hour guardian delay and agreement expiry. Recovery evidence from the fork is not live evidence.
 
 Keep Vercel and Workers financial execution disabled pending relevant on-chain verification. Public hosting, Privy application configuration, Supabase migrations and hosted x402 require separate activation approval. Verify microphone and browser-wallet behavior with the intended devices. Use one optional flagship container for DeWEB only after confirmed root ownership and a separately reviewed budget. Treat the TapeSend implementation mismatch as a separate gate.
 

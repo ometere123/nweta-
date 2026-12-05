@@ -2,6 +2,10 @@
 
 ## Current checkpoint
 
+### d8 accepted and frozen
+
+The owner accepted d8 as the release architecture, and circuit optimization is closed. [release-freeze.json](release-freeze.json) pins the templates, netlist hashes, descriptor and account bytecode and dependency files, and CI diffs it. The [targeted security review](SECURITY-REVIEW-D8.md) fixed one release-blocking defect: the descriptor deploy script accepted only five REF children. Stage 1 was refreshed read-only at block 77,737,789 on a fresh fork. Its four unsigned transactions are byte-identical, and its maximum remains **0.00555993820 OKB**, leaving at least **0.00817574185 OKB**. It is still **unapproved**. Next: after owner approval and verified Stage 1 receipts, rehearse d8 Stage 2 from the real C07 and C08 IDs. Product delivery items are listed in the release candidate's remaining gates.
+
 ### Independent optimization review
 
 The [optimization review](OPTIMIZATION-REVIEW.md) selects the **312-NAND d8 candidate** as the release candidate, pending CI and owner approval. It uses the flat 157-NAND comparator and a modular sum-limit built from one 8-bit block, which the root invokes directly four times. Its fork settlement ceiling is **0.04340518125 OKB**, against 0.07397570655 OKB for the accepted flat release. It passed full-domain BDD and root-equivalence tests, Forge (30), protocol tests (44), the 33-row d8 inventory rehearsal (x402, recovery, closure, late deposit, 20 replays), and the connected-wallet browser spec. Its root step peaked at 2,595,231 gas over 804 samples, 13.5% below the 3M evaluator cap. No resource bound was raised.

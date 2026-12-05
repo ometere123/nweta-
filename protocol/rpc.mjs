@@ -13,7 +13,7 @@ export function decodeDecisionProof(data) {
 export class TapeRpc{
  constructor(url='https://rpc.xlayer.tech'){if(!/^https:\/\//.test(url)&&!/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(url))throw Error('HTTPS RPC required');this.url=url;this.id=0;}
  async rpc(method,params=[]){
-  const id=++this.id;const response=await fetch(this.url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id,method,params}),signal:AbortSignal.timeout(15000)});
+  const id=++this.id;const response=await fetch(this.url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id,method,params}),signal:AbortSignal.timeout(Number(process.env.NWETA_RPC_TIMEOUT_MS??15000))});
   if(!response.ok)throw Error('RPC HTTP '+response.status);const r=await response.json();if(r.id!==id||r.error||r.result===undefined)throw Error(r.error?.message||'Invalid RPC response');return r.result;
  }
  async pin(){if(BigInt(await this.rpc('eth_chainId'))!==196n)throw Error('Wrong network');return this.rpc('eth_blockNumber');}
