@@ -19,6 +19,15 @@ The only authorization currently in effect is read-only preparation. Each stage 
 
 **Refresh at block 77,737,789.** Chain 196, a 0.01373568005 OKB balance, and a confirmed and pending nonce of 1 all match. Six reserved C01 NAND and zero LATCH remain. Factory, processor, beacon, transistor and implementation code hashes match block 77,702,281. Fees are unchanged: 0.0001 per transistor, 0.00066 per mint and 0.0013 per tape-out. The base fee is 0.02 gwei. L1 and operator fees are zero. The fork rehearsal reproduced the same gas, all 12 C07 and C08 vectors, and the inventory postconditions. All four unsigned transactions (nonces 1–4, calldata, gas limits and fee caps) are byte-identical to the earlier proposal. Only the artifact references changed, to the d8 [release freeze](release-freeze.json). The maximum is unchanged at **0.00555993820 OKB**, leaving at least **0.00817574185 OKB**, or about 0.00820291863 OKB at the sampled price. No top-up is needed.
 
+**Approval (2026-12-05).** The owner approved exactly the four transactions in `docs/xlayer-stage-one.json` at `da58c2ca8d294d8d623caf8fd042f2722e6ae7f7`, with an aggregate ceiling of 0.00555993820 OKB including fees. Signing uses the owner's encrypted keystore, and the owner types the password. Execute with `pwsh scripts/execute-stage-one.ps1`. Before each signature it re-checks the chain, nonce, code and implementation hashes, fees, oracle fees, balance and gas estimate. It appends each hash to `docs/stage-one-submissions.log` before waiting for the receipt, and it checks the receipt and inventory before continuing. Then run `node protocol/verify-stage-one.mjs` for ownership, exact bytes, all 12 vectors, inventory and balance reconciliation. The live dry-run preflight passed at block 77,741,860. A fork replay of the exact payloads at block 77,741,999 passed the verifier with a simulated spend of 0.00552861490 OKB. Those fork circuit IDs are not valid on mainnet.
+
+| Nonce | Operation | Transaction hash | Status |
+| ---: | --- | --- | --- |
+| 1 | Mint 15 NAND | — | Not yet submitted |
+| 2 | Mint one LATCH | — | Not yet submitted |
+| 3 | Register C07 | — | Not yet submitted |
+| 4 | Register C08 | — | Not yet submitted |
+
 ## Stage 1 unsigned record
 
 [Exact unsigned transactions and artifact hashes](xlayer-stage-one.json) contain the chain ID, sender, targets, nonces, calldata, gas fields, event topics and implementation hashes. The localhost rehearsal reused the pinned mainnet sender balance with no top-up. The proposed EIP-1559 cap is **0.05 gwei** with a **1 wei** priority cap. All four L1 and operator fee readings were zero. Any nonzero readings invalidate this proposal pending review.
