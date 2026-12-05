@@ -103,7 +103,7 @@
     "frontend/lib/shared-account-bytecode.json": "57e82b287c0dc1bfe26dfcacbc52e7b3ed36cb26f71d89592c7587b445fc5414",
     "contracts/foundry.toml": "26b8d12c6a55bd6d7bb8ee3c7dc29a18aa60a9504147c97f33c4ccf5f78b1779",
     "contracts/script/DeployPolicy.s.sol": "5ae2732efa85a19e2842ca5bc259a43cec8da8f0aa746c9d196cc93e8f266aba",
-    "protocol/rpc.mjs": "9840deb198aecbca2857cfe168698654e29763f8a14ca0c66d1f71904a378e30",
+    "protocol/rpc.mjs": "8b1eddfd41c37eb854cfaf26e016775869f54a9417d9b65b7a51b869ade30e57",
     "protocol/sdk.mjs": "29e89820399bebcdf456075e194ebd6a16386ed9768d1df32e7653be32581349"
   }
 }
