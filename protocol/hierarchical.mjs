@@ -40,6 +40,28 @@ export function arithmeticWrappers(width,{compareBlock,sumBlock}){
   };
 }
 
+// Hybrid profiles keep the flat 157-NAND comparator. "wrapper" keeps a
+// standalone 96-input sum-limit wrapper used by the budget, reserve and root.
+// "direct" lets the root invoke sum blocks itself, removing one REF level,
+// while the standalone wrapper still serves budget and reserve.
+const rootFields=[['used',32],['amount',32],['allowance',32],['delegated',1],['now',32],['starts',32],['ends',32],['seen',1],['cleared',1],['violation',1],['reset',1]];
+export function directSumRoot(width,{sumBlock,compare,repeat,brake}){
+  if(32/width>4)throw Error('Direct sum blocks exceed the eight-child descriptor bound');
+  const b=new Builder(rootFields);
+  const i=b.inputs;
+  const refs=[];
+  const ref=(key,child,pins)=>{refs.push(key);return b.ref(child,pins);};
+  const [brakeAllowed]=ref('brake',brake,[...i.violation,...i.reset]);
+  let carry=[0,1];
+  for(let offset=0;offset<32;offset+=width)
+    carry=ref('sumBlock',sumBlock,[...i.used.slice(offset,offset+width),...i.amount.slice(offset,offset+width),
+      ...i.allowance.slice(offset,offset+width),...carry]);
+  const sumOk=b.and(b.not(carry[0]),carry[1]);
+  const output=[b.all([sumOk,i.delegated[0],ref('compare',compare,[...i.starts,...i.now])[0],
+    ref('compare',compare,[...i.now,...i.ends])[0],ref('repeat',repeat,[...i.seen,...i.cleared])[0],brakeAllowed]),brakeAllowed];
+  return {...b.finish('R02-direct'+width,output),refs};
+}
+
 export function hierarchicalGraph(width){
   const processor='0x00000000000000000000000000000000000000aa';
   const circuits={};

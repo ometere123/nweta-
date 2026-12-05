@@ -1,0 +1,21 @@
+{
+  "tool": "synth.py + cells.py/probe.py, python-sat CaDiCaL 1.5.3, NAND-only, one gate per signal, equal operands allowed (NOT)",
+  "scope": "Uniform single-bit cells. Multi-bit cells, non-uniform cells and alternating state codes were not exhausted.",
+  "comparator": {
+    "function": "q' = MAJ(!a, z, q), the per-bit step of amount <= limit",
+    "minimumNand": {"q in, q out": 5, "!q in, !q out": 5, "q in, !q out": 6, "!q in, q out": 6},
+    "conclusion": "Proven minimal. The 157-NAND flat comparator (5 per bit, 2 at bit 0) cannot be reduced at cell level."
+  },
+  "threeOperandBorrow": {
+    "function": "B' = max(0, ceil((u + a + B - l) / 2)), B in {0,1,2}; used + amount <= limit iff the final B is 0",
+    "currentCell": "14 NAND per bit (9-NAND full adder plus 5-NAND compare step)",
+    "stateCodesUpToBitSwap": 12,
+    "unsatAt11": [
+      [[0,0],[0,1],[1,0]], [[0,0],[0,1],[1,1]], [[0,0],[1,1],[0,1]], [[0,1],[0,0],[1,0]],
+      [[0,1],[0,0],[1,1]], [[0,1],[1,0],[0,0]], [[0,1],[1,1],[0,0]], [[1,1],[0,0],[0,1]]
+    ],
+    "unsatAt12": [[[0,0],[0,1],[1,0]], [[0,1],[1,0],[0,0]]],
+    "unfinished": "Four codes at 11 and ten codes at 12 exceeded the bounded compute budget (up to 31 minutes per probe).",
+    "conclusion": "No uniform cell below 12 NAND exists for the eight codes resolved at 11. The best possible uniform saving is at most 2 NAND per bit (64 NAND) and is unproven. The search was stopped because it starved the fork benchmark; the modular REF profile delivered larger verified savings."
+  }
+}

@@ -7,7 +7,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 
-export async function measureAccount({rpc,url,contracts,sender,descriptors,circuits,width}){
+export async function measureAccount({rpc,url,contracts,sender,descriptors,circuits,width,mode='full'}){
   assert.match(await rpc.rpc('web3_clientVersion'),/^anvil\//i);
   assert.match(url,/^http:\/\/127\.0\.0\.1:\d+$/);
   const cast=(...args)=>execFileSync('cast',args.map(String),{encoding:'utf8'}).trim();
@@ -20,8 +20,24 @@ export async function measureAccount({rpc,url,contracts,sender,descriptors,circu
     const contract=readFileSync(path,'utf8');
     const pin='circuits[0].gateCount()!=444||circuits[2].gateCount()!=157||circuits[4].gateCount()!=790';
     assert.ok(contract.includes(pin));
-    writeFileSync(path,contract.replace(pin,
-      `circuits[0].gateCount()!=${circuits.sum.gateCount}||circuits[2].gateCount()!=${circuits.compare.gateCount}||circuits[4].gateCount()!=${circuits.root.gateCount}`));
+    let patched=contract.replace(pin,
+      `circuits[0].gateCount()!=${circuits.sum.gateCount}||circuits[2].gateCount()!=${circuits.compare.gateCount}||circuits[4].gateCount()!=${circuits.root.gateCount}`);
+    if(mode==='direct'){
+      // The root reaches the budget wrapper's own sum blocks directly. Bind
+      // every root sum block to the wrapper's first child and the comparators.
+      const n=32/width;
+      const closure=/circuits\[4\]\.childCount\(\)!=5\|\|circuits\[4\]\.childAt\(1\)!=circuits\[0\]\|\|\s*circuits\[4\]\.childAt\(2\)!=circuits\[2\]\|\|circuits\[4\]\.childAt\(3\)!=circuits\[2\]/;
+      assert.match(patched,closure);
+      const blocks=Array.from({length:n},(_,i)=>`circuits[4].childAt(${i+1})!=circuits[0].childAt(0)`).join('||');
+      const wrapperBlocks=Array.from({length:n},(_,i)=>`circuits[0].childAt(${i})!=circuits[0].childAt(0)`).join('||');
+      patched=patched.replace(closure,`circuits[4].childCount()!=${n+4}||circuits[0].childCount()!=${n}||${wrapperBlocks}||${blocks}||`+
+        `circuits[4].childAt(${n+1})!=circuits[2]||circuits[4].childAt(${n+2})!=circuits[2]`);
+      // The standalone wrapper is outside the root closure, so verify it too.
+      const once='if(sharedArithmetic)compositeCircuit.verify();';
+      assert.ok(patched.includes(once));
+      patched=patched.replace(once,'if(sharedArithmetic){compositeCircuit.verify();budgetCircuit.verify();}');
+    }
+    writeFileSync(path,patched);
   }
   const code=execFileSync('forge',['inspect','NwetaPolicyAccount','bytecode'],{cwd:source,encoding:'utf8'}).trim();
   const agent='0x00000000000000000000000000000000000000a1';

@@ -1,5 +1,7 @@
 # Circuit efficiency and deployment options
 
+> Exact SAT synthesis shows that the 5-NAND comparator step is minimal. For the 14-NAND three-operand step, no uniform cell of 11 NAND or fewer exists for eight of the twelve state codes. The selected 312-NAND `d8` graph and the rejected alternatives are documented in the [optimization review](OPTIMIZATION-REVIEW.md).
+
 The [deployment economics audit](DEPLOYMENT-ECONOMICS.md) checked exact bytes against the attested OrderGuard inventory. Its results do not justify a circuit reuse discount.
 
 The preferred two-output shared-arithmetic option is integrated into the hardened account. [Measured account-level fork results](RELEASE-CANDIDATE.md#shared-arithmetic-rehearsal) supersede the earlier direct-processor figures for whole-payment budgeting. The earlier option comparison below remains useful for matching workloads.

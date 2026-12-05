@@ -6,6 +6,7 @@ import {alternatives, composite, originals, reference} from './catalog.mjs';
 import {encodeInputs, pack} from './netlist.mjs';
 import {TapeRpc, decodeDecisionProof} from './rpc.mjs';
 import {flagshipPrimitives, flagshipRoot} from './flagship.mjs';
+import {arithmeticBlocks, arithmeticWrappers, directSumRoot} from './hierarchical.mjs';
 import {gasWithHeadroom} from './sdk.mjs';
 import {discoverOffer,redeemPurchase} from './x402.mjs';
 import {forkSeller} from './rehearse-x402.mjs';
@@ -15,6 +16,9 @@ if (!/^\d{4,5}$/.test(port)) throw Error('Expected a local Anvil port');
 const browserSetup=process.argv[3]==='browser';
 const inventory=process.argv[3]==='inventory';
 const optimized = process.argv[3] === 'shared'||browserSetup||inventory;
+// NWETA_ARITHMETIC=d8 selects the 312-NAND modular candidate; the default is the flat flagship.
+const modular = optimized&&process.env.NWETA_ARITHMETIC==='d8';
+if(process.env.NWETA_ARITHMETIC&&!modular)throw Error('Only NWETA_ARITHMETIC=d8 with a shared mode is supported');
 const url = 'http://127.0.0.1:' + port;
 const rpc = new TapeRpc(url);
 const cast = (...args) => execFileSync('cast', args.map(String), {encoding:'utf8'}).trim();
@@ -68,7 +72,7 @@ try {
     totalValue += args[3];
     return receipt;
   };
-  const nand=optimized?632:2367;
+  const nand=modular?312:optimized?632:2367;
   pay(transistors,'mint(uint256,uint256)',[0,nand],BigInt(nand)*unit+protocolFee);
   pay(transistors,'mint(uint256,uint256)',[1,1],unit+protocolFee);
   const tapedOut = cast('keccak','TapedOut(uint256,address,uint32,uint32)');
@@ -92,8 +96,21 @@ try {
   }
   let root;
   if(optimized){
-    for(const [key,circuit] of Object.entries(flagshipPrimitives()))targets[key]=await register(circuit);
-    root=await register(flagshipRoot(targets));
+    if(modular){
+      // 8-bit direct profile: one shared sum block, a standalone wrapper for budget
+      // and reserve, the flat comparator, and a root that invokes the blocks itself.
+      const primitives=flagshipPrimitives();
+      const blocks=arithmeticBlocks(8);
+      targets.sumBlock=await register(blocks.sumBlock);
+      // The modular comparator wrapper is discarded; its placeholder ID is never published.
+      const unused={...blocks.compareBlock,processor,id:'0'};
+      targets.sum=await register(arithmeticWrappers(8,{sumBlock:targets.sumBlock,compareBlock:unused}).sum);
+      for(const key of ['compare','repeat','brake'])targets[key]=await register(primitives[key]);
+      root=await register(directSumRoot(8,targets));
+    }else{
+      for(const [key,circuit] of Object.entries(flagshipPrimitives()))targets[key]=await register(circuit);
+      root=await register(flagshipRoot(targets));
+    }
     const values={used:90,amount:10,allowance:100,delegated:1,now:20,starts:20,ends:30,seen:0,cleared:0,violation:0,reset:0};
     for(const [changes,prior,output,state] of [
       [{},'0x00','0x03','0x00'],

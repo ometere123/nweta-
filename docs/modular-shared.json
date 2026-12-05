@@ -1,0 +1,230 @@
+{
+  "profile": "exact uint32 micro-USDC, modular sum-limit (8-bit blocks, direct root REF)",
+  "registrationOrder": [
+    "sumBlock",
+    "sum",
+    "compare",
+    "repeat",
+    "brake",
+    "root"
+  ],
+  "circuits": {
+    "sumBlock": {
+      "id": "1",
+      "fields": [
+        [
+          "a",
+          8
+        ],
+        [
+          "y",
+          8
+        ],
+        [
+          "z",
+          8
+        ],
+        [
+          "c",
+          1
+        ],
+        [
+          "q",
+          1
+        ]
+      ],
+      "nIn": 26,
+      "nOut": 2,
+      "nState": 0,
+      "gateCount": 116,
+      "localNand": 116,
+      "netlistSha256": "1d696fdfea5aaf302073a8391757329a00c6742e3cf7b8e652ab76ccf5a5fd10"
+    },
+    "sum": {
+      "id": "2",
+      "fields": [
+        [
+          "used",
+          32
+        ],
+        [
+          "amount",
+          32
+        ],
+        [
+          "limit",
+          32
+        ]
+      ],
+      "nIn": 96,
+      "nOut": 1,
+      "nState": 0,
+      "gateCount": 469,
+      "localNand": 5,
+      "netlistSha256": "82f29c7d692bf04bc4181bf7f433e406020971008ffa6aebd5a0d5b9a1c9fe44",
+      "refs": [
+        "sumBlock",
+        "sumBlock",
+        "sumBlock",
+        "sumBlock"
+      ]
+    },
+    "compare": {
+      "id": "3",
+      "fields": [
+        [
+          "amount",
+          32
+        ],
+        [
+          "limit",
+          32
+        ]
+      ],
+      "nIn": 64,
+      "nOut": 1,
+      "nState": 0,
+      "gateCount": 157,
+      "localNand": 157,
+      "netlistSha256": "8c05897e93036a4b3414e588e6cfe2a35a6b2331f169a2d499c6086a29274a3f"
+    },
+    "repeat": {
+      "id": "4",
+      "fields": [
+        [
+          "seen",
+          1
+        ],
+        [
+          "cleared",
+          1
+        ]
+      ],
+      "nIn": 2,
+      "nOut": 1,
+      "nState": 0,
+      "gateCount": 6,
+      "localNand": 6,
+      "netlistSha256": "5e742fe94ae5e56aba064b239ac15da74fb992b936451dc4e2e7f31dcc5cc069"
+    },
+    "brake": {
+      "id": "5",
+      "fields": [
+        [
+          "violation",
+          1
+        ],
+        [
+          "reset",
+          1
+        ]
+      ],
+      "nIn": 2,
+      "nOut": 1,
+      "nState": 1,
+      "gateCount": 10,
+      "localNand": 9,
+      "netlistSha256": "fe71bdf4b13a9269defb68829463ca4531cace22d6041849aa1c19018a0a0e98"
+    }
+  },
+  "rootTemplate": {
+    "id": "R02-direct8",
+    "fields": [
+      [
+        "used",
+        32
+      ],
+      [
+        "amount",
+        32
+      ],
+      [
+        "allowance",
+        32
+      ],
+      [
+        "delegated",
+        1
+      ],
+      [
+        "now",
+        32
+      ],
+      [
+        "starts",
+        32
+      ],
+      [
+        "ends",
+        32
+      ],
+      [
+        "seen",
+        1
+      ],
+      [
+        "cleared",
+        1
+      ],
+      [
+        "violation",
+        1
+      ],
+      [
+        "reset",
+        1
+      ]
+    ],
+    "nIn": 197,
+    "nOut": 2,
+    "nState": 1,
+    "gateCount": 813,
+    "localNand": 19,
+    "netlistSha256": "d99cd937ad2e49e24697c4a7ac31253bfeba73caf83ec9c4597f229b67a954c4",
+    "refs": [
+      "brake",
+      "sumBlock",
+      "sumBlock",
+      "sumBlock",
+      "sumBlock",
+      "compare",
+      "compare",
+      "repeat"
+    ],
+    "bindings": {
+      "sumBlock": {
+        "processor": "0x00000000000000000000000000000000000000aa",
+        "id": 1
+      },
+      "sum": {
+        "processor": "0x00000000000000000000000000000000000000aa",
+        "id": 2
+      },
+      "compare": {
+        "processor": "0x00000000000000000000000000000000000000aa",
+        "id": 3
+      },
+      "repeat": {
+        "processor": "0x00000000000000000000000000000000000000aa",
+        "id": 4
+      },
+      "brake": {
+        "processor": "0x00000000000000000000000000000000000000aa",
+        "id": 5
+      }
+    },
+    "outputBits": [
+      "compositeAllowed",
+      "brakeAllows"
+    ],
+    "stateBits": [
+      "brakeLatched"
+    ]
+  },
+  "publication": {
+    "nand": 312,
+    "latch": 1,
+    "circuits": 6,
+    "maxDirectChildren": 8
+  }
+}

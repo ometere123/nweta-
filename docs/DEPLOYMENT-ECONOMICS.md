@@ -2,6 +2,8 @@
 
 **Status: release hold.** All amounts are planning calculations or fork measurements. Mainnet signing, broadcasting, spending and publication require separate approval.
 
+**Current candidate.** The [optimization review](OPTIMIZATION-REVIEW.md#5-deployment-economics) measured a 33-row fork inventory for the 312-NAND `d8` graph with a pooled settlement ceiling of **0.04340518125 OKB**. About 0.12392280200 OKB is estimated with one DeWEB container. The pooled shortfall against the 0.01373568005 OKB deployer balance is 0.02966950120 OKB before contingency. With transaction-local verification reuse, the flat graph's ceiling is 0.07378910720 OKB. The historical flat figures below remain valid for the earlier bytecode.
+
 ## Exact-byte reuse
 
 Run `node protocol/audit-reuse.mjs` for a read-only scan of the sole processor attested by the release descriptor. At X Layer block 77,702,281, OrderGuard used implementation `0x977f217887e085d298cb3819cdad5a0ee35f29b2`. The audit read 34 circuits and compared dimensions, state counts, flattened gate counts and exact netlist bytes against the four flagship primitives. It found no exact matches. The factory listed 486 processors. The other 485 were outside the attested scope, so this result provides no network-wide equivalence claim or reuse discount. REF bindings must use verified child registrations. [TAP-02](https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-02.md)

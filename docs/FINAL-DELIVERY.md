@@ -1,5 +1,7 @@
 # Nweta final delivery
 
+**Latest.** The [independent optimization review](OPTIMIZATION-REVIEW.md) selected a 312-NAND exact 32-bit graph. Its settlement ceiling is 0.04340518125 OKB, against 0.07397570655 OKB for the 632-NAND flat release, which remains the fallback. The release freeze and Stage 1 approval gate are unchanged.
+
 The verified consolidation and flagship rehearsal below are historical milestones. The [pre-mainnet release freeze](RELEASE-CANDIDATE.md) tracks current contract hardening, the corrected budget and release blockers.
 
 The preferred shared-arithmetic account has now completed a local mainnet-fork settlement and recovery rehearsal. See the [optimized results](RELEASE-CANDIDATE.md#shared-arithmetic-rehearsal) and [engineering handover](HANDOVER.md) for the remaining product and release work.

@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {setTimeout as delay} from 'node:timers/promises';
 import {TapeRpc} from './rpc.mjs';
-import {arithmeticBlocks,arithmeticWrappers,localNand} from './hierarchical.mjs';
+import {arithmeticBlocks,arithmeticWrappers,directSumRoot,localNand} from './hierarchical.mjs';
 import {flagshipPrimitives,flagshipRoot} from './flagship.mjs';
 import {encodeInputs,evaluate} from './netlist.mjs';
 import {measureAccount} from './benchmark-hierarchical-account.mjs';
@@ -13,8 +13,10 @@ import {measureAccount} from './benchmark-hierarchical-account.mjs';
 const [port,...selected]=process.argv.slice(2);
 if(!/^\d{4,5}$/.test(port??''))throw Error('A localhost Anvil port is required');
 const choices=selected.filter(item=>item!=='--accounts');
-const widths=choices.length?choices.map(Number):[8,16,4];
-assert.ok(widths.every(width=>[8,16,4,0].includes(width)));
+// Profiles: 0 flat control, 4/8/16 full hierarchy, h<width> flat comparator
+// with modular sum wrapper, d<width> flat comparator with direct root sum REFs.
+const widths=choices.length?choices:['8','16','4'];
+assert.ok(widths.every(item=>/^(?:[hd]?(?:4|8|16)|0)$/.test(item)));
 const url='http://127.0.0.1:'+port;
 const rpc=new TapeRpc(url);
 const processor='0x57f319cf056f72f48cf1dbb670f2a3db007aa355';
@@ -61,7 +63,9 @@ async function transact(request){
   return receipt;
 }
 
-for(const width of widths){
+for(const profile of widths){
+  const mode=profile[0]==='h'?'hybrid':profile[0]==='d'?'direct':'full';
+  const width=Number(profile.replace(/^[hd]/,''));
   const snapshot=await rpc.rpc('evm_snapshot');
   const rows={};
   let value=0n,registrationGas=0n,descriptorGas=0n;
@@ -72,9 +76,12 @@ for(const width of widths){
     // Sample metadata for inventory construction only. Publish real children
     // first and bind the final graph from receipt-derived IDs below.
     const placeholder=Object.fromEntries(Object.entries(blocks).map(([key,c],i)=>[key,{...c,processor,id:String(i+1)}]));
-    const wrappers=width?arithmeticWrappers(width,placeholder):original;
+    const built=width?arithmeticWrappers(width,placeholder):original;
+    const wrappers=mode==='full'?{compare:built.compare,sum:built.sum}:{compare:original.compare,sum:built.sum};
+    if(mode!=='full')delete blocks.compareBlock;
     const childTemplates={...wrappers,repeat:original.repeat,brake:original.brake};
-    const rootTemplate=flagshipRoot(Object.fromEntries(Object.entries(childTemplates).map(([key,c],i)=>[key,{...c,processor,id:String(i+10)}])));
+    const buildRoot=graph=>mode==='direct'?directSumRoot(width,graph):flagshipRoot(graph);
+    const rootTemplate=buildRoot(Object.fromEntries(Object.entries({...placeholder,...childTemplates}).map(([key,c],i)=>[key,{...c,processor,id:String(i+10)}])));
     const nand=[...Object.values(blocks),...Object.values(childTemplates),rootTemplate].reduce((n,c)=>n+localNand(c),0);
     async function register(to,data,amount){
       const receipt=await transact({to,data,value:hex(amount)});
@@ -97,9 +104,11 @@ for(const width of widths){
       }
     }
     await publish(blocks);
-    const arithmetic=width?arithmeticWrappers(width,circuits):{compare:original.compare,sum:original.sum};
+    // Hybrid profiles discard the modular comparator wrapper built here.
+    const rebuilt=width?arithmeticWrappers(width,{compareBlock:placeholder.compareBlock,...circuits}):original;
+    const arithmetic=mode==='full'?{compare:rebuilt.compare,sum:rebuilt.sum}:{compare:original.compare,sum:rebuilt.sum};
     await publish({...arithmetic,repeat:original.repeat,brake:original.brake});
-    await publish({root:flagshipRoot(circuits)});
+    await publish({root:buildRoot(circuits)});
     for(const kind of [0,1])assert.equal(numeric(transistors,'balanceOf(address,uint256)(uint256)',sender,kind),0n);
     const registry=new Map(Object.values(circuits).map(c=>[c.id,c]));
     const resolve=(cpu,id)=>cpu===processor?registry.get(id):undefined;
@@ -120,6 +129,18 @@ for(const width of widths){
         .then(()=>true,()=>false);
       observations.push({prior,gas:Number(BigInt(measured.gasUsed)),under3mTransactionEnvelope:bounded});
     }
+    // Randomized and adversarial step estimates. Samples cannot prove a
+    // worst case; they bound the observed spread for headroom decisions.
+    let seed=0x9e3779b9;
+    const random=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return seed>>>0;};
+    const sweep=[];
+    const ones={used:0xffffffff,amount:0xffffffff,allowance:0xffffffff,delegated:1,now:0xffffffff,starts:0xffffffff,ends:0xffffffff,seen:1,cleared:1,violation:1,reset:1};
+    const zeros=Object.fromEntries(Object.keys(ones).map(key=>[key,0]));
+    const randomValues=()=>Object.fromEntries(Object.entries(ones).map(([key,max])=>[key,max===1?random()&1:random()]));
+    for(const values of [ones,zeros,...Array.from({length:Number(process.env.NWETA_GAS_SAMPLES??40)},randomValues)])
+      for(const prior of ['0x00','0x01'])
+        sweep.push(Number(await estimate({to:processor,data:calldata('step(uint256,bytes,bytes)',root.id,prior,encodeInputs(root.fields,values))})));
+    rows.stepSweep={samples:sweep.length,min:Math.min(...sweep),max:Math.max(...sweep)};
     for(const [key,circuit] of Object.entries(circuits)){
       const shape=[circuit.nIn,circuit.nOut,circuit.nState,circuit.gateCount];
       const deps=circuit.refs?.map(child=>descriptors[child])??[];
@@ -150,15 +171,15 @@ for(const width of widths){
         break;
       }
     }
-    const result={width,forkBlock:Number(BigInt(startingBlock)),nand,latch:1,registrations:Object.keys(circuits).length,
+    const result={profile,mode,width,forkBlock:Number(BigInt(startingBlock)),nand,latch:1,registrations:Object.keys(circuits).length,
       protocolWei:String(value),registrationGas:Number(registrationGas),descriptorGas:Number(descriptorGas),observations,rows};
     if(selected.includes('--accounts')&&rows.root.boundedRuns?.every(gas=>gas!==null)){
-      try{result.account=await measureAccount({rpc,url,contracts,sender,descriptors,circuits,width});}
+      try{result.account=await measureAccount({rpc,url,contracts,sender,descriptors,circuits,width,mode});}
       catch(error){result.accountError=describe(error);}
     }
     console.log(JSON.stringify(result));
   }catch(error){
-    console.log(JSON.stringify({width,forkBlock:Number(BigInt(startingBlock)),error:describe(error),rows}));
+    console.log(JSON.stringify({profile,width,forkBlock:Number(BigInt(startingBlock)),error:describe(error),rows}));
     process.exitCode=1;
   }finally{
     assert.equal(await rpc.rpc('evm_revert',[snapshot]),true);

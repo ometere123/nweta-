@@ -4,7 +4,7 @@
 
 Controlled registration preparation is tracked in the [deployment journal](DEPLOYMENT-JOURNAL.md). Its current C07/C08 stage is separate from the superseded whole-release planning envelopes, and all later identifiers depend on verified receipts.
 
-The final [hierarchical REF investigation](HIERARCHICAL-REF.md) retained the accepted 632-NAND release. No signing, registration or spending was authorized by the benchmark.
+The [independent optimization review](OPTIMIZATION-REVIEW.md) selects the 312-NAND `d8` graph as the release candidate, pending CI on the pushed commit and owner approval. It has a 0.04340518125 OKB fork settlement ceiling, compared with 0.07397570655 OKB for flat. The accepted 632-NAND flat graph remains a supported fallback, and the same account bytecode accepts either pinned graph. The earlier [hierarchical REF investigation](HIERARCHICAL-REF.md) covers the fully modular profiles. No signing, registration or spending was authorized by any benchmark.
 
 The [deployment economics report](DEPLOYMENT-ECONOMICS.md) tracks transaction-level verification and the lower expenditure targets. The [recovery handover](HANDOVER.md) distinguishes new local verification from the historical complete fork rehearsal below.
 

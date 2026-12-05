@@ -1,0 +1,2100 @@
+{
+  "note": "Localhost Anvil X Layer fork at block 77726791. Synthetic sender. No mainnet signing. The h4 row predates transaction-local verification reuse; its account run collided with a source edit and is not counted.",
+  "profiles": [
+    {
+      "profile": "0",
+      "mode": "full",
+      "width": 0,
+      "forkBlock": 77726791,
+      "nand": 632,
+      "latch": 1,
+      "registrations": 5,
+      "protocolWei": "71120000000000000",
+      "registrationGas": 3391265,
+      "descriptorGas": 8337784,
+      "observations": [
+        {
+          "prior": "0x00",
+          "gas": 2289123,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x01",
+          "gas": 2289256,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x00",
+          "gas": 2363885,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x01",
+          "gas": 2364143,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x00",
+          "gas": 2383724,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x01",
+          "gas": 2384001,
+          "under3mTransactionEnvelope": true
+        }
+      ],
+      "rows": {
+        "compare": {
+          "id": "38",
+          "flattenedGates": 157,
+          "localNand": 157,
+          "registrationGas": 668288,
+          "verifyEstimate": 101827
+        },
+        "sum": {
+          "id": "39",
+          "flattenedGates": 444,
+          "localNand": 444,
+          "registrationGas": 1468825,
+          "verifyEstimate": 194706
+        },
+        "repeat": {
+          "id": "40",
+          "flattenedGates": 6,
+          "localNand": 6,
+          "registrationGas": 223740,
+          "verifyEstimate": 53076
+        },
+        "brake": {
+          "id": "41",
+          "flattenedGates": 10,
+          "localNand": 9,
+          "registrationGas": 241498,
+          "verifyEstimate": 54419
+        },
+        "root": {
+          "id": "42",
+          "flattenedGates": 790,
+          "localNand": 16,
+          "registrationGas": 616069,
+          "verifyEstimate": 437387,
+          "boundedRuns": [
+            2728773,
+            2728910,
+            2805922,
+            2806188,
+            2826396,
+            2826681
+          ],
+          "wrongChildRejected": true
+        },
+        "stepSweep": {
+          "samples": 84,
+          "min": 2313879,
+          "max": 2440103
+        }
+      },
+      "account": {
+        "deploymentGas": 4682984,
+        "payments": {
+          "human": {
+            "gas": 5381152,
+            "estimate": 5400744
+          },
+          "agent": {
+            "gas": 5327448,
+            "estimate": 5375388
+          },
+          "denial": {
+            "gas": 5289497,
+            "estimate": 5380489
+          },
+          "needsApproval": {
+            "gas": 5305390,
+            "estimate": 5397921
+          },
+          "approved": {
+            "gas": 5350932,
+            "estimate": 5398763
+          }
+        },
+        "replayed": 20
+      }
+    },
+    {
+      "profile": "d16",
+      "mode": "direct",
+      "width": 16,
+      "forkBlock": 77726791,
+      "nand": 424,
+      "latch": 1,
+      "registrations": 6,
+      "protocolWei": "51620000000000000",
+      "registrationGas": 3188203,
+      "descriptorGas": 9957389,
+      "observations": [
+        {
+          "prior": "0x00",
+          "gas": 2357601,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x01",
+          "gas": 2357734,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x00",
+          "gas": 2433578,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x01",
+          "gas": 2433836,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x00",
+          "gas": 2452202,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x01",
+          "gas": 2452479,
+          "under3mTransactionEnvelope": true
+        }
+      ],
+      "rows": {
+        "sumBlock": {
+          "id": "38",
+          "flattenedGates": 228,
+          "localNand": 228,
+          "registrationGas": 869543,
+          "verifyEstimate": 124682
+        },
+        "compare": {
+          "id": "39",
+          "flattenedGates": 157,
+          "localNand": 157,
+          "registrationGas": 651188,
+          "verifyEstimate": 101827
+        },
+        "sum": {
+          "id": "40",
+          "flattenedGates": 461,
+          "localNand": 5,
+          "registrationGas": 382887,
+          "verifyEstimate": 184378
+        },
+        "repeat": {
+          "id": "41",
+          "flattenedGates": 6,
+          "localNand": 6,
+          "registrationGas": 223740,
+          "verifyEstimate": 53076
+        },
+        "brake": {
+          "id": "42",
+          "flattenedGates": 10,
+          "localNand": 9,
+          "registrationGas": 241498,
+          "verifyEstimate": 54419
+        },
+        "root": {
+          "id": "43",
+          "flattenedGates": 805,
+          "localNand": 19,
+          "registrationGas": 646502,
+          "verifyEstimate": 384986,
+          "boundedRuns": [
+            2747042,
+            2747179,
+            2825446,
+            2825712,
+            2844665,
+            2844950
+          ],
+          "wrongChildRejected": true
+        },
+        "stepSweep": {
+          "samples": 84,
+          "min": 2383444,
+          "max": 2510902
+        }
+      },
+      "account": {
+        "deploymentGas": 4671161,
+        "payments": {
+          "human": {
+            "gas": 5940492,
+            "estimate": 5962578
+          },
+          "agent": {
+            "gas": 5892371,
+            "estimate": 5942368
+          },
+          "denial": {
+            "gas": 5854594,
+            "estimate": 5948847
+          },
+          "needsApproval": {
+            "gas": 5871980,
+            "estimate": 5967777
+          },
+          "approved": {
+            "gas": 5911287,
+            "estimate": 5971207
+          }
+        },
+        "replayed": 20
+      }
+    },
+    {
+      "profile": "h8",
+      "mode": "hybrid",
+      "width": 8,
+      "forkBlock": 77726791,
+      "nand": 309,
+      "latch": 1,
+      "registrations": 6,
+      "protocolWei": "40120000000000000",
+      "registrationGas": 2879589,
+      "descriptorGas": 9978299,
+      "observations": [
+        {
+          "prior": "0x00",
+          "gas": 2576595,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x01",
+          "gas": 2576728,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x00",
+          "gas": 2677197,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x01",
+          "gas": 2677455,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x00",
+          "gas": 2694296,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x01",
+          "gas": 2694573,
+          "under3mTransactionEnvelope": true
+        }
+      ],
+      "rows": {
+        "sumBlock": {
+          "id": "38",
+          "flattenedGates": 116,
+          "localNand": 116,
+          "registrationGas": 552209,
+          "verifyEstimate": 88576
+        },
+        "compare": {
+          "id": "39",
+          "flattenedGates": 157,
+          "localNand": 157,
+          "registrationGas": 651188,
+          "verifyEstimate": 101827
+        },
+        "sum": {
+          "id": "40",
+          "flattenedGates": 469,
+          "localNand": 5,
+          "registrationGas": 422040,
+          "verifyEstimate": 181125
+        },
+        "repeat": {
+          "id": "41",
+          "flattenedGates": 6,
+          "localNand": 6,
+          "registrationGas": 223740,
+          "verifyEstimate": 53076
+        },
+        "brake": {
+          "id": "42",
+          "flattenedGates": 10,
+          "localNand": 9,
+          "registrationGas": 241498,
+          "verifyEstimate": 54419
+        },
+        "root": {
+          "id": "43",
+          "flattenedGates": 815,
+          "localNand": 16,
+          "registrationGas": 616069,
+          "verifyEstimate": 424007,
+          "boundedRuns": [
+            3003292,
+            3003428,
+            3107108,
+            3107374,
+            3124754,
+            3125039
+          ],
+          "wrongChildRejected": true
+        },
+        "stepSweep": {
+          "samples": 84,
+          "min": 2602074,
+          "max": 2771614
+        }
+      },
+      "account": {
+        "deploymentGas": 4635011,
+        "payments": {
+          "human": {
+            "gas": 6221501,
+            "estimate": 6247227
+          },
+          "agent": {
+            "gas": 6158448,
+            "estimate": 6215994
+          },
+          "denial": {
+            "gas": 6126383,
+            "estimate": 6229674
+          },
+          "needsApproval": {
+            "gas": 6152020,
+            "estimate": 6258536
+          },
+          "approved": {
+            "gas": 6197562,
+            "estimate": 6259378
+          }
+        },
+        "replayed": 20
+      }
+    },
+    {
+      "profile": "d8",
+      "mode": "direct",
+      "width": 8,
+      "forkBlock": 77726791,
+      "nand": 312,
+      "latch": 1,
+      "registrations": 6,
+      "protocolWei": "40420000000000000",
+      "registrationGas": 2949465,
+      "descriptorGas": 10000413,
+      "observations": [
+        {
+          "prior": "0x00",
+          "gas": 2439243,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x01",
+          "gas": 2439376,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x00",
+          "gas": 2516590,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x01",
+          "gas": 2516848,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x00",
+          "gas": 2533844,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x01",
+          "gas": 2534121,
+          "under3mTransactionEnvelope": true
+        }
+      ],
+      "rows": {
+        "sumBlock": {
+          "id": "38",
+          "flattenedGates": 116,
+          "localNand": 116,
+          "registrationGas": 552209,
+          "verifyEstimate": 88576
+        },
+        "compare": {
+          "id": "39",
+          "flattenedGates": 157,
+          "localNand": 157,
+          "registrationGas": 651188,
+          "verifyEstimate": 101827
+        },
+        "sum": {
+          "id": "40",
+          "flattenedGates": 469,
+          "localNand": 5,
+          "registrationGas": 422040,
+          "verifyEstimate": 181125
+        },
+        "repeat": {
+          "id": "41",
+          "flattenedGates": 6,
+          "localNand": 6,
+          "registrationGas": 223740,
+          "verifyEstimate": 53076
+        },
+        "brake": {
+          "id": "42",
+          "flattenedGates": 10,
+          "localNand": 9,
+          "registrationGas": 241498,
+          "verifyEstimate": 54419
+        },
+        "root": {
+          "id": "43",
+          "flattenedGates": 813,
+          "localNand": 19,
+          "registrationGas": 685945,
+          "verifyEstimate": 382248,
+          "boundedRuns": [
+            2828561,
+            2828698,
+            2908377,
+            2908643,
+            2926183,
+            2926469
+          ],
+          "wrongChildRejected": true
+        },
+        "stepSweep": {
+          "samples": 84,
+          "min": 2466382,
+          "max": 2595231
+        }
+      },
+      "account": {
+        "deploymentGas": 4691004,
+        "payments": {
+          "human": {
+            "gas": 6176745,
+            "estimate": 6197584
+          },
+          "agent": {
+            "gas": 6127112,
+            "estimate": 6180939
+          },
+          "denial": {
+            "gas": 6091952,
+            "estimate": 6190081
+          },
+          "needsApproval": {
+            "gas": 6106424,
+            "estimate": 6211159
+          },
+          "approved": {
+            "gas": 6154460,
+            "estimate": 6209412
+          }
+        },
+        "replayed": 20
+      }
+    },
+    {
+      "profile": "h16",
+      "mode": "hybrid",
+      "width": 16,
+      "forkBlock": 77726791,
+      "nand": 421,
+      "latch": 1,
+      "registrations": 6,
+      "protocolWei": "51320000000000000",
+      "registrationGas": 3157770,
+      "descriptorGas": 9978284,
+      "observations": [
+        {
+          "prior": "0x00",
+          "gas": 2495046,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x01",
+          "gas": 2495179,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x00",
+          "gas": 2594278,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x01",
+          "gas": 2594536,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x00",
+          "gas": 2612747,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x01",
+          "gas": 2613024,
+          "under3mTransactionEnvelope": true
+        }
+      ],
+      "rows": {
+        "sumBlock": {
+          "id": "38",
+          "flattenedGates": 228,
+          "localNand": 228,
+          "registrationGas": 869543,
+          "verifyEstimate": 124682
+        },
+        "compare": {
+          "id": "39",
+          "flattenedGates": 157,
+          "localNand": 157,
+          "registrationGas": 651188,
+          "verifyEstimate": 101827
+        },
+        "sum": {
+          "id": "40",
+          "flattenedGates": 461,
+          "localNand": 5,
+          "registrationGas": 382887,
+          "verifyEstimate": 184378
+        },
+        "repeat": {
+          "id": "41",
+          "flattenedGates": 6,
+          "localNand": 6,
+          "registrationGas": 223740,
+          "verifyEstimate": 53076
+        },
+        "brake": {
+          "id": "42",
+          "flattenedGates": 10,
+          "localNand": 9,
+          "registrationGas": 241498,
+          "verifyEstimate": 54419
+        },
+        "root": {
+          "id": "43",
+          "flattenedGates": 807,
+          "localNand": 16,
+          "registrationGas": 616069,
+          "verifyEstimate": 427176,
+          "boundedRuns": [
+            2922303,
+            2922439,
+            3024704,
+            3024970,
+            3043764,
+            3044049
+          ],
+          "wrongChildRejected": true
+        },
+        "stepSweep": {
+          "samples": 84,
+          "min": 2519231,
+          "max": 2687379
+        }
+      },
+      "account": {
+        "deploymentGas": 4645433,
+        "payments": {
+          "human": {
+            "gas": 5978778,
+            "estimate": 6000511
+          },
+          "agent": {
+            "gas": 5918904,
+            "estimate": 5972551
+          },
+          "denial": {
+            "gas": 5884222,
+            "estimate": 5986157
+          },
+          "needsApproval": {
+            "gas": 5909859,
+            "estimate": 6013725
+          },
+          "approved": {
+            "gas": 5957895,
+            "estimate": 6015860
+          }
+        },
+        "replayed": 20
+      }
+    },
+    {
+      "profile": "h4",
+      "mode": "hybrid",
+      "width": 4,
+      "forkBlock": 77726791,
+      "nand": 253,
+      "latch": 1,
+      "registrations": 6,
+      "protocolWei": "34520000000000000",
+      "registrationGas": 2799713,
+      "descriptorGas": 11894850,
+      "observations": [
+        {
+          "prior": "0x00",
+          "gas": 2740498,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x01",
+          "gas": 2740631,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x00",
+          "gas": 2843155,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x01",
+          "gas": 2843413,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x00",
+          "gas": 2857514,
+          "under3mTransactionEnvelope": true
+        },
+        {
+          "prior": "0x01",
+          "gas": 2857791,
+          "under3mTransactionEnvelope": true
+        }
+      ],
+      "rows": {
+        "sumBlock": {
+          "id": "38",
+          "flattenedGates": 60,
+          "localNand": 60,
+          "registrationGas": 393758,
+          "verifyEstimate": 70194
+        },
+        "compare": {
+          "id": "39",
+          "flattenedGates": 157,
+          "localNand": 157,
+          "registrationGas": 651188,
+          "verifyEstimate": 101485
+        },
+        "sum": {
+          "id": "40",
+          "flattenedGates": 485,
+          "localNand": 5,
+          "registrationGas": 500627,
+          "verifyEstimate": 438564
+        },
+        "repeat": {
+          "id": "41",
+          "flattenedGates": 6,
+          "localNand": 6,
+          "registrationGas": 223740,
+          "verifyEstimate": 52734
+        },
+        "brake": {
+          "id": "42",
+          "flattenedGates": 10,
+          "localNand": 9,
+          "registrationGas": 241498,
+          "verifyEstimate": 54077
+        },
+        "root": {
+          "id": "43",
+          "flattenedGates": 831,
+          "localNand": 16,
+          "registrationGas": 616069,
+          "verifyEstimate": 741646,
+          "boundedRuns": [
+            3488128,
+            3488265,
+            3594065,
+            3594331,
+            3608882,
+            3609169
+          ],
+          "wrongChildRejected": true
+        }
+      },
+      "accountError": "execution reverted"
+    }
+  ],
+  "sweep804": [
+    {
+      "profile": "d8",
+      "stepSweep": {
+        "samples": 804,
+        "min": 2466382,
+        "max": 2595231
+      }
+    },
+    {
+      "profile": "0",
+      "stepSweep": {
+        "samples": 804,
+        "min": 2313879,
+        "max": 2440103
+      }
+    }
+  ],
+  "settlementInventory": {
+    "flatWithVerificationReuse": {
+      "forkBlock": 77726791,
+      "rows": [
+        {
+          "function": "mint(uint256,uint256)",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x8e71fc45ff47e5a7ba1ad2960793ebadd2739d9e",
+          "nativeValueWei": "63860000000000000",
+          "estimatedGas": "92359",
+          "rehearsedGas": "86411",
+          "gasLimit": "110831",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "63865541550000000",
+          "receipt": {
+            "hash": "0x410ad270fad01802dcd20eebd690c11bc23b490e812e3e2ebe78088a502a39b5",
+            "contract": null,
+            "topics": [
+              "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+              "0x5a3358a3d27a5373c0df2604662088d37894d56b7cfd27f315770440f4e0d919"
+            ]
+          }
+        },
+        {
+          "function": "mint(uint256,uint256)",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x8e71fc45ff47e5a7ba1ad2960793ebadd2739d9e",
+          "nativeValueWei": "760000000000000",
+          "estimatedGas": "92382",
+          "rehearsedGas": "86434",
+          "gasLimit": "110859",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "765542950000000",
+          "receipt": {
+            "hash": "0x1cef7adb09f549d71203ee11eea8b8902a6227157d749135fd1417474651cc6d",
+            "contract": null,
+            "topics": [
+              "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+              "0x5a3358a3d27a5373c0df2604662088d37894d56b7cfd27f315770440f4e0d919"
+            ]
+          }
+        },
+        {
+          "function": "tapeout(bytes,uint32,uint32)",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x57f319cf056f72f48cf1dbb670f2a3db007aa355",
+          "nativeValueWei": "1300000000000000",
+          "estimatedGas": "680474",
+          "rehearsedGas": "668288",
+          "gasLimit": "816569",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "1340828450000000",
+          "receipt": {
+            "hash": "0x0ff2ab842ae1bc236d5973abf755b2db956083f304956474e1f24b8f67176ce1",
+            "contract": null,
+            "topics": [
+              "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0xc11215e417669c143c8a07aeb778034c0a0a85ebdf305d64a629b19a7a9ce031"
+            ]
+          }
+        },
+        {
+          "function": "tapeout(bytes,uint32,uint32)",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x57f319cf056f72f48cf1dbb670f2a3db007aa355",
+          "nativeValueWei": "1300000000000000",
+          "estimatedGas": "1493396",
+          "rehearsedGas": "1468825",
+          "gasLimit": "1792076",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "1389603800000000",
+          "receipt": {
+            "hash": "0xacfe928f0ff785591e9b090139e90ba9a6b217b9447e78a021bb8b6077bc987e",
+            "contract": null,
+            "topics": [
+              "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0xc11215e417669c143c8a07aeb778034c0a0a85ebdf305d64a629b19a7a9ce031"
+            ]
+          }
+        },
+        {
+          "function": "tapeout(bytes,uint32,uint32)",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x57f319cf056f72f48cf1dbb670f2a3db007aa355",
+          "nativeValueWei": "1300000000000000",
+          "estimatedGas": "228998",
+          "rehearsedGas": "223740",
+          "gasLimit": "274798",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "1313739900000000",
+          "receipt": {
+            "hash": "0x723f4ab9b8839ec5ca2d5b2a20f50fa6d5a2458a7d45aea0ac90bfb497568af4",
+            "contract": null,
+            "topics": [
+              "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0xc11215e417669c143c8a07aeb778034c0a0a85ebdf305d64a629b19a7a9ce031"
+            ]
+          }
+        },
+        {
+          "function": "tapeout(bytes,uint32,uint32)",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x57f319cf056f72f48cf1dbb670f2a3db007aa355",
+          "nativeValueWei": "1300000000000000",
+          "estimatedGas": "251910",
+          "rehearsedGas": "241498",
+          "gasLimit": "302292",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "1315114600000000",
+          "receipt": {
+            "hash": "0xdc035478505a95ee1d92b2b85ad659f56e74640cfa37e8604c63573b8cfa7e2a",
+            "contract": null,
+            "topics": [
+              "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+              "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0xc11215e417669c143c8a07aeb778034c0a0a85ebdf305d64a629b19a7a9ce031"
+            ]
+          }
+        },
+        {
+          "function": "tapeout(bytes,uint32,uint32)",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x57f319cf056f72f48cf1dbb670f2a3db007aa355",
+          "nativeValueWei": "1300000000000000",
+          "estimatedGas": "632302",
+          "rehearsedGas": "616069",
+          "gasLimit": "758763",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "1337938150000000",
+          "receipt": {
+            "hash": "0x5c999f5f4ef125af2a98b0721decd24ebf387905c431b069a7226a4311fcec19",
+            "contract": null,
+            "topics": [
+              "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0xc11215e417669c143c8a07aeb778034c0a0a85ebdf305d64a629b19a7a9ce031"
+            ]
+          }
+        },
+        {
+          "function": "PolicyCircuit",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": null,
+          "nativeValueWei": "0",
+          "estimatedGas": "1575805",
+          "rehearsedGas": "1575805",
+          "gasLimit": "1890966",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "94548300000000",
+          "receipt": {
+            "hash": "0x57eb414df84a946b61e01ad988dddcc49e38bad56fda708e714388e10fb63afb",
+            "contract": "0x0e7ee05d6a4b12e549a05c4fdb926da2af057560",
+            "topics": []
+          }
+        },
+        {
+          "function": "PolicyCircuit",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": null,
+          "nativeValueWei": "0",
+          "estimatedGas": "1668806",
+          "rehearsedGas": "1668806",
+          "gasLimit": "2002567",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "100128350000000",
+          "receipt": {
+            "hash": "0x14dd6c11229ffa5f5b12c8aeb9f630df869ab0a2b6f44617733210cf2562e1a0",
+            "contract": "0xc04c7477f209054ca74ed44e58a50443ec526d11",
+            "topics": []
+          }
+        },
+        {
+          "function": "PolicyCircuit",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": null,
+          "nativeValueWei": "0",
+          "estimatedGas": "1526997",
+          "rehearsedGas": "1526997",
+          "gasLimit": "1832396",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "91619800000000",
+          "receipt": {
+            "hash": "0x5a6b62b061ac70a6e3ef3f4f0388165772b7d8cea62306ca6993a248d7f18da5",
+            "contract": "0x2f9b83b70bd51a3bf6b23f44649a6d6d2cb3ac5c",
+            "topics": []
+          }
+        },
+        {
+          "function": "PolicyCircuit",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": null,
+          "nativeValueWei": "0",
+          "estimatedGas": "1528354",
+          "rehearsedGas": "1528354",
+          "gasLimit": "1834024",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "91701200000000",
+          "receipt": {
+            "hash": "0x2e3b043db51f9bfbabc8e0db51369757ba0b868862449a9a5de8f946fbf98f7b",
+            "contract": "0x872c81f3569758132e5f2ded064a7f54e129086c",
+            "topics": []
+          }
+        },
+        {
+          "function": "PolicyCircuit",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": null,
+          "nativeValueWei": "0",
+          "estimatedGas": "2037834",
+          "rehearsedGas": "2037834",
+          "gasLimit": "2445400",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "122270000000000",
+          "receipt": {
+            "hash": "0xd9f9b11fed837af57e8badac32ef2c11ec32447d93f9b674165f52b37a0c55e3",
+            "contract": "0xed8cef46bf65c4e6ae7029df1983a62ae145f25b",
+            "topics": []
+          }
+        },
+        {
+          "function": "NwetaPolicyAccount",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": null,
+          "nativeValueWei": "0",
+          "estimatedGas": "4763514",
+          "rehearsedGas": "4763514",
+          "gasLimit": "5716216",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "285810800000000",
+          "receipt": {
+            "hash": "0x3146513575cd43d05ba3c7a93f2e5c6576045cadb32bed3f0e10ee98fe4d34f8",
+            "contract": "0x07917fb8399076274f2fc0e0038860e2be0cd6fc",
+            "topics": []
+          }
+        },
+        {
+          "function": "transfer(address,uint256)",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0xb6ceceab302e2e4948951ee7843fc24e92933061",
+          "nativeValueWei": "0",
+          "estimatedGas": "62647",
+          "rehearsedGas": "57359",
+          "gasLimit": "75177",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "3758850000000",
+          "receipt": {
+            "hash": "0x5007b89bae6821abe2135753aac039f6dae4bce7131d937f8d84b7dfd1cb8a51",
+            "contract": null,
+            "topics": [
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+            ]
+          }
+        },
+        {
+          "function": "configureRecoveryGuardians(address[],uint8)",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x07917fb8399076274f2fc0e0038860e2be0cd6fc",
+          "nativeValueWei": "0",
+          "estimatedGas": "146346",
+          "rehearsedGas": "146346",
+          "gasLimit": "175616",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "8780800000000",
+          "receipt": {
+            "hash": "0x9723ee211c8543b82f5ca9a5b6315763b9bd689b4c77e68901e097867caa86ef",
+            "contract": null,
+            "topics": []
+          }
+        },
+        {
+          "function": "accept(bytes32)",
+          "from": "0x00000000000000000000000000000000000000a1",
+          "to": "0x07917fb8399076274f2fc0e0038860e2be0cd6fc",
+          "nativeValueWei": "0",
+          "estimatedGas": "46629",
+          "rehearsedGas": "46629",
+          "gasLimit": "55955",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "2797750000000",
+          "receipt": {
+            "hash": "0xfa39a251a3fbc83d050d9cd55fe92568c097355e8f23c030c7784784f6a979d4",
+            "contract": null,
+            "topics": [
+              "0x9deed34441ca75bb2dbbe101d2201930f40e18a9ce521c77fbdca6690a899967"
+            ]
+          }
+        },
+        {
+          "function": "payment",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x07917fb8399076274f2fc0e0038860e2be0cd6fc",
+          "nativeValueWei": "0",
+          "estimatedGas": "5399550",
+          "rehearsedGas": "5378711",
+          "gasLimit": "6480957",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "324047850000000",
+          "receipt": {
+            "hash": "0x8a31f9ce21cabe29d7098202c69ed43fde5c59f7bff5791d4754341f0a5cf0f3",
+            "contract": null,
+            "topics": [
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0x9f29c5028480e7b711bf3ceea4d39ba0cfd6db58c21240fd9605e54f863b43e1"
+            ]
+          }
+        },
+        {
+          "function": "payment",
+          "from": "0x00000000000000000000000000000000000000a1",
+          "to": "0x07917fb8399076274f2fc0e0038860e2be0cd6fc",
+          "nativeValueWei": "0",
+          "estimatedGas": "5370725",
+          "rehearsedGas": "5326655",
+          "gasLimit": "6446423",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "322321150000000",
+          "receipt": {
+            "hash": "0x6aa03109cbe865bcc2c342d821a27a93240e9bdff9e071c03f1287844c75b62f",
+            "contract": null,
+            "topics": [
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0x9f29c5028480e7b711bf3ceea4d39ba0cfd6db58c21240fd9605e54f863b43e1"
+            ]
+          }
+        },
+        {
+          "function": "payment",
+          "from": "0x00000000000000000000000000000000000000a1",
+          "to": "0x07917fb8399076274f2fc0e0038860e2be0cd6fc",
+          "nativeValueWei": "0",
+          "estimatedGas": "5379669",
+          "rehearsedGas": "5286229",
+          "gasLimit": "6450921",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "322546050000000",
+          "receipt": {
+            "hash": "0x0846f6784707cd7ac466c539c9db1138e7777326c58f1786e5b40f856d0be063",
+            "contract": null,
+            "topics": [
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0x9f29c5028480e7b711bf3ceea4d39ba0cfd6db58c21240fd9605e54f863b43e1"
+            ]
+          }
+        },
+        {
+          "function": "payment",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x07917fb8399076274f2fc0e0038860e2be0cd6fc",
+          "nativeValueWei": "0",
+          "estimatedGas": "5394092",
+          "rehearsedGas": "5301702",
+          "gasLimit": "6474462",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "323723100000000",
+          "receipt": {
+            "hash": "0xcc5b76dd2a3ef76a0ec670d7272fdc8575c1618ba96c06c6f37c323bc76e8acc",
+            "contract": null,
+            "topics": [
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0x9f29c5028480e7b711bf3ceea4d39ba0cfd6db58c21240fd9605e54f863b43e1"
+            ]
+          }
+        },
+        {
+          "function": "approve((address,uint32,uint64,uint64,bytes32),address)",
+          "from": "0x00000000000000000000000000000000000000b1",
+          "to": "0x07917fb8399076274f2fc0e0038860e2be0cd6fc",
+          "nativeValueWei": "0",
+          "estimatedGas": "55899",
+          "rehearsedGas": "55899",
+          "gasLimit": "67079",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "3353950000000",
+          "receipt": {
+            "hash": "0xba6e117e7904d27c8b6e5b21ad0dbafba1d8ddef5f548f7993efdd0b72730228",
+            "contract": null,
+            "topics": [
+              "0x6fb7fd1eda743aa3eb32c69f3b8cf14a5aeadf26db51057a7c5c78ba10eac8a4"
+            ]
+          }
+        },
+        {
+          "function": "payment",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x07917fb8399076274f2fc0e0038860e2be0cd6fc",
+          "nativeValueWei": "0",
+          "estimatedGas": "5396227",
+          "rehearsedGas": "5345997",
+          "gasLimit": "6477026",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "323851300000000",
+          "receipt": {
+            "hash": "0x41034913644eda1f047d68efc94c3aaf1ce182172d420f8478a340dcbae3d81e",
+            "contract": null,
+            "topics": [
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0x9f29c5028480e7b711bf3ceea4d39ba0cfd6db58c21240fd9605e54f863b43e1"
+            ]
+          }
+        },
+        {
+          "function": "resetAgentBrake()",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x07917fb8399076274f2fc0e0038860e2be0cd6fc",
+          "nativeValueWei": "0",
+          "estimatedGas": "60286",
+          "rehearsedGas": "46468",
+          "gasLimit": "72344",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "3617200000000",
+          "receipt": {
+            "hash": "0x2c9ea9b4824ce1c60df1c9575c65260dee6eaa3716394d0fb7266fc4b7530bbd",
+            "contract": null,
+            "topics": [
+              "0x7c928baa186c9df3850ae70076e8d5986989fec5194a48acef808ea4071fc6cd"
+            ]
+          }
+        },
+        {
+          "function": "revoke()",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x07917fb8399076274f2fc0e0038860e2be0cd6fc",
+          "nativeValueWei": "0",
+          "estimatedGas": "30358",
+          "rehearsedGas": "30358",
+          "gasLimit": "36430",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "1821500000000",
+          "receipt": {
+            "hash": "0xd92dd180b9de08cee74abdaf9364d54de383b406188fecfbd39340626e81f623",
+            "contract": null,
+            "topics": [
+              "0xe5af7daed5ab2a2dc5f98d53619f05089c0c14d11a6621f6b906a2366c9a7ab3"
+            ]
+          }
+        },
+        {
+          "function": "scheduleRecovery(address,address)",
+          "from": "0x00000000000000000000000000000000000000d1",
+          "to": "0x07917fb8399076274f2fc0e0038860e2be0cd6fc",
+          "nativeValueWei": "0",
+          "estimatedGas": "122737",
+          "rehearsedGas": "122737",
+          "gasLimit": "147285",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "7364250000000",
+          "receipt": {
+            "hash": "0x2567957ef649398244fb51acdbce37302fef6c1423609165988ae8a0d314d46d",
+            "contract": null,
+            "topics": [
+              "0x28c117cf9110f820c4914e75ec7e59ea9d66fe52ef96eb63de6eca47195d86fc"
+            ]
+          }
+        },
+        {
+          "function": "approveRecovery(uint256)",
+          "from": "0x00000000000000000000000000000000000000d1",
+          "to": "0x07917fb8399076274f2fc0e0038860e2be0cd6fc",
+          "nativeValueWei": "0",
+          "estimatedGas": "61721",
+          "rehearsedGas": "61721",
+          "gasLimit": "74066",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "3703300000000",
+          "receipt": {
+            "hash": "0x26728ddbcb7b12f3b9506a49ebc49695c59ff0d068b965dfb03c94041b1b89d1",
+            "contract": null,
+            "topics": [
+              "0x44d3e7c46ca213fc44509341273b7fbdcd23fb9d35167ae447c52c46893e5713"
+            ]
+          }
+        },
+        {
+          "function": "approveRecovery(uint256)",
+          "from": "0x00000000000000000000000000000000000000d2",
+          "to": "0x07917fb8399076274f2fc0e0038860e2be0cd6fc",
+          "nativeValueWei": "0",
+          "estimatedGas": "64886",
+          "rehearsedGas": "64886",
+          "gasLimit": "77864",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "3893200000000",
+          "receipt": {
+            "hash": "0xd158b1098b4810630745f60510a79a2a643efd6bfe164545bdeec4ff067f20ac",
+            "contract": null,
+            "topics": [
+              "0x44d3e7c46ca213fc44509341273b7fbdcd23fb9d35167ae447c52c46893e5713"
+            ]
+          }
+        },
+        {
+          "function": "executeRecovery()",
+          "from": "0x00000000000000000000000000000000000000e1",
+          "to": "0x07917fb8399076274f2fc0e0038860e2be0cd6fc",
+          "nativeValueWei": "0",
+          "estimatedGas": "80993",
+          "rehearsedGas": "66593",
+          "gasLimit": "97192",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "4859600000000",
+          "receipt": {
+            "hash": "0x949c3107309ed399748882ed8a2530c48426840b253c7e46737d7a1e13a4233e",
+            "contract": null,
+            "topics": [
+              "0xe5af7daed5ab2a2dc5f98d53619f05089c0c14d11a6621f6b906a2366c9a7ab3",
+              "0x5738baf5e1c8c275be812097c9444514e8310631b590ddf873a450fcb606e35d",
+              "0xffda87e046fc0d73878a084f123aea306d7a0f7062a345e054fdf95773df71f4"
+            ]
+          }
+        },
+        {
+          "function": "close()",
+          "from": "0x00000000000000000000000000000000000000e1",
+          "to": "0x07917fb8399076274f2fc0e0038860e2be0cd6fc",
+          "nativeValueWei": "0",
+          "estimatedGas": "106681",
+          "rehearsedGas": "99680",
+          "gasLimit": "128018",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "6400900000000",
+          "receipt": {
+            "hash": "0x90c2b0ddd475868663f4ba0d0861bd93abbc471e64110d6384a184b05c724b69",
+            "contract": null,
+            "topics": [
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0x62e59356f995b616eafcc3bd0402c7c6f7c820e205c92ea61436902e30b4dc2e"
+            ]
+          }
+        },
+        {
+          "function": "transfer(address,uint256)",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0xb6ceceab302e2e4948951ee7843fc24e92933061",
+          "nativeValueWei": "0",
+          "estimatedGas": "62623",
+          "rehearsedGas": "57335",
+          "gasLimit": "75148",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "3757400000000",
+          "receipt": {
+            "hash": "0xd48f7a7e78e97688ef1479ab24587132d286706f215a0b599f85889687535a90",
+            "contract": null,
+            "topics": [
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+            ]
+          }
+        },
+        {
+          "function": "recoverLateDeposit()",
+          "from": "0x00000000000000000000000000000000000000e1",
+          "to": "0x07917fb8399076274f2fc0e0038860e2be0cd6fc",
+          "nativeValueWei": "0",
+          "estimatedGas": "68686",
+          "rehearsedGas": "58885",
+          "gasLimit": "82424",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "4121200000000",
+          "receipt": {
+            "hash": "0x3094d703f3227825dc644cf06e8af959653bd4527bbb28f681803f4defdec365",
+            "contract": null,
+            "topics": [
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0x78f9e899d10855d32441ad521fbb89aea53c41f98f9679d44c26e77f331879c5"
+            ]
+          }
+        }
+      ],
+      "maxWei": "73789107200000000"
+    },
+    "d8": {
+      "forkBlock": 77726791,
+      "rows": [
+        {
+          "function": "mint(uint256,uint256)",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x8e71fc45ff47e5a7ba1ad2960793ebadd2739d9e",
+          "nativeValueWei": "31860000000000000",
+          "estimatedGas": "92359",
+          "rehearsedGas": "86411",
+          "gasLimit": "110831",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "31865541550000000",
+          "receipt": {
+            "hash": "0x69b3e89aacebbfd67da106f2a2c12b17f6824a1cbc68460b89017496981246bb",
+            "contract": null,
+            "topics": [
+              "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+              "0x5a3358a3d27a5373c0df2604662088d37894d56b7cfd27f315770440f4e0d919"
+            ]
+          }
+        },
+        {
+          "function": "mint(uint256,uint256)",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x8e71fc45ff47e5a7ba1ad2960793ebadd2739d9e",
+          "nativeValueWei": "760000000000000",
+          "estimatedGas": "92382",
+          "rehearsedGas": "86434",
+          "gasLimit": "110859",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "765542950000000",
+          "receipt": {
+            "hash": "0x1982c8591102cf8d3a2e30881b24d62ff562842c43c4068aafa08e7fa0bd5272",
+            "contract": null,
+            "topics": [
+              "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+              "0x5a3358a3d27a5373c0df2604662088d37894d56b7cfd27f315770440f4e0d919"
+            ]
+          }
+        },
+        {
+          "function": "tapeout(bytes,uint32,uint32)",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x57f319cf056f72f48cf1dbb670f2a3db007aa355",
+          "nativeValueWei": "1300000000000000",
+          "estimatedGas": "562588",
+          "rehearsedGas": "552209",
+          "gasLimit": "675106",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "1333755300000000",
+          "receipt": {
+            "hash": "0x613b029c4b959983d34e388839266fffa5ba20300806e3a50b45dac2160e88f2",
+            "contract": null,
+            "topics": [
+              "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0xc11215e417669c143c8a07aeb778034c0a0a85ebdf305d64a629b19a7a9ce031"
+            ]
+          }
+        },
+        {
+          "function": "tapeout(bytes,uint32,uint32)",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x57f319cf056f72f48cf1dbb670f2a3db007aa355",
+          "nativeValueWei": "1300000000000000",
+          "estimatedGas": "430381",
+          "rehearsedGas": "422040",
+          "gasLimit": "516458",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "1325822900000000",
+          "receipt": {
+            "hash": "0xbc9213a0cda65719a521f773e7e189a20b5ae14c4c18f24b8fdf4933ff912729",
+            "contract": null,
+            "topics": [
+              "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0xc11215e417669c143c8a07aeb778034c0a0a85ebdf305d64a629b19a7a9ce031"
+            ]
+          }
+        },
+        {
+          "function": "tapeout(bytes,uint32,uint32)",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x57f319cf056f72f48cf1dbb670f2a3db007aa355",
+          "nativeValueWei": "1300000000000000",
+          "estimatedGas": "663103",
+          "rehearsedGas": "651188",
+          "gasLimit": "795724",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "1339786200000000",
+          "receipt": {
+            "hash": "0x0eb58f2b8b663bb317a88cbe1b82c3e803b1c1824f943c77bf359322a06daf38",
+            "contract": null,
+            "topics": [
+              "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0xc11215e417669c143c8a07aeb778034c0a0a85ebdf305d64a629b19a7a9ce031"
+            ]
+          }
+        },
+        {
+          "function": "tapeout(bytes,uint32,uint32)",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x57f319cf056f72f48cf1dbb670f2a3db007aa355",
+          "nativeValueWei": "1300000000000000",
+          "estimatedGas": "228998",
+          "rehearsedGas": "223740",
+          "gasLimit": "274798",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "1313739900000000",
+          "receipt": {
+            "hash": "0x6e7a33a0916c958d35ce6f6bd5a79d42fb93c8f59f2645c218af4b9c11ba72c6",
+            "contract": null,
+            "topics": [
+              "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0xc11215e417669c143c8a07aeb778034c0a0a85ebdf305d64a629b19a7a9ce031"
+            ]
+          }
+        },
+        {
+          "function": "tapeout(bytes,uint32,uint32)",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x57f319cf056f72f48cf1dbb670f2a3db007aa355",
+          "nativeValueWei": "1300000000000000",
+          "estimatedGas": "251910",
+          "rehearsedGas": "241498",
+          "gasLimit": "302292",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "1315114600000000",
+          "receipt": {
+            "hash": "0xbb8cc6134dff6dbd07a3c61d1d1ac1cb868e7018921dc07de270b54bfa016874",
+            "contract": null,
+            "topics": [
+              "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+              "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0xc11215e417669c143c8a07aeb778034c0a0a85ebdf305d64a629b19a7a9ce031"
+            ]
+          }
+        },
+        {
+          "function": "tapeout(bytes,uint32,uint32)",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x57f319cf056f72f48cf1dbb670f2a3db007aa355",
+          "nativeValueWei": "1300000000000000",
+          "estimatedGas": "703261",
+          "rehearsedGas": "685945",
+          "gasLimit": "843914",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "1342195700000000",
+          "receipt": {
+            "hash": "0x968f22ea6b0699126bd01ffeba5a18a29adb9800615e673fafd9a3af83030578",
+            "contract": null,
+            "topics": [
+              "0xc3d58168c5ae7397731d063d5bbf3d657854427343f4c083240f7aacaa2d0f62",
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0xc11215e417669c143c8a07aeb778034c0a0a85ebdf305d64a629b19a7a9ce031"
+            ]
+          }
+        },
+        {
+          "function": "PolicyCircuit",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": null,
+          "nativeValueWei": "0",
+          "estimatedGas": "1562538",
+          "rehearsedGas": "1562538",
+          "gasLimit": "1875045",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "93752250000000",
+          "receipt": {
+            "hash": "0x50d3725166b16db2aebf21a7085115cb140801db934ad83c4fcbf371d3693b48",
+            "contract": "0xc04c7477f209054ca74ed44e58a50443ec526d11",
+            "topics": []
+          }
+        },
+        {
+          "function": "PolicyCircuit",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": null,
+          "nativeValueWei": "0",
+          "estimatedGas": "1760175",
+          "rehearsedGas": "1760175",
+          "gasLimit": "2112210",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "105610500000000",
+          "receipt": {
+            "hash": "0xd67df0a29c00a8282de6e67113d167bb751479a1be15073e19e71e896e1627c4",
+            "contract": "0x2f9b83b70bd51a3bf6b23f44649a6d6d2cb3ac5c",
+            "topics": []
+          }
+        },
+        {
+          "function": "PolicyCircuit",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": null,
+          "nativeValueWei": "0",
+          "estimatedGas": "1575805",
+          "rehearsedGas": "1575805",
+          "gasLimit": "1890966",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "94548300000000",
+          "receipt": {
+            "hash": "0xb34eb9eb1935afbac73cd1820fef3a4a1a60d09836602b5505a83f9b89c5ad2f",
+            "contract": "0x872c81f3569758132e5f2ded064a7f54e129086c",
+            "topics": []
+          }
+        },
+        {
+          "function": "PolicyCircuit",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": null,
+          "nativeValueWei": "0",
+          "estimatedGas": "1526997",
+          "rehearsedGas": "1526997",
+          "gasLimit": "1832396",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "91619800000000",
+          "receipt": {
+            "hash": "0xf1822f11c0092e83f65bab4b18711dbcfa817bff5f61963031101abc85f33909",
+            "contract": "0xed8cef46bf65c4e6ae7029df1983a62ae145f25b",
+            "topics": []
+          }
+        },
+        {
+          "function": "PolicyCircuit",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": null,
+          "nativeValueWei": "0",
+          "estimatedGas": "1528354",
+          "rehearsedGas": "1528354",
+          "gasLimit": "1834024",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "91701200000000",
+          "receipt": {
+            "hash": "0xd7fc535f5596a64d331ae7dbf3dc0e3b286767e2ec1d8b9cb208f99b41eeba26",
+            "contract": "0x07917fb8399076274f2fc0e0038860e2be0cd6fc",
+            "topics": []
+          }
+        },
+        {
+          "function": "PolicyCircuit",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": null,
+          "nativeValueWei": "0",
+          "estimatedGas": "2046580",
+          "rehearsedGas": "2046580",
+          "gasLimit": "2455896",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "122794800000000",
+          "receipt": {
+            "hash": "0xd6856af6b8b4e0d5760769056773f1dd0515c66919b1b4f2408de9a10b789fcc",
+            "contract": "0x74e9e29d9cf39fe076ec72c06b70dcddea54c907",
+            "topics": []
+          }
+        },
+        {
+          "function": "NwetaPolicyAccount",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": null,
+          "nativeValueWei": "0",
+          "estimatedGas": "4756126",
+          "rehearsedGas": "4756126",
+          "gasLimit": "5707351",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "285367550000000",
+          "receipt": {
+            "hash": "0x6aed9d6db856a29746c464d2abc8ab85aed871e16d4317df921ecb36f9702a07",
+            "contract": "0x31eadc6c14dce068c2c67a82cde3dab6ad7364eb",
+            "topics": []
+          }
+        },
+        {
+          "function": "transfer(address,uint256)",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0xb6ceceab302e2e4948951ee7843fc24e92933061",
+          "nativeValueWei": "0",
+          "estimatedGas": "62647",
+          "rehearsedGas": "57359",
+          "gasLimit": "75177",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "3758850000000",
+          "receipt": {
+            "hash": "0x71c3ebb73bbf46a454ca06e7a17444d85ba903e9800540621ee7814b976cca4a",
+            "contract": null,
+            "topics": [
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+            ]
+          }
+        },
+        {
+          "function": "configureRecoveryGuardians(address[],uint8)",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x31eadc6c14dce068c2c67a82cde3dab6ad7364eb",
+          "nativeValueWei": "0",
+          "estimatedGas": "146346",
+          "rehearsedGas": "146346",
+          "gasLimit": "175616",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "8780800000000",
+          "receipt": {
+            "hash": "0x203143e1f09ba68f2d07ebb5275ce21fafc7a3a5f00cc2c23067d5fa67adf4e8",
+            "contract": null,
+            "topics": []
+          }
+        },
+        {
+          "function": "accept(bytes32)",
+          "from": "0x00000000000000000000000000000000000000a1",
+          "to": "0x31eadc6c14dce068c2c67a82cde3dab6ad7364eb",
+          "nativeValueWei": "0",
+          "estimatedGas": "46629",
+          "rehearsedGas": "46629",
+          "gasLimit": "55955",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "2797750000000",
+          "receipt": {
+            "hash": "0x4780838c5528224c5673c1d33fb3d131eb6c4a31be2ff41868147b4d5b3372cb",
+            "contract": null,
+            "topics": [
+              "0x9deed34441ca75bb2dbbe101d2201930f40e18a9ce521c77fbdca6690a899967"
+            ]
+          }
+        },
+        {
+          "function": "payment",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x31eadc6c14dce068c2c67a82cde3dab6ad7364eb",
+          "nativeValueWei": "0",
+          "estimatedGas": "6200143",
+          "rehearsedGas": "6179304",
+          "gasLimit": "7441668",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "372083400000000",
+          "receipt": {
+            "hash": "0x012c7cb79187f784feda0677273cb33bbc194f97b820efd14baa3d3239a552ee",
+            "contract": null,
+            "topics": [
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0x9f29c5028480e7b711bf3ceea4d39ba0cfd6db58c21240fd9605e54f863b43e1"
+            ]
+          }
+        },
+        {
+          "function": "payment",
+          "from": "0x00000000000000000000000000000000000000a1",
+          "to": "0x31eadc6c14dce068c2c67a82cde3dab6ad7364eb",
+          "nativeValueWei": "0",
+          "estimatedGas": "6182277",
+          "rehearsedGas": "6130899",
+          "gasLimit": "7418733",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "370936650000000",
+          "receipt": {
+            "hash": "0xfa1fbda6e073370217846929404bb469ebd10a9531eab3578107d4907f4584b3",
+            "contract": null,
+            "topics": [
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0x9f29c5028480e7b711bf3ceea4d39ba0cfd6db58c21240fd9605e54f863b43e1"
+            ]
+          }
+        },
+        {
+          "function": "payment",
+          "from": "0x00000000000000000000000000000000000000a1",
+          "to": "0x31eadc6c14dce068c2c67a82cde3dab6ad7364eb",
+          "nativeValueWei": "0",
+          "estimatedGas": "6192713",
+          "rehearsedGas": "6092017",
+          "gasLimit": "7431256",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "371562800000000",
+          "receipt": {
+            "hash": "0x23ce0484f34e7fa8ed4d3d45f26821ee13b1a9a3234a7d7789684b99f01795e8",
+            "contract": null,
+            "topics": [
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0x9f29c5028480e7b711bf3ceea4d39ba0cfd6db58c21240fd9605e54f863b43e1"
+            ]
+          }
+        },
+        {
+          "function": "payment",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x31eadc6c14dce068c2c67a82cde3dab6ad7364eb",
+          "nativeValueWei": "0",
+          "estimatedGas": "6209929",
+          "rehearsedGas": "6110230",
+          "gasLimit": "7453469",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "372673450000000",
+          "receipt": {
+            "hash": "0xaac83baa61e2f20fc1ff459e93d6981117ad0256b0dcc0a626282e357510a0eb",
+            "contract": null,
+            "topics": [
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0x9f29c5028480e7b711bf3ceea4d39ba0cfd6db58c21240fd9605e54f863b43e1"
+            ]
+          }
+        },
+        {
+          "function": "approve((address,uint32,uint64,uint64,bytes32),address)",
+          "from": "0x00000000000000000000000000000000000000b1",
+          "to": "0x31eadc6c14dce068c2c67a82cde3dab6ad7364eb",
+          "nativeValueWei": "0",
+          "estimatedGas": "55899",
+          "rehearsedGas": "55899",
+          "gasLimit": "67079",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "3353950000000",
+          "receipt": {
+            "hash": "0xe7c9ce4107089aedaf431bb201262795c17a577f0031526b24e612ddc1a1a9f3",
+            "contract": null,
+            "topics": [
+              "0x6fb7fd1eda743aa3eb32c69f3b8cf14a5aeadf26db51057a7c5c78ba10eac8a4"
+            ]
+          }
+        },
+        {
+          "function": "payment",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x31eadc6c14dce068c2c67a82cde3dab6ad7364eb",
+          "nativeValueWei": "0",
+          "estimatedGas": "6212065",
+          "rehearsedGas": "6155772",
+          "gasLimit": "7456031",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "372801550000000",
+          "receipt": {
+            "hash": "0x4ae669d54e4f7bca50c015ed12aba19ac567ee8e4fe663f572238b4ca91ac1c7",
+            "contract": null,
+            "topics": [
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xe8c9ae319300e9c89a3c1ad8dbfdebdc61f2ef74ce63eabbe587fea59e4360cf",
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0x9f29c5028480e7b711bf3ceea4d39ba0cfd6db58c21240fd9605e54f863b43e1"
+            ]
+          }
+        },
+        {
+          "function": "resetAgentBrake()",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x31eadc6c14dce068c2c67a82cde3dab6ad7364eb",
+          "nativeValueWei": "0",
+          "estimatedGas": "60286",
+          "rehearsedGas": "46468",
+          "gasLimit": "72344",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "3617200000000",
+          "receipt": {
+            "hash": "0x51a88183e69a0e6d2ee007b72a97ffb6d55fc9811147b098b0d64ded2ea9bd01",
+            "contract": null,
+            "topics": [
+              "0x7c928baa186c9df3850ae70076e8d5986989fec5194a48acef808ea4071fc6cd"
+            ]
+          }
+        },
+        {
+          "function": "revoke()",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0x31eadc6c14dce068c2c67a82cde3dab6ad7364eb",
+          "nativeValueWei": "0",
+          "estimatedGas": "30358",
+          "rehearsedGas": "30358",
+          "gasLimit": "36430",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "1821500000000",
+          "receipt": {
+            "hash": "0x192e17a2f38770fa8292ed55799d33e22047e2e957ebcfa387c2c6917af57260",
+            "contract": null,
+            "topics": [
+              "0xe5af7daed5ab2a2dc5f98d53619f05089c0c14d11a6621f6b906a2366c9a7ab3"
+            ]
+          }
+        },
+        {
+          "function": "scheduleRecovery(address,address)",
+          "from": "0x00000000000000000000000000000000000000d1",
+          "to": "0x31eadc6c14dce068c2c67a82cde3dab6ad7364eb",
+          "nativeValueWei": "0",
+          "estimatedGas": "122737",
+          "rehearsedGas": "122737",
+          "gasLimit": "147285",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "7364250000000",
+          "receipt": {
+            "hash": "0x9192b4958193b12e5465e765f19b60651ff882890efc0d9ce2f59a25005a248b",
+            "contract": null,
+            "topics": [
+              "0x28c117cf9110f820c4914e75ec7e59ea9d66fe52ef96eb63de6eca47195d86fc"
+            ]
+          }
+        },
+        {
+          "function": "approveRecovery(uint256)",
+          "from": "0x00000000000000000000000000000000000000d1",
+          "to": "0x31eadc6c14dce068c2c67a82cde3dab6ad7364eb",
+          "nativeValueWei": "0",
+          "estimatedGas": "61721",
+          "rehearsedGas": "61721",
+          "gasLimit": "74066",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "3703300000000",
+          "receipt": {
+            "hash": "0xb4534d3bc7ac2215c4c3c3e38cdd05f4906a35ee15ae88f91281b2c5218b3030",
+            "contract": null,
+            "topics": [
+              "0x44d3e7c46ca213fc44509341273b7fbdcd23fb9d35167ae447c52c46893e5713"
+            ]
+          }
+        },
+        {
+          "function": "approveRecovery(uint256)",
+          "from": "0x00000000000000000000000000000000000000d2",
+          "to": "0x31eadc6c14dce068c2c67a82cde3dab6ad7364eb",
+          "nativeValueWei": "0",
+          "estimatedGas": "64886",
+          "rehearsedGas": "64886",
+          "gasLimit": "77864",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "3893200000000",
+          "receipt": {
+            "hash": "0x4456b01f4a8ab4565fe1d0fab3d6229e070f0cabbea64c06742fdafe44674d8a",
+            "contract": null,
+            "topics": [
+              "0x44d3e7c46ca213fc44509341273b7fbdcd23fb9d35167ae447c52c46893e5713"
+            ]
+          }
+        },
+        {
+          "function": "executeRecovery()",
+          "from": "0x00000000000000000000000000000000000000e1",
+          "to": "0x31eadc6c14dce068c2c67a82cde3dab6ad7364eb",
+          "nativeValueWei": "0",
+          "estimatedGas": "80993",
+          "rehearsedGas": "66593",
+          "gasLimit": "97192",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "4859600000000",
+          "receipt": {
+            "hash": "0xda6e7f814d96b59af04d7690448f05680b7e994e17ced064547f7eff56b02a75",
+            "contract": null,
+            "topics": [
+              "0xe5af7daed5ab2a2dc5f98d53619f05089c0c14d11a6621f6b906a2366c9a7ab3",
+              "0x5738baf5e1c8c275be812097c9444514e8310631b590ddf873a450fcb606e35d",
+              "0xffda87e046fc0d73878a084f123aea306d7a0f7062a345e054fdf95773df71f4"
+            ]
+          }
+        },
+        {
+          "function": "close()",
+          "from": "0x00000000000000000000000000000000000000e1",
+          "to": "0x31eadc6c14dce068c2c67a82cde3dab6ad7364eb",
+          "nativeValueWei": "0",
+          "estimatedGas": "106681",
+          "rehearsedGas": "99680",
+          "gasLimit": "128018",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "6400900000000",
+          "receipt": {
+            "hash": "0x768e95b6fd6d94a6a3cac08a1a6275d4d6ff71588ff6c8ac7b4f0fb7f51016ca",
+            "contract": null,
+            "topics": [
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0x62e59356f995b616eafcc3bd0402c7c6f7c820e205c92ea61436902e30b4dc2e"
+            ]
+          }
+        },
+        {
+          "function": "transfer(address,uint256)",
+          "from": "0x000000000000000000000000000000000000dead",
+          "to": "0xb6ceceab302e2e4948951ee7843fc24e92933061",
+          "nativeValueWei": "0",
+          "estimatedGas": "62623",
+          "rehearsedGas": "57335",
+          "gasLimit": "75148",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "3757400000000",
+          "receipt": {
+            "hash": "0x39135e6bae13cc400f4fd8dbdbca049d2ad6e741ff808fa0c93c68f4cf17268e",
+            "contract": null,
+            "topics": [
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+            ]
+          }
+        },
+        {
+          "function": "recoverLateDeposit()",
+          "from": "0x00000000000000000000000000000000000000e1",
+          "to": "0x31eadc6c14dce068c2c67a82cde3dab6ad7364eb",
+          "nativeValueWei": "0",
+          "estimatedGas": "68686",
+          "rehearsedGas": "58885",
+          "gasLimit": "82424",
+          "maxFeePerGasWei": "50000000",
+          "l1FeeUpperBoundWei": "0",
+          "operatorFeeWei": "0",
+          "maximumWei": "4121200000000",
+          "receipt": {
+            "hash": "0x54ef121e9bd2f27acf5ec87205dab73b3c5eff5bd16aee4868db5818d2c1ba3b",
+            "contract": null,
+            "topics": [
+              "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+              "0x78f9e899d10855d32441ad521fbb89aea53c41f98f9679d44c26e77f331879c5"
+            ]
+          }
+        }
+      ],
+      "maxWei": "43405181250000000"
+    }
+  }
+}

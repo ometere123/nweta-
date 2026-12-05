@@ -2,6 +2,14 @@
 
 ## Current checkpoint
 
+### Independent optimization review
+
+The [optimization review](OPTIMIZATION-REVIEW.md) selects the **312-NAND d8 candidate** as the release candidate, pending CI and owner approval. It uses the flat 157-NAND comparator and a modular sum-limit built from one 8-bit block, which the root invokes directly four times. Its fork settlement ceiling is **0.04340518125 OKB**, against 0.07397570655 OKB for the accepted flat release. It passed full-domain BDD and root-equivalence tests, Forge (30), protocol tests (44), the 33-row d8 inventory rehearsal (x402, recovery, closure, late deposit, 20 replays), and the connected-wallet browser spec. Its root step peaked at 2,595,231 gas over 804 samples, 13.5% below the 3M evaluator cap. No resource bound was raised.
+
+Contract changes: descriptors verify a repeated child once per call, and `runPreverified` lets shared accounts verify the root closure once per decision instead of once per run. That saves 7.3% on flat payments. The account accepts exactly two pinned shared graphs, flat (444/157/790) and d8 (469/157/813 with 116-gate blocks), so flat remains the fallback. `frontend/lib/shared-account-bytecode.json` was regenerated. `docs/modular-shared.json` pins the d8 template.
+
+Stage 1 is unchanged and unapproved. For d8, Stage 2 would mint 297 NAND and register four circuits (0.03556 OKB protocol value). It must be re-rehearsed from actual Stage 1 IDs. Resume by checking CI on the pushed commit. Rejected candidates and their measured reasons are in the review.
+
 ### Bounded hierarchical REF investigation
 
 The accepted 632-NAND account remains selected and the unapproved Stage 1 plan at `44d4b17` remains intact. All three hierarchical profiles passed full-domain arithmetic and carry-order mutation checks. The 8-bit and 4-bit candidates failed the existing evaluator gate. The 16-bit candidate passed sampled accounting and receipt replay in a benchmark-only fork account, but requires stronger gas and end-to-end release evidence. No security bounds or release artifacts were changed. See [hierarchical REF benchmark](HIERARCHICAL-REF.md) for the native measurements and decision.

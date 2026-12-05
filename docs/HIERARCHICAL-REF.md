@@ -1,5 +1,7 @@
 # Bounded hierarchical REF investigation
 
+> **Superseded selection.** The [independent optimization review](OPTIMIZATION-REVIEW.md) keeps the flat comparator and applies 8-bit blocks only to the sum-limit, with the root invoking the blocks directly. That 312-NAND `d8` profile passes the evaluator gate with 13.5% headroom and the full fork, browser and recovery rehearsal. The measurements below remain valid for the fully modular profiles.
+
 **Release baseline.** The accepted 632-NAND flagship and its Stage 1 unsigned proposal at `44d4b17ed2027d96d12765d91ddd55b23ec5e1cb` remain the fallback. Stage 1 is unapproved. This investigation uses a synthetic sender on a local X Layer fork and does not use the six reserved C01 NAND.
 
 ## Exact arithmetic
