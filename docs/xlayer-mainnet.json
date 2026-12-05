@@ -1,0 +1,21 @@
+{
+  "chainId": 196,
+  "deployments": {},
+  "tapeOut": {
+    "factory": "0x1f09DAeFA827f02CBb40967cc91b259763760761",
+    "processor": "0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355",
+    "transistors": "0x8e71FC45ff47E5a7bA1ad2960793ebAdD2739D9e",
+    "circuits": {},
+    "confirmedTransactions": {
+      "C01NandMint": {
+        "hash": "0x51dba331c3ea3e7cf7a66ab2d480acc370b3a28e34191e1cf9cac30b853531f4",
+        "block": 77691017,
+        "nand": 6,
+        "nativeValueWei": "1260000000000000",
+        "gasUsed": 86399,
+        "effectiveGasPriceWei": "50000000",
+        "l1FeeWei": "0"
+      }
+    }
+  }
+}

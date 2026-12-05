@@ -18,5 +18,24 @@ el('live').onclick=async()=>{el('live').disabled=true;try{const expected=c,local
 el('copy').onclick=async()=>{try{if(!latest)throw Error('Evaluate a policy first');await navigator.clipboard.writeText(JSON.stringify(latest,null,2));status('Evidence copied.');}catch(e){status(e.message);}};
 el('speak').onclick=()=>{if(!latest){status('Evaluate a policy first');return;}if(!('speechSynthesis' in window)){status('Speech output unavailable.');return;}speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance('Circuit '+latest.rule+'. Output '+latest.output+'. '+latest.source));};
 </script></html>`;
-mkdirSync(new URL('../frontend/public/protocol/',root),{recursive:true});mkdirSync(new URL('../deweb/',root),{recursive:true});writeFileSync(new URL('../frontend/public/protocol/index.html',root),page);writeFileSync(new URL('../deweb/index.html',root),page);
+const receiptForm = `<section class="rule"><h2>Replay a payment receipt</h2>
+<p>Use a trusted policy account and its transaction hash. Replay reads end-of-block contract state.</p>
+<form id="receipt-form"><label for="receipt-account">Policy account address</label><input id="receipt-account" required>
+<label for="receipt-hash">Transaction hash</label><input id="receipt-hash" required><button>Replay receipt</button></form>
+<pre class="proof" id="receipt-result" role="status" aria-live="polite"></pre></section>`;
+const receiptScript = `
+document.getElementById('receipt-form').onsubmit=async event=>{
+ event.preventDefault();
+ const button=event.currentTarget.querySelector('button'), result=document.getElementById('receipt-result');
+ button.disabled=true;result.textContent='Reading X Layer receipt…';
+ try {
+  const evidence=await new TapeRpc().replayDecision(document.getElementById('receipt-hash').value.trim(),document.getElementById('receipt-account').value.trim());
+  result.textContent=JSON.stringify(evidence,null,2);
+ } catch(error) {result.textContent='Replay unavailable: '+error.message;}
+ finally {button.disabled=false;}
+};`;
+const publishedPage = page.replace('/tree/protocol-v2','/tree/main')
+  .replace('</main>',receiptForm+'</main>')
+  .replace('</script>',receiptScript+'</script>');
+mkdirSync(new URL('../frontend/public/protocol/',root),{recursive:true});mkdirSync(new URL('../deweb/',root),{recursive:true});writeFileSync(new URL('../frontend/public/protocol/index.html',root),publishedPage);writeFileSync(new URL('../deweb/index.html',root),publishedPage);
 console.log('Generated self-contained protocol laboratory and DeWEB candidate.');

@@ -18,7 +18,7 @@ The official deadline is December 7, 2026 at 23:59 UTC. The event requests a sub
 
 ## Mainnet evidence
 
-The approved C01 NAND mint succeeded at block `77691017`. Its receipt shows six NAND minted and 86,399 gas at 0.05 gwei, with zero L1 fee. Native value plus execution gas was 0.00126431995 OKB. C01 tape-out and protected settlement still require verified receipts. [Mint transaction](https://www.okx.com/web3/explorer/xlayer/tx/0x51dba331c3ea3e7cf7a66ab2d480acc370b3a28e34191e1cf9cac30b853531f4)
+The approved C01 NAND mint succeeded at block `77691017`. Its receipt shows six NAND minted and 86,399 gas at 0.05 gwei, with zero L1 fee. Native value plus execution gas was 0.00126431995 OKB. C01 tape-out and protected settlement still require verified receipts. [Mint transaction](https://www.okx.com/web3/explorer/xlayer/tx/0x51dba331c3ea3e7cf7a66ab2d480acc370b3a28e34191e1cf9cac30b853531f4) · [Mainnet manifest](xlayer-mainnet.json)
 
 ## Compiler measurements
 
@@ -36,3 +36,6 @@ An accepted agent can currently latch the shared brake by submitting an out-of-s
 - The optimized catalog passed 31 protocol tests. A separate exhaustive four-bit arithmetic regression passed all 256 pairs. The original C01 checker passed all 16 cases.
 - Foundry passed 19 tests, including the false-settlement regression.
 - OrderGuard registration on the fork used 8,891,054 execution gas across two mints and eight tape-outs. The synthetic wallet paid 0.24852 OKB in protocol values before gas. Five native R02 input/state cases and three numeric cases matched the expected outputs. Fork IDs and receipts are local evidence.
+- The end-to-end fork rehearsal deployed eight descriptors and the fixed-term account for 12,254,195 gas. It used X Layer's native USDC contract with fork-only mint funding, confirmed the delegated agent's acceptance, settled 0.10 USDC for the human and 0.20 USDC for the agent, and recorded a 0.60 USDC denial with the brake latched. Recipient balance increased by exactly 0.30 USDC. Execution used 6,918,302, 6,887,477 and 6,852,922 gas respectively. The first attempt reverted with the default gas estimate. The passing rehearsal used a 15,000,000 gas limit on Anvil.
+- All 15 emitted circuit decisions replayed against TapeOut at their receipt blocks. The browser accepts a trusted account address and transaction hash for the same block-end replay. Exact intra-block implementation provenance and independent token-event reconciliation are separate checks.
+- GitHub [application CI](https://github.com/ometere123/nweta-/actions/runs/47506735444) and [protocol CI](https://github.com/ometere123/nweta-/actions/runs/47506735454) passed on the consolidation commit. The standalone policy lab is linked from Pay’s landing page and its no-wallet budget simulation and invalid receipt input passed in desktop and mobile Playwright projects.

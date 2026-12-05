@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — shared policy protocol
+
+- Consolidated the fixed-term human-agent account, 28 circuit designs and local developer tools on main.
+- Reduced primitive circuit gate counts without changing C01’s approved bytes.
+- Added a fork rehearsal for native REF and exact-token settlement checks in the shared policy account.
+
 ## Unreleased — development preview
 
 - Initialized the Next.js frontend, Hono Workers API and Supabase PostgreSQL schema.

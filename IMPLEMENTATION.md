@@ -51,3 +51,4 @@ Commit b3274267a848e27f399519c0507c02ef8d412040: [CI run 47411108515](https://gi
 - [ ] F4. Independent audit, recovery and incident review, legal/privacy and real-user accessibility/language validation before real money.
 
 Future fiat ramps, bank/mobile money, remittance, merchant/institutional features excluded. Work in dependency order; commit small tested batches and update evidence. Credentials absent means gated adapter and test, not fabricated implementation or silent deletion of scope.
+The active competition sequence and evidence are tracked in [Final delivery](docs/FINAL-DELIVERY.md). The original Pay backlog remains applicable to post-competition commercial work.

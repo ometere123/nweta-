@@ -8,11 +8,11 @@ Read [README.md](README.md), [style.md](style.md), [implementation status](docs/
 
 ## Workflow
 
-1. Create a feature branch from the current main branch.
+1. Develop directly on `main`.
 2. Follow the existing setup instructions. Keep secrets in ignored local environment files.
 3. Make focused changes, including tests for successful and failed flows.
 4. Run type checks, frontend unit and browser tests, backend tests, circuit verification and Foundry tests as appropriate.
-5. Submit a pull request describing the user impact, design choices, test results, security considerations and remaining limitations.
+5. Record the user impact, tests and limitations, then push the verified commit to `main`. Set both Git identities to PAPITO <45469370+ometere123@users.noreply.github.com> and omit co-author trailers.
 
 Do not mix unrelated visual and contract changes. Avoid force-pushing shared branches. Changes to contracts, authentication, recovery, payment authorization or monetary calculation require explicit security review.
 

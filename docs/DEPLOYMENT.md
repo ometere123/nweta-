@@ -1,4 +1,6 @@
 # Deployment gates
+
+The dedicated processor investigation below is historical. The current workflow uses the existing factory-registered OrderGuard processor and [Final delivery](FINAL-DELIVERY.md) records verified evidence and costs. Use `protocol/rehearse-registration.mjs` on a local Anvil mainnet fork before proposing expanded registration or deployment.
 No deployment is performed here. Start with a dedicated test wallet, never a funded production key.
 
 ## 1. Verify and test

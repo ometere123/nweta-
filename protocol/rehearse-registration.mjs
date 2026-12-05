@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {setTimeout as delay} from 'node:timers/promises';
 import {alternatives, composite, originals, reference} from './catalog.mjs';
 import {encodeInputs, pack} from './netlist.mjs';
-import {TapeRpc} from './rpc.mjs';
+import {TapeRpc, decodeDecisionProof} from './rpc.mjs';
 
 const port = process.argv[2] ?? '8562';
 if (!/^\d{4,5}$/.test(port)) throw Error('Expected a local Anvil port');
@@ -17,8 +18,8 @@ const sender = '0x000000000000000000000000000000000000dEaD';
 const call = (...args) => cast('call', ...args, '--rpc-url', url);
 const number = value => BigInt(value.split(/\s/)[0]);
 const transaction = (payload, value, actor = sender) => {
-  const receipt = JSON.parse(cast('send',...payload,'--value',value,'--from',actor,'--unlocked','--rpc-url',url,'--json'));
-  assert.equal(BigInt(receipt.status),1n);
+  const receipt = JSON.parse(cast('send','--value',value,'--from',actor,'--unlocked','--rpc-url',url,'--json',...payload));
+  assert.equal(BigInt(receipt.status),1n,'fork receipt '+receipt.transactionHash+' consumed '+BigInt(receipt.gasUsed)+' gas');
   return receipt;
 };
 const send = (target, signature, args, value, actor) => transaction([target,signature,...args],value,actor);
@@ -81,10 +82,19 @@ try {
   console.log({chain:196,forkStart:start,totalGas:String(totalGas),totalNativeValueWei:String(totalValue),checks:'5 R02 vectors and 3 numeric vectors passed'});
 
   const contracts = fileURLToPath(new URL('../contracts/',import.meta.url));
-  const deploy = (contract, signature, args) => {
+  const deploy = async (contract, signature, args) => {
     const bytecode = execFileSync('forge',['inspect',contract,'bytecode'],{cwd:contracts,encoding:'utf8'}).trim();
     const encoded = cast('abi-encode',signature,...args);
-    const receipt = transaction(['--create',bytecode+encoded.slice(2)],0);
+    const request = {from:sender, data:bytecode+encoded.slice(2)};
+    const budget = BigInt(await rpc.rpc('eth_estimateGas',[request]));
+    const hash = await rpc.rpc('eth_sendTransaction',[{...request,gas:'0x'+(budget*12n/10n).toString(16)}]);
+    let receipt;
+    for (let attempt=0;attempt<20 && !receipt;attempt++){
+      receipt = await rpc.rpc('eth_getTransactionReceipt',[hash]);
+      if (!receipt) await delay(250);
+    }
+    assert.ok(receipt,'missing local deployment receipt');
+    assert.equal(BigInt(receipt.status),1n);
     console.log(contract,{gas:Number(BigInt(receipt.gasUsed))});
     return receipt.contractAddress;
   };
@@ -92,7 +102,7 @@ try {
   for (const [key,circuit] of [...Object.entries(targets),['R02',root]]) {
     const shape = [circuit.nIn,circuit.nOut,circuit.nState,circuit.gateCount];
     const children = circuit.children?.map(child => descriptors[child.rule]) ?? [];
-    descriptors[key] = deploy('PolicyCircuit','f(address,address,uint256,bytes32,uint32[4],address[])',
+    descriptors[key] = await deploy('PolicyCircuit','f(address,address,uint256,bytes32,uint32[4],address[])',
       [factory,processor,circuit.id,cast('keccak',circuit.netlist),'['+shape+']','['+children+']']);
   }
   const agent = '0x00000000000000000000000000000000000000a1';
@@ -103,7 +113,7 @@ try {
   const block = await rpc.rpc('eth_getBlockByNumber',['latest',false]);
   const now = Number(BigInt(block.timestamp));
   const policy = [1000000,500000,100000,250000,600000,now-1,now+3600];
-  const account = deploy('NwetaPolicyAccount','f(address,address,address,address,(uint32,uint32,uint32,uint32,uint32,uint32,uint32),bytes32,address,address[5])',
+  const account = await deploy('NwetaPolicyAccount','f(address,address,address,address,(uint32,uint32,uint32,uint32,uint32,uint32,uint32),bytes32,address,address[5])',
     [sender,agent,approver,usdc,'('+policy+')',task,recipient,'['+['C03','C04','C06','C08','R02'].map(key=>descriptors[key])+']']);
   const minterAuthority = call(usdc,'masterMinter()(address)');
   for (const actor of [agent,minterAuthority]) {
@@ -115,19 +125,39 @@ try {
   send(account,'accept(bytes32)',[call(account,'terms()(bytes32)')],0,agent);
   const intent = (amount,nonce) => '('+[recipient,amount,nonce,now+1800,task]+')';
   const execute = 'execute((address,uint32,uint64,uint64,bytes32))';
+  function executePayment(amount,nonce,actor) {
+    const args = [account,execute,intent(amount,nonce)];
+    call(...args,'--from',actor,'--gas-limit',15000000);
+    return transaction(['--gas-limit','15000000',...args],0,actor);
+  }
   const balanceBefore = number(call(usdc,'balanceOf(address)(uint256)',recipient));
-  const humanPayment = send(account,execute,[intent(100000,0)],0);
-  const agentPayment = send(account,execute,[intent(200000,1)],0,agent);
-  const denial = send(account,execute,[intent(600000,2)],0,agent);
+  const humanPayment = executePayment(100000,0,sender);
+  const agentPayment = executePayment(200000,1,agent);
+  const denial = executePayment(600000,2,agent);
   assert.equal(number(call(usdc,'balanceOf(address)(uint256)',recipient)),balanceBefore+300000n);
   assert.equal(number(call(account,'nonce()(uint64)')),3n);
   assert.equal(call(account,'brakeState()(bytes)'),'0x01');
   const decisionTopic = cast('keccak','PaymentDecision(bytes32,address,address,uint32,bool)');
+  const proofTopic = cast('keccak','DecisionProof(bytes32,address,bytes,bytes,bytes,bytes)');
+  const replayTargets = new Map(Object.entries(descriptors).map(([key,value]) => [value.toLowerCase(),key==='R02'?root:targets[key]]));
   for (const [receipt,paid] of [[humanPayment,true],[agentPayment,true],[denial,false]]) {
     const decision = receipt.logs.find(log=>log.topics[0]===decisionTopic);
     assert.ok(decision);
     assert.equal(BigInt('0x'+decision.data.slice(-64)),paid?1n:0n);
-    console.log('fork payment',{paid,gas:Number(BigInt(receipt.gasUsed))});
+    const proofs = receipt.logs.filter(log=>log.address.toLowerCase()===account.toLowerCase()&&log.topics[0]===proofTopic);
+    assert.equal(proofs.length,5);
+    for (const proof of proofs) {
+      assert.equal(proof.topics[1],decision.topics[1]);
+      const target = replayTargets.get('0x'+proof.topics[2].slice(-40).toLowerCase());
+      assert.ok(target);
+      const vector = decodeDecisionProof(proof.data);
+      const result = await rpc.run(processor,target.id,target,vector.input,vector.prior,receipt.blockNumber);
+      assert.deepEqual(result,{state:vector.next,output:vector.output});
+    }
+    console.log('fork payment',{paid,gas:Number(BigInt(receipt.gasUsed)),replayed:proofs.length});
+    const evidence = await rpc.replayDecision(receipt.transactionHash,account);
+    assert.equal(evidence.allMatch,true);
+    assert.equal(evidence.paid,paid);
   }
 } finally {
   assert.equal(await rpc.rpc('evm_revert',[snapshot]),true);
