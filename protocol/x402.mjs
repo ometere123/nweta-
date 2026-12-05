@@ -54,11 +54,22 @@ export async function preparePurchase(sdk, scope, offer){
   return prepared;
 }
 
-export async function redeemPurchase({offer,transaction,allowedResources,fetcher=fetch}){
+export function attributionMessage({account,url,recipient,amount,challenge,transaction}){
+  return JSON.stringify(['Nweta x402 receipt attribution v1',network,asset,
+    account.toLowerCase(),validateResource(url),recipient.toLowerCase(),amount,challenge.toLowerCase(),transaction.toLowerCase()]);
+}
+
+export async function redeemPurchase({offer,transaction,allowedResources,account,signAttribution,fetcher=fetch}){
   if(!hash.test(transaction))throw Error('Expected a confirmed payment transaction hash');
   const url=validateResource(offer.resource.url);
   if(!allowedResources.includes(url))throw Error('Seller is outside the configured scope');
-  const proof=encode({x402Version:2,resource:offer.resource,accepted:offer.accepted,payload:{transaction}});
+  let attribution;
+  if(offer.accepted.extra?.attribution==='eip191'){
+    if(!address.test(account)||typeof signAttribution!=='function')throw Error('A scoped buyer wallet must attribute this receipt');
+    attribution=await signAttribution(attributionMessage({account,url,recipient:offer.accepted.payTo,
+      amount:offer.accepted.amount,challenge:offer.accepted.extra.challenge,transaction}));
+  }
+  const proof=encode({x402Version:2,resource:offer.resource,accepted:offer.accepted,payload:{transaction,attribution}});
   const response=await fetcher(url,{method:'GET',redirect:'error',credentials:'omit',
     cache:'no-store',headers:{'PAYMENT-SIGNATURE':proof},signal:AbortSignal.timeout(10000)});
   if(!response.ok)throw Error('Seller rejected payment proof');
@@ -70,7 +81,7 @@ export async function redeemPurchase({offer,transaction,allowedResources,fetcher
 // Seller must provide an atomic store shared by all instances. Its bind()
 // operation uniquely binds both a purchase ID and a transaction hash, and
 // accepts retries only for the same pair. Serve an idempotent GET resource.
-export function receiptSeller({resource,recipient,account,actor,price,store,pin,verify,serve,authorize}){
+export function receiptSeller({resource,recipient,account,actor,price,store,pin,verify,serve,authorize,verifyAttribution,claimGraceMs=0}){
   const url=validateResource(resource);
   const amount=String(amountUnits(price));
   if(![recipient,account,actor].every(value=>address.test(value)))throw Error('Invalid seller configuration');
@@ -82,8 +93,11 @@ export function receiptSeller({resource,recipient,account,actor,price,store,pin,
     const proofHeader=request.headers.get('PAYMENT-SIGNATURE');
     if(!proofHeader){
       const challenge='0x'+Array.from(crypto.getRandomValues(new Uint8Array(32)),byte=>byte.toString(16).padStart(2,'0')).join('');
-      await store.issue(challenge,{expires:Date.now()+300000,block:await pin(),url,amount,account,actor,recipient});
-      const accepted={scheme,network,asset,amount,payTo:recipient,maxTimeoutSeconds:300,extra:{challenge}};
+      const block=await pin();
+      const expires=Date.now()+300000;
+      await store.issue(challenge,{expires,claimUntil:expires+claimGraceMs,block,url,amount,account,actor,recipient});
+      const accepted={scheme,network,asset,amount,payTo:recipient,maxTimeoutSeconds:300,
+        extra:{challenge,...(verifyAttribution?{attribution:'eip191'}:{})}};
       return new Response(null,{status:402,headers:{...headers,'PAYMENT-REQUIRED':encode({x402Version:2,resource:{url},accepts:[accepted]})}});
     }
     let proof;
@@ -97,11 +111,19 @@ export function receiptSeller({resource,recipient,account,actor,price,store,pin,
     const purchase=await store.get(challenge);
     if(!purchase||purchase.url!==url||purchase.amount!==amount||!same(purchase.account,account)||
        !same(purchase.actor,actor)||!same(purchase.recipient,recipient)||
-       (purchase.transaction ? !same(purchase.transaction,transaction) : purchase.expires<=Date.now()))
+       (purchase.transaction ? !same(purchase.transaction,transaction) : (purchase.claimUntil??purchase.expires)<=Date.now()))
       return new Response(null,{status:402,headers});
     const tx=transaction.toLowerCase();
     let verified;
-    try { verified=await verify({transaction:tx,...purchase}); }
+    try {
+      if(verifyAttribution){
+        const signature=proof.payload.attribution;
+        if(typeof signature!=='string'||!/^0x[0-9a-f]{130}$/i.test(signature)||
+           !await verifyAttribution({actor,message:attributionMessage({...purchase,challenge,transaction:tx}),signature}))
+          return new Response(null,{status:403,headers});
+      }
+      verified=await verify({...purchase,transaction:tx});
+    }
     catch { return new Response(null,{status:402,headers}); }
     if(!verified||!await store.bind(challenge,tx))
       return new Response(null,{status:402,headers});
@@ -114,7 +136,7 @@ export function verifiedPurchase(rpc,{confirmations,requireFinalized=false}){
   if(!Number.isSafeInteger(confirmations)||confirmations<1)throw Error('Choose a confirmation policy');
   const transfer='0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
   const indexed=topic=>'0x'+topic.slice(-40);
-  return async ({transaction,block,amount,account,actor,recipient})=>{
+  return async ({transaction,block,amount,account,actor,recipient,expires})=>{
     const evidence=await rpc.replayDecision(transaction,account);
     if(!evidence.paid||!evidence.allMatch||evidence.circuits.length!==4||!same(evidence.actor,actor)||
        !same(evidence.recipient,recipient)||evidence.amountBaseUnits!==amount||BigInt(evidence.block)<=BigInt(block)||
@@ -125,7 +147,9 @@ export function verifiedPurchase(rpc,{confirmations,requireFinalized=false}){
       const finalized=await rpc.rpc('eth_getBlockByNumber',['finalized',false]);
       if(!finalized?.number||BigInt(finalized.number)<BigInt(evidence.block))return false;
     }
-    if((await rpc.rpc('eth_getBlockByNumber',[evidence.block,false]))?.hash!==evidence.blockHash)return false;
+    const included=await rpc.rpc('eth_getBlockByNumber',[evidence.block,false]);
+    if(included?.hash!==evidence.blockHash||
+       (requireFinalized&&(!included.timestamp||BigInt(included.timestamp)*1000n>BigInt(expires))))return false;
     const debits=receipt.logs.filter(log=>same(log.address,asset)&&log.topics.length===3&&
       log.topics[0]===transfer&&same(indexed(log.topics[1]),account));
     return debits.length===1&&same(indexed(debits[0].topics[2]),recipient)&&BigInt(debits[0].data)===BigInt(amount);

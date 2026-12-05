@@ -1,12 +1,35 @@
 # Nweta pre-mainnet release freeze
 
-**Decision: hold.** This report records a hardening checkpoint. Mainnet signing, spending and publication require separate owner approval.
+**Decision: hold.** Mainnet signing, spending and publication require separate owner approval. Settlement plus a single DeWEB site is the lowest-cost rehearsed ecosystem option. TapeSend remains gated.
 
 The [deployment economics report](DEPLOYMENT-ECONOMICS.md) tracks transaction-level verification and the lower expenditure targets. The [recovery handover](HANDOVER.md) distinguishes new local verification from the historical complete fork rehearsal below.
 
-Tested implementation commit `6a189f13c7705bdd42f3c0b522f8863388f16338`. The evidence-only follow-up records this immutable revision without changing its contract, application or circuit sources.
+## Final-sprint release manifest
 
-The preferred candidate uses the 0.10 OKB planning envelope. The integrated shared layout uses the [four primitives and native REF root](flagship-shared.json), and preserves the [earlier frozen circuit artifacts](circuit-candidate.json). The table in the next section is the optimized rehearsal. Later sections retain the historical original rehearsal.
+The accepted baseline is `0a9fd3021843d3a2583d7e67437d94e4c5b92119`. Both workflows passed on that revision. The final-sprint patch uses the same account and circuit bytes. It adds hosted buyer attribution and a judge entry point. [Application CI](https://github.com/ometere123/nweta-/actions/runs/47524700242) · [Protocol CI](https://github.com/ometere123/nweta-/actions/runs/47524700019)
+
+| Artifact | SHA-256 |
+| --- | --- |
+| Flagship templates | `4e0a54f020d5e2780591506abfdd0fd67dbb12c718e160542e3c08ad192b2c7e` |
+| Browser deployment bytecode manifest | `507e74519b9637c9850622cc104c2944b4d5444b53c8bb563fd5d62b8bb0857c` |
+| Fork-rehearsed DeWEB site | `2beba007a060c06a2fb79d0a8943f876ec7da7484ed7746625c25707f65c041a` |
+
+The Chromium fork run used injected EIP-1193 test wallets to create and fund an agreement, accept delegation, settle human and agent payments, approve one exact intent, revoke delegation, rotate guardians' replacement authorities and close. Physical microphone input and third-party wallet extensions remain unverified. Local automation covers the existing financial model, output mutations and protection tests. This is unaudited demonstration infrastructure.
+
+Hosted x402 verifies EIP-191 attribution by the scoped actor and checks exact settled USDC, finality, the quote's inclusion deadline and atomic replay binding. Apply migrations 0003 and 0004, supply the scoped production configuration and secret, and validate hosted rate limits and the RPC's historical and finalized reads before enabling the route. The buyer attribution signature is separate from payment and cannot authorize a transfer. [Hosted x402 configuration](X402.md)
+
+### Deployment sequence and expenditure
+
+1. Recheck provider implementations, owner and role balances, six untouched C01 NAND, fee oracle, artifact hashes and the approved maximum. Mint only the required flagship inventory. Register the four primitives, verify each receipt and build the REF root from the confirmed IDs.
+2. Deploy and validate the five descriptors and account, configure guardians, accept delegation and confirm the two USDC transfers. Run the exact test intents and recovery operations approved by the owner. Capture receipts and verify all decision vectors.
+3. If separately approved, open a single container from the confirmed root, publish the verified index in ordered chunks, set fallback, bind the name and verify bytes and resolution. TapeSend needs an independently attested implementation before adding it to this sequence.
+4. For an uncertain transaction, query its receipt and the expected state before retrying. Resume from confirmed circuit IDs, deployed addresses or the published chunk count. Derive dependent calldata again from validated receipts and apply gas caps before signing.
+
+At 0.02 gwei, registration plus rehearsed settlement execution was approximately **0.07206265652 OKB**. The 31-operation settlement fork limit was **0.07397570655 OKB** at a 0.05 gwei cap. Adding the measured DeWEB sequence gives **0.15449332730 OKB** before contingency and TapeSend. The mainnet deployer had **0.01373568005 OKB** at the latest read. Each participant needs gas independently. The release checklist requires live fee revalidation, actual receipt-derived calldata, owner authorization, public URL and real submission footage before calling the release complete. [Unsigned inventories and assumptions](DEPLOYMENT-ECONOMICS.md) · [Submission checklist](HACKATHON-SUBMISSION.md)
+
+## Historical security and fork evidence
+
+The original hardening checkpoint was `6a189f13c7705bdd42f3c0b522f8863388f16338`. The optimized shared layout uses the [four primitives and native REF root](flagship-shared.json), and preserves the [earlier frozen circuit artifacts](circuit-candidate.json). Historical budgets and test counts below describe those revisions.
 
 ## Shared-arithmetic rehearsal
 

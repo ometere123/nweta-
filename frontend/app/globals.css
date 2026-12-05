@@ -5,3 +5,7 @@
 html{overflow-x:hidden;scroll-behavior:smooth}img,svg,video{max-width:100%}button,.button,a,input,select,textarea{touch-action:manipulation}button:focus-visible,.button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{z-index:1}.muted{font-variant-numeric:tabular-nums}@media(max-width:320px){body{font-size:16px}.wide,.reading,.workspace,footer{padding:16px}.header{padding:16px}.hero h1{font-size:48px}.voice-band{padding:20px}.balance{font-size:42px}}
 .agreement-nav{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;border-bottom:1px solid var(--rule);padding-bottom:12px;margin-bottom:24px}
 .agreement-nav a{display:inline-flex;min-height:48px;align-items:center}
+.judge-modules{padding:0;margin:0;list-style:none}
+.judge-modules li{padding:18px 0;border-bottom:1px solid var(--rule)}
+.judge-modules h3,.judge-modules p{margin:0 0 4px}
+.judge-modules a{display:inline-flex;min-height:48px;align-items:center;color:var(--brand)}

@@ -10,6 +10,7 @@ import { ConfiguredBundlerAdapter, validateUserOperation, type UserOperation } f
 import { runIndexer } from "./indexer";
 import type { Context, Env } from "./env";
 import { createHostedSeller } from "../../protocol/x402-hosted.mjs";
+import { verifyMessage } from "viem";
 
 const app = new Hono<Context>();
 type Db = SupabaseClient;
@@ -67,7 +68,9 @@ function rateLimit(c: { req: { header(name: string): string | undefined } }, nam
 app.get("/v1/x402/report", async (c) => {
   if (c.env.X402_ENABLED !== "true") return c.notFound();
   rateLimit(c, "x402-report", 30, 60_000);
-  return createHostedSeller(c.env)(c.req.raw);
+  return createHostedSeller(c.env,{
+    verifyAttribution:({actor,message,signature})=>verifyMessage({address:actor,message,signature}),
+  })(c.req.raw);
 });
 
 async function json<T>(c: { req: { json(): Promise<unknown> } }, schema: z.ZodType<T>): Promise<T> {

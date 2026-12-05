@@ -34,3 +34,20 @@ The first recovery export lost upstream connectivity. A fresh local fork using a
 Run `node protocol/build-web.mjs`, then `node protocol/rehearse-deweb.mjs <local-port> <fork-root-id>` against the browser fixture. The script requires localhost Anvil, validates ownership and the processor's factory index, and restores its snapshot. The recovery run opened one container on the same attested flagship root, verified its ERC-6551 token binding, published 34,157 bytes, activated the fork name `40.2.272.tape`, and read back identical bytes through SiteRegistry. The artifact SHA-256 is `2beba007a060c06a2fb79d0a8943f876ec7da7484ed7746625c25707f65c041a`. The local log `test-results/nweta-deweb-recovery.log` includes unsigned calldata and gas evidence for all six operations. Its SHA-256 is `a3fbee33add94f10433f4ce26b7ad5c040b9ff180cf6387f4c34f83d837a17f8`.
 
 The rehearsal checked the on-chain name, token binding, fallback and content used by a resolver. Public TapeKit resolution, TapeSend, live gas-limit verification and external deployment approvals remain open. See [the release hold](RELEASE-CANDIDATE.md).
+
+## Final-sprint read-only checks
+
+`node protocol/check-ecosystem.mjs` compared two independent X Layer RPCs at block 77,725,797. SiteRegistry and DomainBinding matched the published TAP-10 implementation addresses. The TapeSend hub pointed to `0xf6b86f44bd039bacc8d3670971d556202d579261`, while TAP-10 lists `0xdCC57797089eBD9f26e686379A4323f353a3F9C6`. The observed implementation runtime hash was `0x3857c713f83a7659641fffa2e5f10d1e43962954115773d49b01eb815f524b9e`. The check failed closed. TapeSend remains excluded from the ceiling until the implementation's provenance, authorization, payload matching and fees can be independently verified. [TAP-10 deployments](https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-10.md)
+
+The deployer held **0.01373568005 OKB**. The gas price read was **20,000,001 wei**. Registration remained **0.00130 OKB** per circuit. Transistor price remained **0.00010 OKB** each. DomainBinding's monthly fee and the sampled oracle L1 and operator fees were zero. These read-only checks do not reserve fees or authorize expenditure.
+
+| Role in the fork inventory | Native limit at 0.05 gwei |
+| --- | ---: |
+| Deployer and initial owner | 0.07324214165 OKB |
+| Agent | 0.00069987385 OKB |
+| Approver | 0.00000335265 OKB |
+| First guardian | 0.00001106620 OKB |
+| Second guardian | 0.00000389320 OKB |
+| Replacement owner | 0.00001537900 OKB |
+
+The recorded deployer balance was **0.05950646160 OKB** below its fork-derived settlement allocation, before contingency. Publication requires an additional **0.08051762075 OKB** allocated to the container owner. Account funding remains a separate USDC transfer.

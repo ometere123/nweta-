@@ -2,6 +2,14 @@
 
 ## Current checkpoint
 
+### Final sprint
+
+- Start from accepted and CI-green `0a9fd3021843d3a2583d7e67437d94e4c5b92119`. The recovered browser and settlement fork work is complete at that checkpoint. The mainnet freeze is still active.
+- Hosted x402 now has a scoped actor signature over the exact receipt and challenge, plus a separate redemption window to accommodate finalized-block latency. Apply 0004 after 0003. Local PostgreSQL 18 replay checks, hosted request tests and EIP-191 signature tests passed. Hosted configuration and cutover are pending.
+- Two independent RPCs confirmed that the live TapeSend hub differs from the published implementation. Run `node protocol/check-ecosystem.mjs` to reproduce. SiteRegistry and DomainBinding matched. The TapeSend path stays gated, and its budget is unset.
+- Start the no-wallet judge path at `/judge`. It links the eight module surfaces and differentiates demo, simulation and fork evidence. It does not establish a public deployment.
+- Resume with physical microphone and wallet-extension verification, authentic TapeSend implementation provenance, public TapeKit resolution, production x402 validation and actual submission media. The measured settlement and DeWEB ceilings remain in [deployment economics](DEPLOYMENT-ECONOMICS.md).
+
 ### Interruption recovery
 
 Local and remote main matched `7e5b9b050e4e2dbee734267b230e5cf141ccfc72` at recovery. Both GitHub workflows passed on that revision. All subsequent implementation survived in the working tree. The pre-existing untracked registration helper remains untouched.
@@ -21,11 +29,8 @@ The shared-arithmetic account and paid API rehearsal were committed on main at `
 - `forge test -vv` passed 26 tests, including 256 shared-account fuzz cases and mutation checks for both root output bits and the next-state bit. `node --test protocol/*.test.mjs` passed 35. All 16 C01 vectors passed. Backend typecheck and eight tests passed. The arithmetic BDD verification remains in `node protocol/benchmark-widths.mjs`.
 - A second local fork server completed the sequence with an actual HTTP seller using the custom `nweta-receipt` scheme and the same protected 0.20 USDC agent payment. Quote ceiling, same-purchase retry and cross-challenge replay rejection passed. Interfaces are exported from `protocol/x402.mjs`. MCP can inspect the operator-configured price only. Hosted seller auth, durable atomic storage, standard-facilitator interoperability and live publication remain release gates.
 
-## Resume here
+## Historical resume notes
 
-1. Inspect main and verify the exact commit’s workflow runs. Confirm historical replay via the browser against the fresh fork and verify real wallet execution end to end.
-2. Verify the configured agreement, exact-intent approvals and recovery route using connected owner, agent, approver and guardian wallets on a fork. The route covers consent, revocation, reviewed payment entry, approval and revocation, guardian enrollment, replacement proposals, voting, cancellation and execution. Agreement creation and human voice/Pay integration remain incomplete.
-3. Finish Studio, Library and developer distribution. Connect the verified custom receipt demonstration to durable seller storage and application evidence. The standard EVM exact scheme would require a separately reviewed settlement mechanism that preserves the account's policy gate.
-4. Reconcile the signed-transaction limits, DeWEB/TapeKit quote and publication scope in the release budget. TapeSend remains pending. See [release gates](RELEASE-CANDIDATE.md).
+The recovery and final-sprint checkpoints above supersede earlier incomplete browser, replay-store and economics notes. Use [release gates](RELEASE-CANDIDATE.md) for current status.
 
 No mainnet spending, signing or publication is approved. The original C01 bytes and six reserved NAND are unchanged. Keep the release on hold and use only PAPITO for Git authorship.

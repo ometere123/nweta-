@@ -9,4 +9,4 @@ export function createHostedSeller(env: {
   X402_PRICE?: string;
   X402_BUYER_TOKEN?: string;
   X402_CONFIRMATIONS?: string;
-}): (request: Request) => Promise<Response>;
+},options:{verifyAttribution(proof:{actor:`0x${string}`;message:string;signature:`0x${string}`}):Promise<boolean>}): (request: Request) => Promise<Response>;
