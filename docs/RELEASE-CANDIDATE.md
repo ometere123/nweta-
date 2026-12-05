@@ -6,7 +6,7 @@ The [deployment economics report](DEPLOYMENT-ECONOMICS.md) tracks transaction-le
 
 ## Final-sprint release manifest
 
-The accepted baseline is `0a9fd3021843d3a2583d7e67437d94e4c5b92119`. Both workflows passed on that revision. The final-sprint patch uses the same account and circuit bytes. It adds hosted buyer attribution and a judge entry point. [Application CI](https://github.com/ometere123/nweta-/actions/runs/47524700242) · [Protocol CI](https://github.com/ometere123/nweta-/actions/runs/47524700019)
+The accepted baseline is `0a9fd3021843d3a2583d7e67437d94e4c5b92119`. Both workflows passed on that revision. The final-sprint implementation is `39e60b23c3fb643825ae2190199151f76e2623aa`. It preserves the account and circuit bytes and adds hosted buyer attribution and a judge entry point. [Baseline application CI](https://github.com/ometere123/nweta-/actions/runs/47524700242) · [Baseline protocol CI](https://github.com/ometere123/nweta-/actions/runs/47524700019) · [Sprint application CI](https://github.com/ometere123/nweta-/actions/runs/47553909413) · [Sprint protocol CI](https://github.com/ometere123/nweta-/actions/runs/47553909306)
 
 | Artifact | SHA-256 |
 | --- | --- |

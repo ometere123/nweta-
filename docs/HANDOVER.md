@@ -4,10 +4,10 @@
 
 ### Final sprint
 
-- Start from accepted and CI-green `0a9fd3021843d3a2583d7e67437d94e4c5b92119`. The recovered browser and settlement fork work is complete at that checkpoint. The mainnet freeze is still active.
+- The final-sprint implementation is `39e60b23c3fb643825ae2190199151f76e2623aa`, based on the accepted and CI-green `0a9fd3021843d3a2583d7e67437d94e4c5b92119` browser and settlement fork checkpoint. The mainnet freeze is still active.
 - Hosted x402 now has a scoped actor signature over the exact receipt and challenge, plus a separate redemption window to accommodate finalized-block latency. Apply 0004 after 0003. Local PostgreSQL 18 replay checks, hosted request tests and EIP-191 signature tests passed. Hosted configuration and cutover are pending.
 - Two independent RPCs confirmed that the live TapeSend hub differs from the published implementation. Run `node protocol/check-ecosystem.mjs` to reproduce. SiteRegistry and DomainBinding matched. The TapeSend path stays gated, and its budget is unset.
-- Start the no-wallet judge path at `/judge`. It links the eight module surfaces and differentiates demo, simulation and fork evidence. It does not establish a public deployment.
+- Start the no-wallet judge path at `/judge`. It links the eight module surfaces and differentiates demo, simulation and fork evidence. Desktop and mobile Playwright checks and screenshots passed. A public deployment is still pending.
 - Resume with physical microphone and wallet-extension verification, authentic TapeSend implementation provenance, public TapeKit resolution, production x402 validation and actual submission media. The measured settlement and DeWEB ceilings remain in [deployment economics](DEPLOYMENT-ECONOMICS.md).
 
 ### Interruption recovery
