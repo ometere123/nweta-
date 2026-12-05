@@ -8,6 +8,8 @@ The preferred candidate uses the 0.10 OKB planning envelope. The integrated shar
 
 ## Shared-arithmetic rehearsal
 
+The shared account and paid API evidence correspond to `29b5a74b043bb768dc942c1bf43bd3756b5f2151`. Release approval remains on hold.
+
 `node protocol/rehearse-registration.mjs <local-anvil-port> shared` ran against a local X Layer fork pinned to block 77,698,498. The candidate deploys four primitive descriptors and one root descriptor. Its primary arithmetic remains exact uint32 micro-USDC. The four proof calls expose budget, reserve, approval threshold, and composite decisions. The root exposes both the consolidated allow bit and brake allow bit, with the brake's next state independently checked before storage. Recovery, brake reset and matured closure remain available during an evaluator outage.
 
 | Operation | Fork measurement |
@@ -28,13 +30,15 @@ Observed mainnet prices were 0.00010 OKB per transistor, 0.00066 OKB per mint an
 
 An additional rehearsal measured 248,808 gas for guardian setup, acceptance and exact approval, 392,702 gas for reset, revocation and guardian recovery, and 158,521 gas for closure and late recovery. The fork's separate token mint setup consumed 273,716 gas and is excluded from a deployer transaction plan.
 
+A read-only X Layer `ContainerOpener.open` probe for an existing OrderGuard circuit returned `FeeTooLow(0, 80000000000000000)`. The current DomainBinding `monthlyFee()` was zero. Including a new DeWEB container would therefore add 0.08000 OKB before publication gas. A separate planning envelope of 0.185 OKB would allocate 0.100 OKB to the account release, 0.080 OKB to opening the container and 0.005 OKB to publication gas and headroom. DeWEB byte publication and TapeKit resolution still need a full rehearsal. Neither planning envelope is a verified expenditure ceiling or an authorization. [TapeKit and TapeSend specification](https://github.com/TapeOutProtocol/TAPs/blob/main/TAPs/TAP-10.md)
+
 The OrderGuard proxy embeds beacon `0xf70d1ed4f62CF3780157B0b421b7E2F45bD0991C`. The descriptor pins the factory runtime at construction, and pins the processor proxy, beacon, current implementation address `0x977f217887E085D298Cb3819cDAD5A0ee35F29B2` and implementation code at each evaluation. REF checks reach the installed child metadata and bytes. An unreviewed processor upgrade halts evaluation. The transistor beacon's observed implementation was `0x265bf10faB9ddEC0eE0A649C6B9DB845f1b9a06b`. Issuer freezes and experimental-contract risk remain.
 
 ### Agreement lifecycle and paid APIs
 
 C11 remains in the source portfolio. It has 12 NAND and two LATCH, costing 0.00270 OKB before gas when purchases are pooled with the flagship. Its persistent activation and closure bits would duplicate existing state for this fixed-term agreement. Making the TapeOut lifecycle authoritative for closure would also add an outage dependency to the owner's disclosed matured exit. The preferred release keeps C11 out of the settlement path.
 
-The agreement route uses the configured shared-account address, checks native USDC and reads the terms at one block. Signing stays gated by live mode. Browser management remains incomplete.
+The agreement route uses the configured shared-account address, checks native USDC and reads the terms at one block. Signing stays gated by live mode. The recovery pane exposes guardian enrollment, proposals, exact proposal-ID votes and authority rotation. Connected-wallet verification, agreement creation, the approver workflow and voice/Pay integration remain incomplete.
 
 The fresh-fork rehearsal also served an actual local HTTP resource. The buyer discovered a 0.20 USDC quote, rejected it with a 0.19 USDC ceiling, and used its accepted agent scope to settle the valid quote. The seller verified the four historical vectors and exact native USDC Transfer, granted access, accepted the same proof for a retry, and refused reuse against a different challenge. This uses `nweta-receipt` on X Layer with x402 v2 HTTP headers. It requires an authenticated buyer and a seller-side verifier. The local example uses one confirmation and an in-memory atomic store. Hosted use needs durable replay storage, resource authentication, a chosen finality policy and operator-executed validation. No external facilitator or standard EVM `exact` compatibility has been established. [Official x402 network and token support](https://github.com/x402-foundation/x402/blob/main/docs/core-concepts/network-and-token-support.mdx) · [Fusebox custom scheme](https://github.com/0xdopewilly/fusebox/blob/main/sdk/src/x402.ts)
 

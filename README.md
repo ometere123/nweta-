@@ -19,7 +19,7 @@ Open programmable financial policy infrastructure for **humans, AI agents and de
 
 *Original Nweta brand illustrations, not screenshots of a deployed service.*
 
-> **Development preview — protocol-v2.** The circuit library, fixed-term human-agent account and local verification tools are implemented. Product interfaces and some integrations remain incomplete. Mainnet registration, settlement and public deployment of this version are not established. No independent audit. Do not deposit customer funds.
+> **Development preview.** The shared-arithmetic account completed settlement, recovery and historical proof replay on an X Layer mainnet fork. The release remains frozen. Mainnet settlement and public deployment are pending. No independent audit. Do not deposit customer funds.
 
 ## Why Nweta
 
@@ -35,7 +35,7 @@ Nweta addresses both problems using a shared financial policy engine:
 
 AI interprets intent; it never independently authorizes funds. Solidity authenticates facts and participants, TapeOut evaluates deterministic policy computation, and X Layer enforces settlement.
 
-The original accessibility-first application remains part of Nweta. This branch extends the underlying protocol while preserving the tested [main branch](https://github.com/ometere123/nweta-/tree/main).
+The original accessibility-first application and the shared policy protocol are maintained together on [main](https://github.com/ometere123/nweta-/tree/main).
 
 ## For TapeOut Accelerate judges
 
@@ -48,7 +48,7 @@ The original accessibility-first application remains part of Nweta. This branch 
 | Experience | Guided payment demo and no-wallet policy laboratory | Local frontend |
 | Commercial potential | Financial policy infrastructure and future optional designer royalties | Hypothesis; no claimed revenue |
 
-Try locally at `/protocol/index.html` for the protocol laboratory and `/` for the consumer demonstration. No wallet, keys or funds are required for local simulations. Public judge URL, video and mainnet receipts remain pending.
+Try `/protocol/index.html` for searchable circuit simulations and historical replay, `/agreements` to inspect the configured shared account, and `/` for the consumer demonstration. Local simulations need no wallet or funds. See the [fork results and remaining release gates](docs/RELEASE-CANDIDATE.md) and the [protected API example](docs/X402.md). Public judge URL, video and mainnet settlement receipts remain pending.
 
 ## Product modules
 

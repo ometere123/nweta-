@@ -7,6 +7,7 @@ import {
   type Address, type EIP1193Provider, type Hex,
 } from "viem";
 import {chain, client} from "../lib/chain";
+import {SharedRecovery} from "./SharedRecovery";
 
 const abi = parseAbi([
   "function sharedArithmetic() view returns (bool)",
@@ -132,10 +133,13 @@ export function SharedAgreement() {
   }
   const participant = agreement && signer && (same(signer,agreement.owner) || same(signer,agreement.agent));
   return <main id="main" className="reading">
-    <nav aria-label="Agreement navigation"><Link href="/">Nweta</Link> · <a href="/protocol/index.html">Policy lab and proof</a></nav>
+    <nav aria-label="Agreement navigation" className="agreement-nav">
+      <Link className="wordmark" href="/">Nweta</Link>
+      <a href="/protocol/index.html">Policy lab and proof</a>
+    </nav>
     <h1>Human and agent agreement</h1>
     <p>Review the exact terms before accepting or initiating a protected USDC payment.</p>
-    {!address && <p>No shared account is configured. The policy lab is available without a wallet.</p>}
+    {!address && <p className="callout">No shared account is configured. The policy lab is available without a wallet.</p>}
     {address && <button disabled={busy} onClick={()=>void action(async()=>setAgreement(await loadAgreement(address)))}>Read agreement from X Layer</button>}
     {agreement && <>
       <h2>Fixed-term agreement</h2>
@@ -165,6 +169,9 @@ export function SharedAgreement() {
           <button disabled={busy} onClick={()=>void action(()=>write("execute"))}>{review.paid ? "Confirm protected payment" : "Record on-chain denial"}</button>
         </>}
       </>}
+      {enabled && address && signer && provider &&
+        <SharedRecovery address={address} signer={signer} provider={provider}
+          onRotation={async()=>{setReview(undefined);setAgreement(await loadAgreement(address));}} />}
     </>}
     <p role="status">{notice}</p>
     {hash && address && <p className="break">

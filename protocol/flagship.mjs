@@ -1,4 +1,4 @@
-import {Builder} from './netlist.mjs';
+import {Builder,hex} from './netlist.mjs';
 import {originals} from './catalog.mjs';
 
 function carryCompare(builder,a,b) {
@@ -24,7 +24,7 @@ export function exactKernel(width,style,sum) {
     :sum?builder.and(carryCompare(builder,a.slice(0,width),limit),builder.not(a[width]))
         :carryCompare(builder,a,limit);
   if(style==='carry'&&output===builder.next-1){
-    return {fields,nIn:builder.nIn,nOut:1,nState:0,gateCount:builder.gates,netlist:'0x'+Buffer.from(builder.records.flat()).toString('hex')};
+    return {fields,nIn:builder.nIn,nOut:1,nState:0,gateCount:builder.gates,netlist:hex(builder.records.flat())};
   }
   return builder.finish('benchmark',[output]);
 }

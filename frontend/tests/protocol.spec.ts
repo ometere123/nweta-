@@ -11,6 +11,15 @@ test("open the policy lab and simulate a budget without a wallet", async ({page}
   await page.getByRole("button", {name:"Run local simulation"}).click();
   await expect(page.locator("#result")).toContainText('"output": "0x01"');
   await expect(page.locator("#result")).toContainText("local simulation");
+  await page.getByRole("searchbox",{name:"Find a circuit"}).fill("shared agreement");
+  await expect(page.getByLabel("Circuit design")).toHaveValue("R02-shared");
+  await expect(page.getByRole("button",{name:"Verify on X Layer"})).toBeDisabled();
+  await page.getByLabel("delegated (1 bits)").fill("1");
+  await page.getByRole("button",{name:"Run local simulation"}).click();
+  await expect(page.locator("#result")).toContainText('"output": "0x03"');
+  await page.getByLabel("violation (1 bits)").fill("1");
+  await page.getByRole("button",{name:"Run local simulation"}).click();
+  await expect(page.locator("#result")).toContainText('"state": "0x01"');
   await page.getByLabel("Policy account address").fill("0x0000000000000000000000000000000000000001");
   await page.getByLabel("Transaction hash").fill("0x00");
   await page.getByRole("button", {name:"Replay receipt"}).click();
