@@ -8,7 +8,7 @@ The [optimization review](OPTIMIZATION-REVIEW.md) selects the **312-NAND d8 cand
 
 Contract changes: descriptors verify a repeated child once per call, and `runPreverified` lets shared accounts verify the root closure once per decision instead of once per run. That saves 7.3% on flat payments. The account accepts exactly two pinned shared graphs, flat (444/157/790) and d8 (469/157/813 with 116-gate blocks), so flat remains the fallback. `frontend/lib/shared-account-bytecode.json` was regenerated. `docs/modular-shared.json` pins the d8 template.
 
-Stage 1 is unchanged and unapproved. For d8, Stage 2 would mint 297 NAND and register four circuits (0.03556 OKB protocol value). It must be re-rehearsed from actual Stage 1 IDs. Resume by checking CI on the pushed commit. Rejected candidates and their measured reasons are in the review.
+Stage 1 is unchanged and unapproved. For d8, Stage 2 would mint 297 NAND and register four circuits (0.03556 OKB protocol value). It must be re-rehearsed from actual Stage 1 IDs. Both GitHub workflows passed on `fc45d7d`. Rejected candidates and their measured reasons are in the review.
 
 ### Bounded hierarchical REF investigation
 
