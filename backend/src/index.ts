@@ -9,6 +9,7 @@ import { isLocale, localeCapabilities, supportedLocales } from "./locales";
 import { ConfiguredBundlerAdapter, validateUserOperation, type UserOperation } from "./providers";
 import { runIndexer } from "./indexer";
 import type { Context, Env } from "./env";
+import { createHostedSeller } from "../../protocol/x402-hosted.mjs";
 
 const app = new Hono<Context>();
 type Db = SupabaseClient;
@@ -25,7 +26,8 @@ app.use("*", cors({
     const allowed = c.env.ALLOWED_ORIGIN || "http://localhost:3000";
     return !origin || origin === allowed ? allowed : "";
   },
-  allowHeaders: ["Authorization", "Content-Type", "Idempotency-Key", "X-Request-ID"],
+  allowHeaders: ["Authorization", "Content-Type", "Idempotency-Key", "X-Request-ID", "Payment-Signature"],
+  exposeHeaders: ["Payment-Required", "Payment-Response"],
   allowMethods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
   maxAge: 600,
 }));
@@ -61,6 +63,12 @@ function rateLimit(c: { req: { header(name: string): string | undefined } }, nam
   if (!bucket || bucket.reset <= now) rateBuckets.set(key, { count: 1, reset: now + windowMs });
   else if (++bucket.count > max) throw new HttpError(429, "Too many requests; try again shortly");
 }
+
+app.get("/v1/x402/report", async (c) => {
+  if (c.env.X402_ENABLED !== "true") return c.notFound();
+  rateLimit(c, "x402-report", 30, 60_000);
+  return createHostedSeller(c.env)(c.req.raw);
+});
 
 async function json<T>(c: { req: { json(): Promise<unknown> } }, schema: z.ZodType<T>): Promise<T> {
   let body: unknown;

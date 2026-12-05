@@ -19,6 +19,14 @@ export type Env = {
   INDEXER_CONFIRMATIONS?: string;
   INDEXER_BATCH_SIZE?: string;
   MAX_BODY_BYTES?: string;
+  X402_ENABLED?: string;
+  X402_RESOURCE_URL?: string;
+  X402_ACCOUNT?: string;
+  X402_ACTOR?: string;
+  X402_RECIPIENT?: string;
+  X402_PRICE?: string;
+  X402_BUYER_TOKEN?: string;
+  X402_CONFIRMATIONS?: string;
 };
 
 export type Context = {

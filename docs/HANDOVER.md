@@ -2,6 +2,15 @@
 
 ## Current checkpoint
 
+### Interruption recovery
+
+Local and remote main matched `7e5b9b050e4e2dbee734267b230e5cf141ccfc72` at recovery. Both GitHub workflows passed on that revision. All subsequent implementation survived in the working tree. The pre-existing untracked registration helper remains untouched.
+
+- The hosted-compatible x402 seller, Supabase migration and replay-store tests survived. PostgreSQL 18 on localhost exercised concurrent requests, permissions and replay. Hosted activation remains off and requires migration and service configuration.
+- The browser agreement creator, funding and closure, typed and browser speech input, and connected-wallet fork test survived. The interrupted test has a failure artifact reporting an RPC HTTP failure during account creation. Its end-to-end result is still pending.
+- Forge passed 27 tests, including 256 runs of the new state-machine model. The accepted production contract and circuit sources remain unchanged.
+- The exact-byte OrderGuard audit completed at pinned block 77,702,281. It checked 34 circuits and found no exact match for any of the four flagship primitives. Other processors are outside the current descriptor's attestation. The transaction inventory exporter survived, but a complete run was not recorded.
+
 The shared-arithmetic account and paid API rehearsal were committed on main at `29b5a74b043bb768dc942c1bf43bd3756b5f2151`. Both workflows passed on that revision. Main commit `7b2a2558ac82172d0399bfb46605b0b1c300a20e` added agreement recovery controls and searchable native REF simulation. The pre-optimization release artifacts remain reproducible. The existing untracked local registration helper is outside this checkpoint.
 
 - Implemented the 444-NAND exact sum-limit primitive, 157-NAND comparator, and 790-flattened-gate REF root with two output bits. The hardened account uses shared input bindings and records four replayable vectors per transaction. Recovery and closure continue to operate independently of the processor.

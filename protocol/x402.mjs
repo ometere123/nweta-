@@ -1,5 +1,4 @@
 // x402 v2 HTTP transport with a Nweta-specific settlement scheme.
-import {randomBytes} from 'node:crypto';
 import {amountUnits} from './sdk.mjs';
 
 export const scheme='nweta-receipt';
@@ -8,10 +7,10 @@ export const asset='0xb6ceceab302e2e4948951ee7843fc24e92933061';
 const address=/^0x[0-9a-f]{40}$/i;
 const hash=/^0x[0-9a-f]{64}$/i;
 const same=(a,b)=>typeof a==='string'&&typeof b==='string'&&a.toLowerCase()===b.toLowerCase();
-const encode=value=>Buffer.from(JSON.stringify(value)).toString('base64');
+const encode=value=>btoa(Array.from(new TextEncoder().encode(JSON.stringify(value)),byte=>String.fromCharCode(byte)).join(''));
 function decode(value){
   if(typeof value!=='string'||value.length>4096||!/^[A-Za-z0-9+/]+={0,2}$/.test(value))throw Error('Invalid payment header');
-  return JSON.parse(Buffer.from(value,'base64').toString('utf8'));
+  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(value),character=>character.charCodeAt(0))));
 }
 function validateResource(resource){
   const url=new URL(resource);
@@ -82,7 +81,7 @@ export function receiptSeller({resource,recipient,account,actor,price,store,pin,
     if(!await authorize(request,{account,actor}))return new Response(null,{status:401,headers});
     const proofHeader=request.headers.get('PAYMENT-SIGNATURE');
     if(!proofHeader){
-      const challenge='0x'+randomBytes(32).toString('hex');
+      const challenge='0x'+Array.from(crypto.getRandomValues(new Uint8Array(32)),byte=>byte.toString(16).padStart(2,'0')).join('');
       await store.issue(challenge,{expires:Date.now()+300000,block:await pin(),url,amount,account,actor,recipient});
       const accepted={scheme,network,asset,amount,payTo:recipient,maxTimeoutSeconds:300,extra:{challenge}};
       return new Response(null,{status:402,headers:{...headers,'PAYMENT-REQUIRED':encode({x402Version:2,resource:{url},accepts:[accepted]})}});
@@ -97,7 +96,8 @@ export function receiptSeller({resource,recipient,account,actor,price,store,pin,
        !hash.test(challenge)||!hash.test(transaction))return new Response(null,{status:400,headers});
     const purchase=await store.get(challenge);
     if(!purchase||purchase.url!==url||purchase.amount!==amount||!same(purchase.account,account)||
-       !same(purchase.actor,actor)||!same(purchase.recipient,recipient)||purchase.expires<Date.now())
+       !same(purchase.actor,actor)||!same(purchase.recipient,recipient)||
+       (purchase.transaction ? !same(purchase.transaction,transaction) : purchase.expires<=Date.now()))
       return new Response(null,{status:402,headers});
     const tx=transaction.toLowerCase();
     let verified;
@@ -110,7 +110,7 @@ export function receiptSeller({resource,recipient,account,actor,price,store,pin,
   };
 }
 
-export function verifiedPurchase(rpc,{confirmations}){
+export function verifiedPurchase(rpc,{confirmations,requireFinalized=false}){
   if(!Number.isSafeInteger(confirmations)||confirmations<1)throw Error('Choose a confirmation policy');
   const transfer='0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
   const indexed=topic=>'0x'+topic.slice(-40);
@@ -121,6 +121,11 @@ export function verifiedPurchase(rpc,{confirmations}){
        BigInt(await rpc.pin())-BigInt(evidence.block)+1n<BigInt(confirmations))return false;
     const receipt=await rpc.rpc('eth_getTransactionReceipt',[transaction]);
     if(receipt?.blockHash!==evidence.blockHash||BigInt(receipt.status)!==1n)return false;
+    if(requireFinalized){
+      const finalized=await rpc.rpc('eth_getBlockByNumber',['finalized',false]);
+      if(!finalized?.number||BigInt(finalized.number)<BigInt(evidence.block))return false;
+    }
+    if((await rpc.rpc('eth_getBlockByNumber',[evidence.block,false]))?.hash!==evidence.blockHash)return false;
     const debits=receipt.logs.filter(log=>same(log.address,asset)&&log.topics.length===3&&
       log.topics[0]===transfer&&same(indexed(log.topics[1]),account));
     return debits.length===1&&same(indexed(debits[0].topics[2]),recipient)&&BigInt(debits[0].data)===BigInt(amount);
