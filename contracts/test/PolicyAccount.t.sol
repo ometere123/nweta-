@@ -132,6 +132,61 @@ contract PolicyAccountTest {
         cpu.setRootMutation(0);
         require(account.execute(intent(10)));
     }
+    function testFuzzSharedStateMachineMatchesFinancialModel(uint256 seed) public {
+        account=_sharedAccount();
+        token.mint(address(account),170);
+        bytes32 agreed=account.terms();
+        vm.prank(AGENT);account.accept(agreed);
+        uint256 balance=170;
+        uint256 delegatedSpend;
+        uint256 daySpend;
+        uint64[2] memory nonces;
+        bool[2] memory brakes;
+        uint256[61][2] memory last;
+        bool revoked;
+        for(uint256 i;i<12;i++){
+            uint256 choice=uint256(keccak256(abi.encode(seed,i)));
+            uint256 side=choice%2;
+            address actor=side==0?address(this):AGENT;
+            uint256 operation=(choice>>1)%16;
+            if(operation==0){
+                account.revoke();revoked=true;
+            }else if(operation==1&&!(side==1&&revoked)){
+                if(side==0)account.resetBrake();
+                else account.resetAgentBrake();
+                brakes[side]=false;nonces[side]++;
+            }else{
+                uint32 amount=uint32((choice>>8)%60+1);
+                bool approved=(choice>>16)&1==1;
+                bool wrongTask=side==1&&(choice>>17)&1==1;
+                NwetaPolicyAccount.Intent memory p=NwetaPolicyAccount.Intent(PAYEE,amount,nonces[side],
+                    uint64(block.timestamp+300),wrongTask?bytes32(uint256(1)):TASK);
+                if(operation==2||side==1&&revoked){
+                    vm.prank(operation==2?address(0xCAFE):actor);
+                    (bool success,)=address(account).call(abi.encodeCall(account.execute,(p)));
+                    require(!success);
+                }else{
+                    if(approved){vm.prank(APPROVER);account.approve(p,actor);}
+                    bool violation=amount>50||daySpend+amount>100||uint256(amount)+20>balance||
+                        (side==1&&(wrongTask||delegatedSpend+amount>60));
+                    brakes[side]=brakes[side]||violation;
+                    bool repeated=last[side][amount]!=0&&block.timestamp<last[side][amount]+1 hours;
+                    bool paid=!brakes[side]&&(approved||(!repeated&&amount<=25));
+                    vm.prank(actor);require(account.execute(p)==paid);
+                    nonces[side]++;
+                    if(paid){
+                        balance-=amount;daySpend+=amount;last[side][amount]=block.timestamp;
+                        if(side==1)delegatedSpend+=amount;
+                    }
+                }
+            }
+            require(account.nonce()==nonces[0]&&account.agentNonce()==nonces[1]&&account.revoked()==revoked);
+            require(account.brakeState()[0]==(brakes[0]?bytes1(0x01):bytes1(0)));
+            require(account.agentBrakeState()[0]==(brakes[1]?bytes1(0x01):bytes1(0)));
+            require(account.spent()==daySpend&&account.agentSpent()==delegatedSpend);
+            require(token.balanceOf(address(account))==balance&&token.balanceOf(PAYEE)+balance==170);
+        }
+    }
     function testApprovalAndDenial() public {
         NwetaPolicyAccount.Intent memory p=agentIntent(30);
         vm.prank(AGENT);require(!account.execute(p));
