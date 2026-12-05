@@ -25,21 +25,24 @@ contract TestPolicyCPU {
         if(id==7)return(64,1,0,157);
         if(id==8)return(197,2,1,790);
         if(id==9)return(2,1,0,1);
+        if(id==10||id==13)return(26,2,0,116);if(id==11)return(96,1,0,469);if(id==12)return(197,2,1,813);
         if(id==1||id==2)return (96,1,0,1);if(id==3)return(76,1,0,1);if(id==4)return(2,1,1,1);return(197,1,1,1);
     }
     function ref(uint64 id,uint8 pins) private view returns(bytes memory){
-        return abi.encodePacked(bytes1(0x02),address(this),id,pins,uint8(1),new bytes(uint256(pins)*3));
+        return abi.encodePacked(bytes1(0x02),address(this),id,pins,uint8(id==10?2:1),new bytes(uint256(pins)*3));
     }
     function netlist(uint256 id) external view returns(bytes memory){
         if(oversizedMetadata)return new bytes(24_001);
         if(id==8)return bytes.concat(ref(4,2),ref(6,96),ref(7,64),ref(7,64),ref(9,2));
+        if(id==11)return bytes.concat(ref(10,26),ref(10,26),ref(10,26),ref(10,26));
+        if(id==12)return bytes.concat(ref(4,2),ref(10,26),ref(10,26),ref(10,26),ref(10,26),ref(7,64),ref(7,64),ref(9,2));
         return hex"00000000000000";
     }
     function num(bytes memory b,uint256 off,uint256 n) public pure returns(uint256 v){for(uint256 i;i<n;i++)if(((uint8(b[(off+i)/8])>>((off+i)%8))&1)==1)v|=1<<i;}
     function eval(uint256 id,bytes calldata b) external view returns(bytes memory){
         require(!unavailable);
         bool yes;
-        if(id==1||id==6)yes=num(b,0,32)+num(b,32,32)<=num(b,64,32);
+        if(id==1||id==6||id==11)yes=num(b,0,32)+num(b,32,32)<=num(b,64,32);
         else if(id==2)yes=num(b,32,32)+num(b,64,32)<=num(b,0,32);
         else if(id==7)yes=num(b,0,32)<=num(b,32,32);
         else yes=num(b,0,32)<=num(b,32,32)||num(b,64,8)>=1;
@@ -52,7 +55,7 @@ contract TestPolicyCPU {
             yes=!locked&&num(b,0,32)+num(b,32,32)<=num(b,64,32)&&num(b,96,1)==1&&num(b,97,32)>=num(b,129,32)&&num(b,97,32)<=num(b,161,32)&&(num(b,193,1)==0||num(b,194,1)==1);}
         uint8 out=yes!=bad?1:0;
         uint8 next=locked?1:0;
-        if(id==8){
+        if(id==8||id==12){
             out|=locked?0:2;
             if(rootMutation==1)out^=1;
             if(rootMutation==2)out^=2;
@@ -120,6 +123,77 @@ contract PolicyAccountTest {
         require(account.nonce()==0&&account.agentNonce()==1&&account.brakeState()[0]==0);
         require(account.agentBrakeState()[0]==(amount>42?bytes1(0x01):bytes1(0)));
         require(token.balanceOf(PAYEE)==(paid?amount:0)&&token.balanceOf(address(account))+token.balanceOf(PAYEE)==62);
+    }
+    function _modularAccount(uint64 wrapperBlock) private returns(NwetaPolicyAccount) {
+        PolicyCircuit[] memory empty=new PolicyCircuit[](0);
+        PolicyCircuit blk=new PolicyCircuit(address(cpu),address(cpu),10,keccak256(cpu.netlist(10)),[uint32(26),2,0,116],empty);
+        PolicyCircuit other=new PolicyCircuit(address(cpu),address(cpu),wrapperBlock,keccak256(cpu.netlist(wrapperBlock)),[uint32(26),2,0,116],empty);
+        PolicyCircuit[] memory blocks=new PolicyCircuit[](4);
+        for(uint256 i;i<4;i++)blocks[i]=wrapperBlock==10?blk:other;
+        PolicyCircuit wrapper=new PolicyCircuit(address(cpu),address(cpu),11,keccak256(cpu.netlist(11)),[uint32(96),1,0,469],blocks);
+        PolicyCircuit[] memory children=new PolicyCircuit[](8);
+        children[0]=new PolicyCircuit(address(cpu),address(cpu),4,keccak256(cpu.netlist(4)),[uint32(2),1,1,1],empty);
+        for(uint256 i=1;i<=4;i++)children[i]=blk;
+        children[5]=new PolicyCircuit(address(cpu),address(cpu),7,keccak256(cpu.netlist(7)),[uint32(64),1,0,157],empty);
+        children[6]=children[5];
+        children[7]=new PolicyCircuit(address(cpu),address(cpu),9,keccak256(cpu.netlist(9)),[uint32(2),1,0,1],empty);
+        PolicyCircuit root=new PolicyCircuit(address(cpu),address(cpu),12,keccak256(cpu.netlist(12)),[uint32(197),2,1,813],children);
+        return new NwetaPolicyAccount(address(this),AGENT,APPROVER,address(token),
+            NwetaPolicyAccount.Config(100,50,20,25,60,90000,200000),TASK,PAYEE,
+            [wrapper,wrapper,children[5],PolicyCircuit(address(0)),root]);
+    }
+    function deployModular(uint64 wrapperBlock) external returns(NwetaPolicyAccount){return _modularAccount(wrapperBlock);}
+    function testModularSumGraphSettlesAndBindsSharedBlocks() public {
+        // The budget wrapper must use the same block descriptor as the root.
+        (bool success,)=address(this).call(abi.encodeCall(this.deployModular,(13)));
+        require(!success);
+        account=_modularAccount(10);
+        require(account.modularSum()&&account.sharedArithmetic());
+        token.mint(address(account),62);
+        bytes32 agreed=account.terms();
+        vm.prank(AGENT);account.accept(agreed);
+        require(account.execute(intent(10))&&token.balanceOf(PAYEE)==10);
+        NwetaPolicyAccount.Intent memory p=agentIntent(43);
+        vm.prank(AGENT);require(!account.execute(p));
+        require(account.agentBrakeState()[0]==0x01&&account.brakeState()[0]==0);
+        for(uint8 mutation=1;mutation<=3;mutation++){
+            cpu.setRootMutation(mutation);
+            (success,)=address(account).call(abi.encodeCall(account.execute,(intent(11))));
+            require(!success&&account.nonce()==1);
+        }
+        cpu.setRootMutation(0);
+        cpu.setOversizedMetadata(true);
+        (success,)=address(account).call(abi.encodeCall(account.execute,(intent(11))));
+        require(!success&&account.nonce()==1);
+    }
+    function testRepeatedChildStillMatchesEveryRefRecord() public {
+        PolicyCircuit[] memory empty=new PolicyCircuit[](0);
+        PolicyCircuit[] memory children=new PolicyCircuit[](5);
+        children[0]=new PolicyCircuit(address(cpu),address(cpu),4,keccak256(cpu.netlist(4)),[uint32(2),1,1,1],empty);
+        children[1]=new PolicyCircuit(address(cpu),address(cpu),6,keccak256(cpu.netlist(6)),[uint32(96),1,0,444],empty);
+        children[2]=new PolicyCircuit(address(cpu),address(cpu),7,keccak256(cpu.netlist(7)),[uint32(64),1,0,157],empty);
+        children[4]=new PolicyCircuit(address(cpu),address(cpu),9,keccak256(cpu.netlist(9)),[uint32(2),1,0,1],empty);
+        // Verification reuse is keyed by descriptor address. A different descriptor in the
+        // second comparator slot must still fail the REF record's ID and shape checks.
+        children[3]=children[1];
+        (bool success,)=address(this).call(abi.encodeCall(this.deployRoot,(children)));
+        require(!success);
+        children[3]=children[2];
+        this.deployRoot(children);
+    }
+    function deployRoot(PolicyCircuit[] memory children) external returns(PolicyCircuit){
+        return new PolicyCircuit(address(cpu),address(cpu),8,keccak256(cpu.netlist(8)),[uint32(197),2,1,790],children);
+    }
+    function testSharedAccountReverifiesOnEveryDecision() public {
+        account=_sharedAccount();
+        token.mint(address(account),62);
+        require(account.execute(intent(10)));
+        // A processor whose metadata changes after deployment fails the per-call root verification.
+        cpu.setOversizedMetadata(true);
+        (bool success,)=address(account).call(abi.encodeCall(account.execute,(intent(11))));
+        require(!success&&account.nonce()==1&&token.balanceOf(PAYEE)==10);
+        cpu.setOversizedMetadata(false);
+        require(account.execute(intent(11))&&token.balanceOf(PAYEE)==21);
     }
     function testSharedRootRejectsEachIndependentMutation() public {
         account=_sharedAccount();

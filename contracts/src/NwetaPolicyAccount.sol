@@ -24,6 +24,7 @@ contract NwetaPolicyAccount is GuardianRecovery {
     PolicyCircuit public immutable brakeCircuit;
     PolicyCircuit public immutable compositeCircuit;
     bool public immutable sharedArithmetic;
+    bool public immutable modularSum;
     Config public config;
     bytes32 public immutable terms;
     bytes32 public immutable taskScope;
@@ -66,14 +67,30 @@ contract NwetaPolicyAccount is GuardianRecovery {
         sharedArithmetic=optimized;
         _shape(circuits[0],96,1,0);
         if(optimized){
-            if(circuits[0]!=circuits[1]||circuits[0].gateCount()!=444||circuits[2].gateCount()!=157||circuits[4].gateCount()!=790)revert Invalid();
-            _shape(circuits[2],64,1,0);_shape(circuits[4],197,2,1);
-            if(circuits[4].childCount()!=5||circuits[4].childAt(1)!=circuits[0]||
-               circuits[4].childAt(2)!=circuits[2]||circuits[4].childAt(3)!=circuits[2])revert Invalid();
+            modularSum=_bindShared(circuits);
         }else{
             _shape(circuits[1],96,1,0);_shape(circuits[2],76,1,0);_shape(circuits[3],2,1,1);_shape(circuits[4],197,1,1);
         }
         terms=keccak256(abi.encode(block.chainid,address(this),o,a,g,token,c,task,recipient,circuits));
+    }
+    /// Two reviewed shared-arithmetic graphs are accepted, each pinned exactly:
+    /// flat: 444-gate sum-limit and 790-gate root that invokes it;
+    /// modular: a 469-gate sum-limit wrapper over four identical 116-gate 8-bit sum blocks,
+    /// whose blocks the 813-gate root invokes directly. Both use the 157-gate comparator twice.
+    function _bindShared(PolicyCircuit[5] memory circuits) private view returns(bool modular){
+        PolicyCircuit root=circuits[4];
+        modular=circuits[0].childCount()!=0;
+        if(circuits[0]!=circuits[1]||circuits[2].gateCount()!=157||(modular
+            ?circuits[0].childCount()!=4||circuits[0].gateCount()!=469||root.gateCount()!=813||root.childCount()!=8
+            :circuits[0].gateCount()!=444||root.gateCount()!=790||root.childCount()!=5))revert Invalid();
+        _shape(circuits[2],64,1,0);_shape(root,197,2,1);
+        if(modular){
+            PolicyCircuit block=circuits[0].childAt(0);
+            _shape(block,26,2,0);
+            if(block.gateCount()!=116)revert Invalid();
+            for(uint256 i;i<4;i++)if(circuits[0].childAt(i)!=block||root.childAt(i+1)!=block)revert Invalid();
+            if(root.childAt(5)!=circuits[2]||root.childAt(6)!=circuits[2])revert Invalid();
+        }else if(root.childAt(1)!=circuits[0]||root.childAt(2)!=circuits[2]||root.childAt(3)!=circuits[2])revert Invalid();
     }
     function _shape(PolicyCircuit p,uint32 ni,uint32 no,uint32 ns) private view {
         if(p.nIn()!=ni||p.nOut()!=no||p.nState()!=ns)revert Invalid();p.verify();
@@ -114,7 +131,11 @@ contract NwetaPolicyAccount is GuardianRecovery {
     function revokeApproval(bytes32 d) external {if(msg.sender!=approver)revert Unauthorized();delete approvals[d];emit ApprovalRevoked(d);}
     function le32(uint32 x) public pure returns(bytes4){return bytes4((x>>24)|((x>>8)&0xff00)|((x<<8)&0xff0000)|(x<<24));}
     function _run(PolicyCircuit c,bytes memory input,bytes memory prior) private view returns(Decision memory r){
-        (r.next,r.output)=c.run(input,prior);r.input=input;r.prior=prior;r.allowed=r.output.length==1&&r.output[0]==0x01;
+        // Shared-arithmetic descriptors are all inside the composite root's REF closure, which
+        // _checks verifies once per call before any evaluation. Legacy accounts verify each run.
+        if(sharedArithmetic)(r.next,r.output)=c.runPreverified(input,prior);
+        else (r.next,r.output)=c.run(input,prior);
+        r.input=input;r.prior=prior;r.allowed=r.output.length==1&&r.output[0]==0x01;
     }
     function _emit(bytes32 d,PolicyCircuit c,Decision memory r) private {emit DecisionProof(d,address(c),r.input,r.prior,r.next,r.output);}
     function _checks(Intent calldata p, address actor) private view returns(Decision[5] memory r){
@@ -122,6 +143,10 @@ contract NwetaPolicyAccount is GuardianRecovery {
         uint32 used=epoch==block.timestamp/1 days?spent:0;
         uint32 bal=_reserveInput();
         bytes memory prior=actor==agent?agentBrakeState:brakeState;
+        // One recursive verification covers the root, the shared comparator and sum-limit
+        // descriptors bound to it in the constructor, and every reachable child. A modular
+        // sum-limit wrapper is outside the root's closure, so it is verified separately.
+        if(sharedArithmetic){compositeCircuit.verify();if(modularSum)budgetCircuit.verify();}
         r[0]=_run(budgetCircuit,abi.encodePacked(le32(used),le32(p.amount),le32(c.budget)),"");
         bool approved=approvals[digest(p,actor)];
         if(sharedArithmetic){

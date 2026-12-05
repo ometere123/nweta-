@@ -67,6 +67,11 @@ contract PolicyCircuit {
         bytes memory nl=abi.decode(_read(processor,abi.encodeCall(ITapePolicyCPU.netlist,(circuitId)),600_000,MAX_NETLIST_BYTES+64),(bytes));
         if(a!=nIn||b!=nOut||c!=nState||d!=gateCount||keccak256(nl)!=netlistHash)revert InvalidCircuit();
         uint256 p;uint256 r;
+        // A descriptor referenced more than once in the same netlist is fully
+        // verified on its first occurrence within this call. Each REF record is
+        // still matched against the descriptor's processor, ID and shape.
+        PolicyCircuit[] memory verified=new PolicyCircuit[](children.length);
+        uint256 verifiedCount;
         while(p<nl.length){
             if(startingGas-gasleft()>MAX_VERIFY_GAS)revert InvalidCircuit();
             uint8 op=uint8(nl[p]);
@@ -85,7 +90,12 @@ contract PolicyCircuit {
                    _descriptorWord(child,child.nOut.selector)!=uint8(nl[p+30]))revert InvalidCircuit();
                 uint256 consumed=startingGas-gasleft();
                 if(consumed>=MAX_VERIFY_GAS)revert InvalidCircuit();
-                _read(address(child),abi.encodeCall(child.verifyBounded,(depth-1)),MAX_VERIFY_GAS-consumed,0);
+                bool repeated;
+                for(uint256 j;j<verifiedCount;j++)if(verified[j]==child){repeated=true;break;}
+                if(!repeated){
+                    _read(address(child),abi.encodeCall(child.verifyBounded,(depth-1)),MAX_VERIFY_GAS-consumed,0);
+                    verified[verifiedCount++]=child;
+                }
                 p+=31+3*uint256(uint8(nl[p+29]));
             } else revert InvalidCircuit();
             if(p>nl.length)revert InvalidCircuit();
@@ -111,6 +121,16 @@ contract PolicyCircuit {
     }
     function run(bytes calldata input,bytes calldata state) external view returns(bytes memory next,bytes memory out){
         verify();
+        return _evaluate(input,state);
+    }
+    /// @notice Evaluation without repeating descriptor verification. It grants no authority.
+    /// A caller may rely on the result only after verify() succeeded in the same transaction on
+    /// this descriptor or on an ancestor whose verified closure contains it, with no
+    /// state-changing call in between.
+    function runPreverified(bytes calldata input,bytes calldata state) external view returns(bytes memory next,bytes memory out){
+        return _evaluate(input,state);
+    }
+    function _evaluate(bytes calldata input,bytes calldata state) private view returns(bytes memory next,bytes memory out){
         if(!canonical(input,nIn)||!canonical(state,nState))revert InvalidCircuit();
         if(nState==0){
             out=abi.decode(_read(processor,abi.encodeCall(ITapePolicyCPU.eval,(circuitId,input)),MAX_CALL_GAS,96),(bytes));
