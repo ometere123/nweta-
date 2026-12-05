@@ -2,7 +2,7 @@
 
 ## Current checkpoint
 
-The shared-arithmetic account and paid API rehearsal were committed on main at `29b5a74b043bb768dc942c1bf43bd3756b5f2151`. The pre-optimization release artifacts remain reproducible. The existing untracked local registration helper is outside this checkpoint.
+The shared-arithmetic account and paid API rehearsal were committed on main at `29b5a74b043bb768dc942c1bf43bd3756b5f2151`. Both workflows passed on that revision. Main commit `7b2a2558ac82172d0399bfb46605b0b1c300a20e` added agreement recovery controls and searchable native REF simulation. The pre-optimization release artifacts remain reproducible. The existing untracked local registration helper is outside this checkpoint.
 
 - Implemented the 444-NAND exact sum-limit primitive, 157-NAND comparator, and 790-flattened-gate REF root with two output bits. The hardened account uses shared input bindings and records four replayable vectors per transaction. Recovery and closure continue to operate independently of the processor.
 - Added OrderGuard proxy, beacon and implementation code-hash checks, factory provenance, same-processor REF checks, proof reader support, a gated agreement route and an unsigned artifact manifest.
@@ -13,7 +13,7 @@ The shared-arithmetic account and paid API rehearsal were committed on main at `
 ## Resume here
 
 1. Inspect main and verify the exact commit’s workflow runs. Confirm historical replay via the browser against the fresh fork and verify real wallet execution end to end.
-2. Verify the configured agreement and recovery route using connected owner, agent and guardian wallets on a fork. The route covers consent, revocation, reviewed payment entry, guardian enrollment, replacement proposals, voting, cancellation and execution. Agreement creation, exact-intent approver UI and human voice/Pay integration remain incomplete.
+2. Verify the configured agreement, exact-intent approvals and recovery route using connected owner, agent, approver and guardian wallets on a fork. The route covers consent, revocation, reviewed payment entry, approval and revocation, guardian enrollment, replacement proposals, voting, cancellation and execution. Agreement creation and human voice/Pay integration remain incomplete.
 3. Finish Studio, Library and developer distribution. Connect the verified custom receipt demonstration to durable seller storage and application evidence. The standard EVM exact scheme would require a separately reviewed settlement mechanism that preserves the account's policy gate.
 4. Reconcile the signed-transaction limits, DeWEB/TapeKit quote and publication scope in the release budget. TapeSend remains pending. See [release gates](RELEASE-CANDIDATE.md).
 

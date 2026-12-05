@@ -24,6 +24,9 @@ const abi = parseAbi([
   "function nonceFor(address actor) view returns (uint64)",
   "function accept(bytes32 expected)",
   "function revoke()",
+  "function digest((address recipient,uint32 amount,uint64 nonce,uint64 deadline,bytes32 task) p,address actor) view returns (bytes32)",
+  "function approve((address recipient,uint32 amount,uint64 nonce,uint64 deadline,bytes32 task) p,address actor)",
+  "function revokeApproval(bytes32 digest)",
   "function execute((address recipient,uint32 amount,uint64 nonce,uint64 deadline,bytes32 task) p) returns (bool paid)",
   "event PaymentDecision(bytes32 indexed digest,address indexed actor,address indexed recipient,uint32 amount,bool paid)",
 ]);
@@ -57,6 +60,8 @@ export function SharedAgreement() {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [review, setReview] = useState<{intent: Intent; paid: boolean; terms: Hex; actor: Address}>();
+  const [approvalText,setApprovalText]=useState("");
+  const [approval,setApproval]=useState<{intent:Intent;actor:Address;digest:Hex}>();
   const [hash, setHash] = useState<Hex>();
   const address = isAddress(configured) ? configured : undefined;
 
@@ -89,13 +94,55 @@ export function SharedAgreement() {
     const simulation = await client.simulateContract({address, abi, functionName:"execute", args:[intent], account:signer});
     setReview({intent, paid:simulation.result, terms:agreement.terms, actor:signer});
   }
+  async function reviewApproval() {
+    if(!address||!agreement||!signer||!same(signer,agreement.approver))throw Error("Connect the named approver");
+    setApproval(undefined);
+    if(approvalText.length>1200)throw Error("Approval request is too long");
+    const request=JSON.parse(approvalText);
+    const {actor,recipient,amount,nonce,deadline,task}=request;
+    const uint64=(value:unknown)=>typeof value==="string"&&/^(0|[1-9]\d{0,19})$/.test(value)&&BigInt(value)<=0xffffffffffffffffn;
+    if(!same(request.account,address)||request.terms!==agreement.terms||
+       !isAddress(actor)||(!same(actor,agreement.owner)&&!same(actor,agreement.agent))||
+       !isAddress(recipient)||!same(recipient,agreement.recipient)||task!==agreement.task||
+       !Number.isInteger(amount)||amount<1||amount>0xffffffff||!uint64(nonce)||!uint64(deadline))
+      throw Error("Approval request does not match this agreement");
+    const block=await client.getBlock();
+    const intent:Intent={recipient,amount,nonce:BigInt(nonce),deadline:BigInt(deadline),task};
+    if(intent.deadline<block.timestamp||intent.deadline>block.timestamp+86400n)throw Error("The payment expiry is outside the review window");
+    const current=await client.readContract({address,abi,functionName:"nonceFor",args:[actor],blockNumber:block.number});
+    if(current!==intent.nonce)throw Error("The payment nonce has changed");
+    const digest=await client.readContract({address,abi,functionName:"digest",args:[intent,actor],blockNumber:block.number});
+    setApproval({intent,actor,digest});
+  }
+  async function submitApproval(revoke:boolean) {
+    if(!enabled||!address||!provider||!signer||!agreement||!approval||!same(signer,agreement.approver))
+      throw Error("Review the exact payment as the named approver");
+    const wallet=createWalletClient({account:signer,chain,transport:custom(provider)});
+    if(await wallet.getChainId()!==196)throw Error("Switch your wallet to X Layer");
+    const args=[approval.intent,approval.actor] as const;
+    const digest=await client.readContract({address,abi,functionName:"digest",args});
+    if(digest!==approval.digest)throw Error("The authority version has changed. Review a fresh request");
+    const tx={address,abi,account:signer} as const;
+    let transaction: Hex;
+    if(revoke){
+      const {request}=await client.simulateContract({...tx,functionName:"revokeApproval",args:[digest]});
+      transaction=await wallet.writeContract(request);
+    }else{
+      const {request}=await client.simulateContract({...tx,functionName:"approve",args});
+      transaction=await wallet.writeContract(request);
+    }
+    setNotice("Waiting for X Layer confirmation.");
+    const receipt=await client.waitForTransactionReceipt({hash:transaction});
+    if(receipt.status!=="success")throw Error("The approval transaction reverted");
+    setNotice(revoke?"Exact approval revoked":"Exact approval confirmed. The payer can submit the reviewed intent.");
+  }
   async function write(operation: "accept"|"revoke"|"execute") {
     if (!enabled || !address || !provider || !signer || !agreement) throw Error("Wallet actions are disabled");
     const wallet = createWalletClient({account:signer,chain,transport:custom(provider)});
     if (await wallet.getChainId() !== 196) throw Error("Switch your wallet to X Layer");
     let transaction: Hex;
     if (operation === "execute") {
-      if (!review || !same(review.actor,signer) || review.terms !== agreement.terms) throw Error("Review the exact payment first");
+      if (!review?.paid || !same(review.actor,signer) || review.terms !== agreement.terms) throw Error("Review an eligible payment first");
       const request = {address,abi,functionName:"execute",args:[review.intent],account:signer} as const;
       const {result} = await client.simulateContract(request);
       if (result !== review.paid) throw Error("The policy decision changed. Review the payment again");
@@ -165,10 +212,34 @@ export function SharedAgreement() {
         <button disabled={busy} onClick={()=>void action(prepare)}>Review payment</button>
         {review && <>
           <p>{formatUnits(BigInt(review.intent.amount),6)} USDC to {review.intent.recipient}. {review.paid ?
-            "The current simulation permits this payment." : "The current simulation denies this payment. Recording a denial can consume a nonce and activate a restriction."}</p>
-          <button disabled={busy} onClick={()=>void action(()=>write("execute"))}>{review.paid ? "Confirm protected payment" : "Record on-chain denial"}</button>
+            "The current simulation permits this payment." : "The current simulation denies this payment."}</p>
+          {review.paid && <button disabled={busy} onClick={()=>void action(()=>write("execute"))}>Confirm protected payment</button>}
+          {!review.paid && address && <button className="secondary" disabled={busy} onClick={()=>void action(async()=>{
+            const {nonce,deadline,...payment}=review.intent;
+            await navigator.clipboard.writeText(JSON.stringify({...payment,nonce:String(nonce),deadline:String(deadline),
+              account:address,terms:review.terms,actor:review.actor}));
+            setNotice("Payment request copied. Share it only with the trusted approver.");
+          })}>Copy request for approver</button>}
+          {!review.paid && <button className="secondary" disabled={busy} onClick={()=>void action(async()=>{
+            if(!address||!signer)return;
+            const {result}=await client.simulateContract({address,abi,functionName:"execute",args:[review.intent],account:signer});
+            setReview({...review,paid:result});
+            setNotice(result?"The exact payment is now permitted. Review it before confirming.":"The policy still denies this payment.");
+          })}>Check this payment again</button>}
         </>}
       </>}
+      {enabled && signer && same(signer,agreement.approver) && <section aria-labelledby="approval-heading">
+        <h2 id="approval-heading">Exact payment approval</h2>
+        <label>Payment request<textarea value={approvalText} onChange={event=>{setApprovalText(event.target.value);setApproval(undefined);}} /></label>
+        <button disabled={busy} onClick={()=>void action(reviewApproval)}>Review requested payment</button>
+        {approval && <>
+          <p className="break">{formatUnits(BigInt(approval.intent.amount),6)} USDC to {approval.intent.recipient}
+            {" · "}requested by {approval.actor}{" · "}expires {new Date(Number(approval.intent.deadline)*1000).toISOString()}</p>
+          <p className="break">Payment digest {approval.digest}</p>
+          <button disabled={busy} onClick={()=>void action(()=>submitApproval(false))}>Approve this exact payment</button>
+          <button className="secondary" disabled={busy} onClick={()=>void action(()=>submitApproval(true))}>Revoke this exact approval</button>
+        </>}
+      </section>}
       {enabled && address && signer && provider &&
         <SharedRecovery address={address} signer={signer} provider={provider}
           onRotation={async()=>{setReview(undefined);setAgreement(await loadAgreement(address));}} />}
