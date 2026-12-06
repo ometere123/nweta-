@@ -7,6 +7,11 @@ test("a judge can find each module and reach proof without connecting a wallet",
   await expect(page.getByRole("heading",{name:"Money on your terms",exact:true})).toBeVisible();
   for(const name of ["Protocol","Pay","Agents","Agreements","Studio","Library","Proof","Developers"])
     await expect(page.getByRole("heading",{name,exact:true})).toBeVisible();
+  await expect(page.getByRole("heading",{name:"Registered on X Layer mainnet"})).toBeVisible();
+  for(const [name,hash] of [["Circuit 38: Duplicate Guard","0xb95acc36"],["Circuit 39: Financial Brake","0x573dbd33"]]){
+    await expect(page.getByRole("heading",{name})).toBeVisible();
+    await expect(page.locator(`a[href*="${hash}"]`)).toHaveAttribute("href",/okx\.com\/web3\/explorer\/xlayer\/tx\//);
+  }
   expect((await new AxeBuilder({page}).include("main").analyze()).violations).toEqual([]);
   await page.screenshot({path:info.outputPath("judge.png"),fullPage:true});
   await page.getByRole("link",{name:"Replay a receipt"}).click();

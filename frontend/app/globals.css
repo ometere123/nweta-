@@ -9,3 +9,4 @@ html{overflow-x:hidden;scroll-behavior:smooth}img,svg,video{max-width:100%}butto
 .judge-modules li{padding:18px 0;border-bottom:1px solid var(--rule)}
 .judge-modules h3,.judge-modules p{margin:0 0 4px}
 .judge-modules a{display:inline-flex;min-height:48px;align-items:center;color:var(--brand)}
+.reading code{overflow-wrap:anywhere}
