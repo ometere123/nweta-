@@ -210,3 +210,21 @@ Source: `node protocol/prepare-stage-three.mjs 8593 77756398` ([xlayer-stage-thr
 - Next deployer nonce: 10 (latest = pending at block 77,805,673). Deployer balance 0.002595550767 OKB.
 - Fork evidence only: executor and verifier complete on a fork at block 77,805,711; demo rehearsal 21/21 with the real addresses; signer 38/38.
 - Proposal B, funding table and ceilings: [FINAL-PROPOSALS.md](FINAL-PROPOSALS.md). No transaction hashes yet: nothing was signed or broadcast.
+
+## Proposal A approved (2026-12-06)
+
+The owner approved Proposal A in chat.
+
+| Item | Approved value |
+| --- | --- |
+| Chain | X Layer, 196 |
+| Commit | `decb9c18002534062805be4936f33593b52000c0` |
+| Record | `docs/xlayer-stage-three-account.json` |
+| Record SHA-256 | `ed37de7ef5617db44b2871dc16af31e3057e1bcf57c0d44a8234b2f68d8d9c91` |
+| Ceiling | 0.0010074485 OKB (1007448500000000 wei) |
+| Transactions | 7, nonces 10–16, from `0x13f0a2d6D9f5fE9beC60CedF53D2a020Da3A3710` |
+
+- **Order:** sumBlock (40), sum (41), compare (42), repeat (38), brake (39), root (43), then NwetaPolicyAccount.
+- **Approval file:** `docs/stage-three-approval.json`. `checkApproval` passes against it.
+- **Command, run by the owner:** `powershell -File scripts/execute-stage-three.ps1 -Record docs/xlayer-stage-three-account.json`. The owner types the passphrase at cast's prompt.
+- **Not authorized by this approval:** Proposal B, wallet funding, USDC transfers, npm publication, paid model usage, DeWEB and submission.
