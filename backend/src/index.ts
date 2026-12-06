@@ -8,6 +8,7 @@ import { evaluate } from "./tapeout";
 import { isLocale, localeCapabilities, supportedLocales } from "./locales";
 import { ConfiguredBundlerAdapter, validateUserOperation, type UserOperation } from "./providers";
 import { runIndexer } from "./indexer";
+import { circuits, DEPLOYER, evaluateCircuit, PROCESSOR } from "./circuits";
 import type { Context, Env } from "./env";
 import { createHostedSeller } from "../../protocol/x402-hosted.mjs";
 import { verifyMessage } from "viem";
@@ -38,6 +39,9 @@ app.use("*", async (c, next) => {
   c.set("requestId", requestId);
   c.header("Cache-Control", "no-store");
   c.header("X-Content-Type-Options", "nosniff");
+  c.header("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  c.header("Referrer-Policy", "no-referrer");
+  c.header("X-Frame-Options", "DENY");
   c.header("X-Request-ID", requestId);
   const maxBody = Number(c.env.MAX_BODY_BYTES || 1_000_000);
   const length = Number(c.req.header("Content-Length") || 0);
@@ -447,6 +451,26 @@ app.post("/v1/webhooks/:provider", async (c) => {
   // Provider-specific verification and reconciliation are intentionally kept
   // behind this gate; accepting an unsigned callback would create false funds.
   throw new HttpError(401, `Unrecognized ${c.req.param("provider")} webhook`);
+});
+
+// Read-only mainnet evaluation of the registered d8 circuits. Public: no account,
+// signing or funds are involved. Strict input sizes, allowlisted IDs, rate limited.
+app.get("/v1/circuits", (c) => {
+  rateLimit(c, "circuits", 60, 60_000);
+  c.header("Cache-Control", "public, max-age=300");
+  return c.json({ chainId: 196, processor: PROCESSOR, owner: DEPLOYER, circuits, settlement: "not deployed" });
+});
+app.post("/v1/circuits/:id/evaluate", async (c) => {
+  rateLimit(c, "circuit-eval", 20, 60_000);
+  const ip = c.req.header("CF-Connecting-IP") || "unknown";
+  if (c.env.PUBLIC_LIMITER && !(await c.env.PUBLIC_LIMITER.limit({ key: `circuit-eval:${ip}` })).success)
+    throw new HttpError(429, "Too many requests; try again shortly");
+  const payload = await json(c, z.object({ inputs: z.string().max(80), state: z.string().max(8).optional() }).strict());
+  try { return c.json(await evaluateCircuit(c.env, c.req.param("id"), payload.inputs, payload.state)); }
+  catch (error) {
+    if (error instanceof RangeError) throw new HttpError(400, error.message);
+    throw new HttpError(503, "X Layer RPC is unavailable or the circuit could not be verified; try again");
+  }
 });
 
 app.post("/v1/tapeout/evaluate", auth, async (c) => {

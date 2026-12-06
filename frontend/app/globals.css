@@ -10,3 +10,4 @@ html{overflow-x:hidden;scroll-behavior:smooth}img,svg,video{max-width:100%}butto
 .judge-modules h3,.judge-modules p{margin:0 0 4px}
 .judge-modules a{display:inline-flex;min-height:48px;align-items:center;color:var(--brand)}
 .reading code{overflow-wrap:anywhere}
+.live-circuit form{margin:16px 0}.live-circuit fieldset{border:0;padding:0;margin:0 0 16px}.live-circuit legend{font-weight:600;margin-bottom:8px}.live-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.live-fields label{display:grid;gap:4px}.live-fields label.check{display:flex;align-items:center;gap:8px}.live-result{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px 16px;margin:12px 0;padding:12px;border-left:3px solid var(--brand);background:var(--sheet)}.live-result dt{font-size:.85em;color:var(--muted)}.live-result dd{margin:0;font-weight:600;overflow-wrap:anywhere}.error{color:var(--deep);font-weight:600}

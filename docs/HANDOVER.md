@@ -2,6 +2,14 @@
 
 ## Current checkpoint
 
+### Hosting and public delivery (2026-12-06)
+
+- The frontend is live at https://nweta.vercel.app and the API at https://nweta-api.delealufejoel.workers.dev, both on free plans with settlement disabled. See [HOSTING.md](HOSTING.md).
+- `/circuits` evaluates circuits 38–43 read-only on mainnet. Hosted Playwright: 17 passed, 3 skipped.
+- Supabase, Privy and OpenAI still need the owner actions listed in HOSTING.md.
+- Stage 3 checklist and DeWEB cost (0.08051817225 OKB maximum): [STAGE-THREE-CHECKLIST.md](STAGE-THREE-CHECKLIST.md). Submission materials: [submission/](submission/README.md).
+- The deployer nonce is still 10. Neither Stage 3 nor DeWEB is approved.
+
 ### Stage 2 executed on mainnet (2026-12-06)
 
 All six d8 circuits are registered and owned by the deployer: C07 38, C08 39, sum block 40, wrapper 41, comparator 42 and root 43.

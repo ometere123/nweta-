@@ -8,7 +8,8 @@ if(!/^\d{4,5}$/.test(port??'')||!/^\d+$/.test(id??''))throw Error('Provide local
 const url='http://127.0.0.1:'+port;
 const rpc=new TapeRpc(url);
 const cpu='0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355';
-const owner='0x000000000000000000000000000000000000dEaD';
+// NWETA_DEWEB_OWNER rehearses with the real circuit owner (impersonated on the fork only).
+const owner=process.env.NWETA_DEWEB_OWNER??'0x000000000000000000000000000000000000dEaD';
 const opener='0x536adD8F30f03b69f6fbF29d425A816A0dC50106';
 const factory='0x1f09DAeFA827f02CBb40967cc91b259763760761';
 const site='0xd6EFb7adCc9c83dC4924Ad56f6a8E4e969b9ADB6';
@@ -38,13 +39,17 @@ async function send(target,signature,args,value){
   const l1=num(call(oracle,'getL1FeeUpperBound(uint256)(uint256)',(unsignedCalldata.length-2)/2+256));
   const operator=num(call(oracle,'getOperatorFee(uint256)(uint256)',gasLimit));
   const hash=await rpc.rpc('eth_sendTransaction',[{...tx,gas:'0x'+gasLimit.toString(16)}]);
-  const receipt=await rpc.rpc('eth_getTransactionReceipt',[hash]);
+  let receipt=null;
+  for(let i=0;i<60&&!receipt;i++){receipt=await rpc.rpc('eth_getTransactionReceipt',[hash]);if(!receipt)await new Promise(r=>setTimeout(r,500));}
   assert.equal(receipt?.status,'0x1');
   rows.push({target,signature,unsignedCalldata,sender:owner,valueWei:String(value),gasUsed:String(BigInt(receipt.gasUsed)),
     estimatedGas:String(estimate),gasLimit:String(gasLimit),maxFeePerGasWei:String(maxFee),
     l1UpperBoundWei:String(l1),operatorFeeWei:String(operator),maximumWei:String(value+gasLimit*maxFee+l1+operator),hash});
 }
 try{
+  await rpc.rpc('anvil_impersonateAccount',[owner]);
+  const actual=BigInt(await rpc.rpc('eth_getBalance',[owner,'latest']));
+  await rpc.rpc('anvil_setBalance',[owner,'0x'+(actual+10n**18n).toString(16)]); // fork-only top-up inside the snapshot
   assert.equal(call(opener,'isOpened(address,uint256)(bool)',cpu,id),'false');
   const openFee=80_000_000_000_000_000n;
   // The exact fee must still pass estimation. No automatic payment escalation.

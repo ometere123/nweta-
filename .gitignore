@@ -19,3 +19,5 @@ test-results/
 protocol/generated/
 frontend/public/protocol/
 /deweb/index.html
+.vercel
+.env*.local

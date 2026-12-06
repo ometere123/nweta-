@@ -11,6 +11,8 @@ export type Env = {
   TAPEOUT_CIRCUIT_ID?: string;
   CHAIN_ID: string;
   LIVE_ENABLED?: string;
+  // Cloudflare Workers rate-limiting binding (shared across isolates); optional locally.
+  PUBLIC_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
   BUNDLER_URL?: string;
   PAYMASTER_URL?: string;
   WEBHOOK_SECRET?: string;

@@ -14,6 +14,8 @@ test("a judge can find each module and reach proof without connecting a wallet",
   }
   expect((await new AxeBuilder({page}).include("main").analyze()).violations).toEqual([]);
   await page.screenshot({path:info.outputPath("judge.png"),fullPage:true});
-  await page.getByRole("link",{name:"Replay a receipt"}).click();
-  await expect(page.getByRole("button",{name:"Replay receipt"})).toBeVisible();
+  await page.getByRole("link",{name:"Evaluate them on mainnet"}).click();
+  await expect(page.getByRole("heading",{name:"Live policy circuits"})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Evaluate on X Layer mainnet"})).toHaveCount(6);
+  expect((await new AxeBuilder({page}).include("main").analyze()).violations).toEqual([]);
 });

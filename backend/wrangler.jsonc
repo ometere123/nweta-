@@ -5,5 +5,27 @@
   "compatibility_flags": ["nodejs_compat"],
   "vars": { "ALLOWED_ORIGIN": "http://localhost:3000", "CHAIN_ID": "196", "LIVE_ENABLED": "false", "MAX_BODY_BYTES": "1000000" },
   "triggers": { "crons": ["*/5 * * * *"] },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  "env": {
+    // Public preview on the Workers free plan. Settlement stays disabled: LIVE_ENABLED
+    // and X402_ENABLED are false, and no signing key exists anywhere in the backend.
+    // Secrets (Privy, Supabase service role, OpenAI) are set with `wrangler secret put`,
+    // never here.
+    "production": {
+      "name": "nweta-api",
+      "vars": {
+        "ALLOWED_ORIGIN": "https://nweta.vercel.app",
+        "CHAIN_ID": "196",
+        "LIVE_ENABLED": "false",
+        "X402_ENABLED": "false",
+        "MAX_BODY_BYTES": "1000000",
+        "XLAYER_RPC_URL": "https://rpc.xlayer.tech"
+      },
+      // Shared per-IP limit for public mainnet evaluation (free-plan Workers rate limiting).
+      "ratelimits": [{ "name": "PUBLIC_LIMITER", "namespace_id": "1961", "simple": { "limit": 20, "period": 60 } }],
+      // The indexer needs Supabase; no cron until the database is configured.
+      "triggers": { "crons": [] },
+      "observability": { "enabled": true }
+    }
+  }
 }
