@@ -240,3 +240,11 @@ No mainnet spending, signing or publication is approved. The original C01 bytes 
 - Fork test, isolated Anvil fork with an impersonated deployer and test-only roles: **8/8 pass**. A dropped response after broadcast was recovered by nonce. Six descriptors landed at their CREATE-predicted addresses and pass `verify()`. The template row was refused, then regenerated. The account was deployed with its roles, terms and d8 binding read back. The verifier confirmed all 7 rows within their maxima. Keystore signing on a fork is refused. Fork total cost was 0.000117008892 OKB, against a record maximum of 0.0010074485 OKB. Mainnet deployer nonce remains 10.
 - Database choice: Supabase PostgreSQL (mandated; no D1). The design relies on RLS, security-definer functions and role separation.
 - Still pending the owner: agent, approver and payout addresses (to generate the exact account row and the financial-demonstration proposal), explicit Stage 3 approval, and the docs and DeWEB refresh.
+
+## 2026-12-07 — Final evidence and DeWEB proposal
+
+- Updated the judge page, the DeWEB artifact (with the mainnet record), SUBMISSION-EVIDENCE and the HACKATHON-SUBMISSION video plan.
+- Added the DeWEB proposal to FINAL-PROPOSALS (unsigned; 0.0786 OKB of additional funding needed).
+- Settlement and x402 are off. TapeSend is gated. The entry is not submitted.
+- The voice transcription test is pending the owner's run on `/app/voice`.
+- Next: owner approval of the DeWEB proposal, and then a reviewed DeWEB executor.

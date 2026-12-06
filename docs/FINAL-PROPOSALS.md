@@ -235,3 +235,42 @@ Balances are read after Proposal A was executed. The deployer is at nonce 17. Pr
 5. Fund the agent with 0.0010 OKB and the approver with 0.0001 OKB. Run `claude auth login` for the Claude Code demonstration.
 6. Approve Proposal B and x402 activation. Create the buyer token. Start the signer session. Run the sequence.
 7. DeWEB last, under its own approval.
+
+## DeWEB publication proposal
+
+Status: **unsigned, unfunded and unpublished.** It needs the owner's separate approval of this exact proposal. The record is [deweb-proposal.json](deweb-proposal.json), and the fork rehearsal is [deweb-final-rehearsal.json](deweb-final-rehearsal.json) (X Layer fork at block 77831942; readback verified).
+
+The signer is the deployer, `0x13f0a2d6D9f5fE9beC60CedF53D2a020Da3A3710`.
+
+| Item | Exact value |
+| --- | --- |
+| Artifact | `deweb/index.html`, built by `node protocol/build-web.mjs` |
+| Final artifact size | 38,521 bytes |
+| Content hash (SHA-256) | `0x1ba3070e4118ff6758171012e3a96d81c3e4723ebfdfbcf55ee37af28da38f29` |
+| Chunks | 4 chunks of up to 12,000 bytes: `putFile` plus 3 `appendChunk` |
+| Transactions | 7: `open`, `putFile`, `appendChunk` ×3, `setFallback`, `bind` |
+| Container creation fee | 0.08 OKB (ContainerOpener `0x536adD8F30f03b69f6fbF29d425A816A0dC50106`, `open(processor, 43)`) |
+| Upload gas, maximum | 563,699,150,000,000 wei |
+| `open` + `setFallback` + `bind` gas, maximum | 21,464,200,000,000 wei |
+| Gas expenditure, maximum | 585,163,350,000,000 wei (expected about 192,266,929,613,346 wei at 0.02 gwei) |
+| Recurring charges | None. `DomainBinding.monthlyFee()` reads 0. |
+| **Maximum total expenditure** | **80,585,163,350,000,000 wei (0.08058516335 OKB)** |
+| Current deployer balance | 2,021,817,713,306,886 wei (0.002021817713306886 OKB), nonce 25 |
+| **Additional OKB required** | **78,563,345,636,693,114 wei (about 0.07856 OKB)** |
+
+**Expected TapeKit resolution**
+
+- Name: `43.2.272.tape`, bound with `DomainBinding.bind(name, container, 1)` (DomainBinding `0x68809Fd2fb343aA57D0aeB7f33Defe477c9666f9`).
+- `DomainBinding.isLive(name, container)` returns true.
+- `SiteRegistry.fallbackPath(container)` returns `/index.html` (SiteRegistry `0xd6EFb7adCc9c83dC4924Ad56f6a8E4e969b9ADB6`).
+- The rehearsal resolved to container `0x2a9dfb568641B6Ae29957571D4450b2faC0928E9`. On mainnet, the container address comes from the `open` receipt, and the journal records it before upload.
+
+**Independent content readback**
+
+Anyone can check the published content without trusting Nweta:
+
+1. Rebuild the artifact: `node protocol/build-web.mjs`, then `sha256sum deweb/index.html`. It must equal the hash above.
+2. Run `node protocol/deweb.mjs <container> verify`. It reads `fileInfo` and `readRange` from SiteRegistry over the public RPC and compares every byte and the SHA-256 against the local artifact.
+3. Run `cast call` on `isLive` and `fallbackPath` as above.
+
+**Not yet available:** a reviewed mainnet DeWEB executor with a journal before broadcast, like `proposal-b.mjs`. It would be built and reviewed before signing. Nothing is signed or funded until the owner approves this proposal.

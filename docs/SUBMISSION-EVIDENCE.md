@@ -1,54 +1,62 @@
 # Submission evidence
 
-Status as of 2026-12-06 at commit `c34c918`. Every row states how it was evidenced. **Mainnet** means a read or receipt from X Layer chain 196. **Production** means the hosted services. **Fork** means an isolated local Anvil fork of X Layer. **Deterministic** means a fixture or simulated component, labelled as such. Nothing below claims a real payment, an audit or accessibility conformance.
+Status as of 2026-12-07. Each row says how it was evidenced:
+
+- **Mainnet:** a read or receipt from X Layer, chain 196.
+- **Production:** the hosted services.
+- **Fork:** an isolated local Anvil fork of X Layer.
+- **Deterministic:** a fixture or simulated component.
+
+Nothing here claims an audit or accessibility conformance.
 
 ## Live on X Layer mainnet
 
 | Item | Evidence |
 | --- | --- |
 | TapeOut processor | `0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355`, registered by the official factory |
-| Agreement circuit graph | Circuits 38 (C07 duplicate guard), 39 (C08 brake, LATCH), 40 (sum block), 41 (wrapper), 42 (comparator) and 43 (root). The root has eight direct REFs, for 312 NAND plus 1 LATCH. Receipts, ownership, exact bytes and vectors are in [Stage 2 verification](stage-two-verification.json) and the [deployment journal](DEPLOYMENT-JOURNAL.md). |
-| Read-only evaluation | `POST /v1/circuits/:id/evaluate` and the Proof page run `eth_call` against circuits 38–43 after checking chain, metadata, netlist hash and owner |
-| Fork decision replay | All 9 fork payment decisions replayed exactly on mainnet circuit 43 ([evidence](fork-demo-mainnet-replay.json)) |
-| Deployer state | Nonce 10. No Stage 3 transaction has been sent. |
+| Agreement circuit graph | Circuits 38 (C07, duplicate guard), 39 (C08 brake, a LATCH), 40 (sum block), 41 (sum), 42 (comparator) and 43 (root). The root has eight direct REFs: 312 NAND and 1 LATCH. See [Stage 2 verification](stage-two-verification.json). |
+| Descriptors and account (Proposal A) | Seven transactions from the deployer: sumBlock `0xdcd7…f79a8`, sum `0x5a71…032a`, compare `0x3a8d…057f`, repeat `0xa999…85d0`, brake `0xe0e6…2c02` and root `0x2749…3127`. NwetaPolicyAccount `0xa10Ee1fDCB412e5e5B65C79644A1FAA248E741e2` was created at block 77819788. Total fees 0.000335829 OKB. See the [verification](stage-three-verification.json) and the [deployment journal](DEPLOYMENT-JOURNAL.md). |
+| Controlled financial demonstration (Proposal B) | 13 transactions and 3 read-only checks. The payout received 0.22 USDC. Payments of 0.15 without approval, 0.21 over the cap and 0.01 while latched were refused on chain. The approver's single Privy approval was spent exactly once. The brake was reset, and the agent revoked its authority. Total fees 0.000985741 OKB. The receipts table is in the [deployment journal](DEPLOYMENT-JOURNAL.md). |
+| Independent replay | All 8 decisions were replayed with `npx @nweta/cli@0.1.0 verify`. **32 of 32** circuit evaluations match. See the [summary](proposal-b-agent/replay-summary.txt) and the [unedited outputs](proposal-b-agent/replay/). |
+| Actual model-driven agent | Claude Code ran headless (`claude-sonnet-5`, the owner's Claude plan) in an isolated folder with `--strict-mcp-config`. It could act financially only through the five `@nweta/signer` MCP tools. Shell, PowerShell, file, web and sub-agent tools were disabled. Claude Code's other built-in, non-financial tools stayed available; the step 2 transcript shows `ToolSearch`. The agent accepted the terms, paid 0.03, bought one x402 resource and was refused twice by its session limits. Transcripts are in [proposal-b-agent](proposal-b-agent/). |
+| Human approval | The approver's Privy embedded wallet approved one exact intent from the production `/agreements` page (`0xe4504f36…3752`). Gas was pinned at 67,151 or less, with a 0.05 gwei maximum fee. |
+| Agreement state | Accepted, **revoked** (agent authority ended) and **not closed**. 0.28 USDC stays in the account. After 2026-12-20 16:00 UTC, the owner can call `close()` to return it. |
+
+## x402: live versus fork-tested
+
+| Kind | What | Evidence |
+| --- | --- | --- |
+| **Mainnet and production** | 402 discovery with the exact `nweta-receipt` offer. One 0.01 payment (`0x280c…18c5`). The seller refused redemption until the block was finalized. `resume_x402_purchase` with the same key then redeemed the same transaction (`recovered: true`) and delivered the content. No second payment was made. | `proposal-b-agent/step5-*.jsonl`; the signer journal |
+| **Fork-tested only** | A paid transaction replayed for a new challenge is rejected. Interruption at six points recovers with exactly one payment. | `docs/signer-fork-test.json` (59/59) |
+| **Deterministic** | The hosted seller against production storage: forged or missing attribution, underpayment, cross-challenge reuse, concurrent idempotent redemption | `protocol/verify-x402-storage.mjs` (12/12) |
+
+No live replay-rejection test was run, and none is claimed.
 
 ## Production services
 
 | Item | Evidence |
 | --- | --- |
-| Frontend | https://nweta.vercel.app (Vercel); judge entry `/judge` |
-| API | https://nweta-api.delealufejoel.workers.dev. `/health` reports authentication, database, transcription, mainnet read-only and strict rate limit as on; settlement and x402 are off. |
-| Database | Supabase Postgres project `nweta`, migrations 0001–0007 applied by CLI after dry runs. 25 tables, all with RLS. anon and authenticated have no table privileges; only the Worker's `service_role` does. |
-| Live authentication | Owner signed in with Privy on production and saved onboarding preferences. The Worker verified the ES256 access token, and Supabase holds the resulting profile row. |
-| Two-user isolation | `backend/scripts/isolation-test.mjs`, real Worker code against the production database with two synthetic subjects: **17/17**. Covers profiles, contacts and drafts persisted, and cross-user read, overwrite and delete refused. |
-| Hosted MCP | `POST /mcp`, Streamable HTTP, read-only, six tools. Verified with MCP Inspector CLI 2.18.0, the official MCP SDK, OpenAI Agents and LangGraph examples. Rate limited: a 30-request burst gave 20 × 200 and 10 × 429. |
-| x402 purchase storage | `protocol/verify-x402-storage.mjs`, the hosted seller against the production `x402_purchases` table and `bind_x402_purchase`, with a **deterministic chain fixture**: **12/12**. Covers 402 discovery; refusal of excessive price, out-of-scope seller, missing or forged EIP-191 attribution, unfinalized payment and underpayment; idempotent concurrent redemption; cross-challenge reuse refused. Test rows were removed. The route stays disabled. |
-| Agent acceptance | `/agents/accept` reads the exact terms. It allows acceptance only by the agreement's own agent signer, only for official or fork accounts, and never on mainnet until Stage 3 is verified. The headless path is `nweta inspect` / `accept-tx` ([`@nweta/cli`](https://www.npmjs.com/package/@nweta/cli) 0.1.0) and `acceptAgreement` in `@nweta/policy-sdk/agreement`. |
-
-## Fork evidence (isolated X Layer fork, impersonated accounts)
-
-| Item | Evidence |
-| --- | --- |
-| Full demonstration sequence | 21 steps across deployer, agent and approver, with gas per participant ([rehearsal](fork-demo-rehearsal.json), [logs](fork-demo-logs.json)) |
-| Agent acceptance | CLI `accept-tx` refuses the wrong signer. After acceptance by the agent, `accepted: true`, and a repeat attempt reports "Already accepted". The production build's page reads the accepted account correctly. |
-| Stage 3 executor | `protocol/test-stage-three-fork.mjs`: **8/8**. Covers recovery from a dropped response by nonce, six descriptors at CREATE-predicted addresses passing `verify()`, refusal of the template account row, account deployment with roles, terms and d8 binding read back, and keystore signing refused on a fork. Fork cost 0.000117 OKB against a 0.00100745 OKB maximum ([result](stage-three-fork-test.json)). |
+| Frontend | https://nweta.vercel.app (Vercel). The judge entry is `/judge`. |
+| API | https://nweta-api.delealufejoel.workers.dev. After the demonstration, `/health` shows settlement and x402 **disabled**, and `/v1/x402/report` returns 404. |
+| Proof indexer | Supabase Cron (pg_cron and pg_net) calls the leased, token-authenticated `POST /internal/indexer/run` every 5 minutes. `GET /v1/proof/decisions?account=0xa10E…41e2` returns all 12 events (accepted, 8 decisions, approved, brakeReset, revoked). Health is at `/v1/indexer/status`. |
+| Database | Supabase Postgres, migrations 0001–0009, RLS on every table, `service_role` only |
+| Packages | `@nweta/policy-sdk`, `@nweta/cli`, `@nweta/mcp`, `@nweta/tools` and `@nweta/signer` 0.1.0 on npm. Registry tarballs match the reviewed archives ([NPM-RELEASE.md](NPM-RELEASE.md)). |
+| Hosted MCP | `POST /mcp`, read-only, six tools |
 
 ## Automated tests (local and CI)
 
 | Suite | Result |
 | --- | --- |
-| Protocol (`node --test`) | 44 passed |
-| Backend (Vitest) | 29 passed |
-| Contracts (Forge) | 30 passed |
-| Frontend unit | 4 passed |
-| Framework examples (OpenAI Agents, LangGraph) | 4 passed. Uses a deterministic scripted model, **not** a live model run. |
-| Hosted Playwright (desktop and mobile, axe) | 50 passed, 2 skipped (local-only) |
-| CI | Nweta CI and Protocol v2 both green on `c34c918` |
+| Backend (Vitest) | 44 passed |
+| Hosted x402 seller (`node --test`) | passed |
+| Signer fork acceptance | 59/59 |
+| Digest-signing fork test | 6/6 |
+| CI | Nweta CI and Protocol v2 green on every pushed commit through `7d9516e` |
 
-## Not done or not live
+## Not done, or not live
 
-- Stage 3 deployment (six descriptors and the policy account) is **not approved**. The account row needs the owner's agent, approver and payout addresses.
-- No real payment, settlement or x402 sale has happened. `LIVE_ENABLED=false` and `X402_ENABLED=false`.
-- `@nweta/policy-sdk`, `@nweta/cli`, `@nweta/mcp` and `@nweta/tools` 0.1.0 are published on npm; registry checksums match the reviewed archives (see [NPM-RELEASE.md](NPM-RELEASE.md)). No provenance attestation (local publication).
-- The DeWEB publication refresh and the TapeSend gate are open.
-- No independent audit and no accessibility conformance claim. Non-English languages await native-speaker review.
+- **DeWEB:** proposal ready ([FINAL-PROPOSALS.md](FINAL-PROPOSALS.md#deweb-publication-proposal)) but not approved, funded or published.
+- **TapeSend:** gated.
+- **Hackathon entry:** not submitted.
+- **Settlement and x402:** switched off. The agreement is revoked but not closed.
+- **Audit and accessibility:** no independent audit and no conformance claim. Non-English languages await native-speaker review.

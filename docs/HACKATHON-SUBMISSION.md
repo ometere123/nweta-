@@ -8,24 +8,41 @@ Judge entry: https://nweta.vercel.app/judge. Evidence with labels: [submission e
 
 ## What is live, and what is not
 
-- **Live on mainnet:** the complete agreement circuit graph, circuits 38–43 (312 NAND, 1 LATCH, root with eight direct REFs). Anyone can evaluate them read-only from the Proof page.
-- **Live in production:** sign-in (Privy), saved preferences, contacts and drafts in Supabase with per-user isolation, and a hosted read-only MCP server for agents.
-- **Fork-rehearsed:** the full 21-step agreement, agent acceptance, and the Stage 3 deployment of six descriptors plus the policy account.
-- **Not live:** the policy account is not deployed and settlement is switched off. No real payment appears in the demo.
+- **Live on mainnet.** Circuits 38–43: 312 NAND and 1 LATCH; the root has eight direct REFs.
+  - Six descriptors and NwetaPolicyAccount `0xa10Ee1fDCB412e5e5B65C79644A1FAA248E741e2`.
+  - A controlled demonstration of 13 transactions:
+    - A Claude Code agent accepted the terms and paid 0.03 and 0.15 USDC (the 0.15 with the approver's Privy approval) plus one 0.01 x402 purchase.
+    - Payments of 0.15 without approval, 0.21 over the cap and 0.01 while latched were refused on chain.
+    - The brake was reset, and the agent revoked its authority.
+  - 32 of 32 replayed circuit evaluations match.
+- **Live in production.** Sign-in (Privy), Supabase persistence, the hosted read-only MCP server, and the Proof explorer with all 12 indexed events (refreshed every 5 minutes by Supabase Cron).
+- **Fork-tested only.** x402 cross-challenge replay rejection, interrupted-payment recovery at six points, and the DeWEB upload.
+- **Switched off now.** Settlement and x402. The agreement is revoked but **not closed**: 0.28 USDC remains until the owner calls `close()` after 2026-12-20 16:00 UTC. DeWEB and TapeSend are not published.
 
-## Video script (under three minutes)
+## Demo video recording plan (under three minutes)
 
-Label every shot on screen as **Mainnet**, **Production**, **Fork** or **Simulation**.
+**Setup**
+- 1920×1080 screen capture of a desktop browser at 100% zoom, signed in as the demo user.
+- Microphone voice-over and no music.
+- Burn a label into the corner of every shot: **Mainnet**, **Production**, **Fork** or **Recorded transcript**.
+- Record nothing live that spends money; every financial shot shows existing receipts.
 
-| Time | Shot | Say |
-| --- | --- | --- |
-| 0:00–0:20 | Landing page, then `/judge` | "Agents are starting to spend money. Nweta lets a person set the terms once, and every payment has to keep them." |
-| 0:20–0:50 | `/agents`, then `/agents/accept` reading the fork account (**Fork**) | "The agent sees the exact terms: who it may pay, the task fingerprint, its allowance and expiry. It has no authority until its own signer accepts this exact terms hash. Headless agents do the same from the CLI." |
-| 0:50–1:30 | Proof page evaluating circuit 43 (**Mainnet**): an allowed payment, then amount 100001 refused | "These are live TapeOut circuits on X Layer. The root combines eight circuits: budget, cap, allowance, time window, duplicate guard and the brake." |
-| 1:30–1:55 | Brake demo: one violation latches circuit 39, and the next payment is refused (**Mainnet** read-only) | "One violation latches the brake. Even if the agent keeps trying, nothing moves until the owner releases it." |
-| 1:55–2:20 | Fork replay table: 9 fork decisions matching mainnet circuit 43 (**Fork → Mainnet**) | "Every decision emits its inputs and state. Anyone can replay it against the live circuit and get the same answer." |
-| 2:20–2:40 | Sign in and save preferences, then the developer page with MCP and SDK (**Production**) | "People use it by voice or touch; developers and agents connect through the SDK, CLI or the hosted MCP server." |
-| 2:40–2:55 | Closing card | "Settlement goes live after the policy account is deployed with the owner's approval. Nweta: money on your terms." |
+**Shot list**
+
+| # | Time | Label | Screen | Voice-over |
+| --- | --- | --- | --- | --- |
+| 1 | 0:00–0:15 | Production | Landing page, then `/judge` | "Agents are starting to spend money. Nweta lets a person set the terms once, and every payment has to keep them." |
+| 2 | 0:15–0:40 | Production | `/agents` terms: payee, task fingerprint, total 0.25, per-payment 0.20, approval above 0.10, expiry | "The agent has no authority until its own signer accepts this exact terms hash." |
+| 3 | 0:40–1:05 | Recorded transcript | `docs/proposal-b-agent/step2-accept.jsonl` and `step4-pay.jsonl` in an editor, then the acceptance and payment receipts on the OKX explorer (Mainnet) | "This is a real Claude Code agent. It could act financially only through five signer tools: no shell or file access. It accepted the terms and paid 0.03 USDC." |
+| 4 | 1:05–1:30 | Mainnet | `/proof`: the 0.21 refusal over the cap and the latched brake refusing 0.01 | "It tried to pay over its cap. The circuit refused, and the brake latched. Nothing moves until the owner resets it." |
+| 5 | 1:30–1:50 | Production | The `/agreements` approval box; the approval receipt | "Larger payments need a person. The approver signed one exact intent, and it could be spent only once." |
+| 6 | 1:50–2:10 | Mainnet | The x402 purchase receipt plus `step5-x402-resume.jsonl` | "Agents can buy paid resources by x402. When the seller made it wait for finality, it resumed with the same payment instead of paying twice." |
+| 7 | 2:10–2:35 | Mainnet | Terminal: `npx @nweta/cli@0.1.0 verify` on one decision, then `replay-summary.txt` showing 32/32 | "Every decision carries its inputs and state. Anyone can replay it against the live circuits: 32 of 32 evaluations match." |
+| 8 | 2:35–2:55 | Production | Proof explorer with 12 events, ending on "revoked, not closed"; closing card | "The agent revoked its authority; the remaining 0.28 returns to the owner when the term ends. Nweta: money on your terms." |
+
+**After recording**
+- Check that every label matches [SUBMISSION-EVIDENCE.md](SUBMISSION-EVIDENCE.md), the cut runs under 3:00, and captions are included.
+- Make sure no token, keystore path or wallet secret is on screen.
 
 ## Commercial hypothesis
 
@@ -41,12 +58,13 @@ Label every shot on screen as **Mainnet**, **Production**, **Fork** or **Simulat
 | Innovation | Mutually accepted terms, stateful LATCH protection and exact decision replay |
 | Ecosystem integration | Six registered TapeOut circuits on X Layer evaluated on the same chain as settlement |
 | Product readiness and experience | Live sign-in and persistence, agent acceptance, Proof replay and the judge page |
-| Video | The script above, under three minutes, with every shot labelled |
+| Video | The recording plan above, under three minutes, with every shot labelled |
 
 ## Before submitting
 
-- Record the video from the script; keep fork shots labelled.
-- Attach the judge URL, repository commit and [submission evidence](SUBMISSION-EVIDENCE.md).
-- If the owner approves Stage 3 before submission: add the descriptor and account addresses and a builder-controlled payment receipt from the [deployment journal](DEPLOYMENT-JOURNAL.md). Otherwise state plainly that settlement is not yet deployed.
+- Record the video from the plan above.
+- Attach the judge URL, the repository commit and the [submission evidence](SUBMISSION-EVIDENCE.md).
+- If the owner approves and publishes DeWEB, add its container and `43.2.272.tape` resolution. Otherwise, state that it is unpublished.
+- The owner submits the entry. It has not been submitted.
 
 [Official judging and submission criteria](https://web3.okx.com/xlayer/build-x-series)

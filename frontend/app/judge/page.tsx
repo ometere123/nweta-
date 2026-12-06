@@ -7,25 +7,25 @@ const modules=[
   {name:"Protocol",path:"/protocol",action:"Read how terms are enforced",detail:"See how exact integer inputs reach NAND, LATCH and native REF circuits."},
   {name:"Pay",path:"/app",action:"Practise a payment",detail:"Review a demo recipient and amount before sending. The demo moves no USDC."},
   {name:"Agents",path:"/agents",action:"Read an agent mandate",detail:"Review the recipient, task, allowance and expiry an agent may act within, then see how the agent’s own signer accepts them at /agents/accept."},
-  {name:"Agreements",path:"/app/agreements",action:"Prepare and test an agreement",detail:"Draft fixed-term terms, save them, and test a payment against live circuit 43. Deployment is not yet open."},
+  {name:"Agreements",path:"/app/agreements",action:"Prepare and test an agreement",detail:"Draft fixed-term terms, save them, and test a payment against live circuit 43. Creating new agreements on mainnet is switched off."},
   {name:"Studio",path:"/studio",action:"Author and simulate a rule",detail:"Change exact inputs and inspect a candidate circuit’s output and next state locally."},
   {name:"Library",path:"/library",action:"Search the 28 designs",detail:"Browse 24 primitive designs and four native compositions, including the shared agreement variant."},
   {name:"Proof",path:"/circuits",action:"Evaluate live circuits",detail:"Run the six registered circuits on X Layer mainnet and see outputs, state and dependencies."},
   {name:"Developers",path:"/developers",action:"Read the developer guide",detail:"Public evaluation API, SDK, CLI and MCP server, each with its status."},
 ];
 const evidence=[
-  ["Live on mainnet","Six registered circuits, evaluated by read-only calls on the Proof page."],
+  ["Live on mainnet","Six registered circuits, and one deployed agreement account (0xa10E…41e2) that made 8 real USDC decisions: 0.22 USDC paid, 3 refused, all replayable on the Proof page."],
   ["Live in production","Sign-in, saved preferences, contacts and drafts, with each person’s data isolated, plus a read-only MCP server for agents."],
   ["Local simulation","The policy lab and Studio evaluate circuits in your browser."],
-  ["Fork-rehearsed","The full agreement, agent acceptance, Stage 3 deployment, recovery and DeWEB ran on local X Layer forks."],
-  ["Not yet live","The policy account is not deployed and settlement is switched off. No payment here is real."],
+  ["Fork-rehearsed","Recovery, x402 replay rejection and interruption cases, and the DeWEB publication ran on local X Layer forks."],
+  ["Switched off","After the controlled demonstration the agent revoked its authority and settlement was switched off again. Payments on this site are not live; the agreement stays open, holding 0.28 USDC, until its owner closes it after expiry."],
 ];
 
 export default function JudgePage(){
   return <Shell width="reading">
     <h1>Money on your terms</h1>
     <p className="lede">People increasingly let software and agents spend for them. Nweta lets a person set the terms once: who may be paid, how much, until when, and what stops everything. Then the chain enforces those terms on every payment, for humans and agents alike.</p>
-    <p className="callout">No wallet or payment is needed here. Only the circuits listed under mainnet are live; everything else is labelled as simulation, fork rehearsal or not yet deployed.</p>
+    <p className="callout">No wallet or payment is needed here. Mainnet items are real; everything else is labelled as production, simulation or fork rehearsal.</p>
     <p><Link className="button" href="/demo">Start with a live scenario</Link></p>
 
     <h2>What enforces the terms</h2>

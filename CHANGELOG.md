@@ -1,4 +1,5 @@
 # Changelog
+- **2026-12-07:** Corrected the judge page and the DeWEB artifact with the mainnet record. Added the DeWEB publication proposal (unsigned and unfunded), the submission evidence pack and the video recording plan.
 
 ## 2026-12-06 — Proposal B on mainnet
 

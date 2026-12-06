@@ -1,0 +1,135 @@
+{
+  "kind": "DeWEB publication proposal (unapproved)",
+  "status": "awaiting owner approval; do not fund, sign or publish",
+  "chainId": 196,
+  "artifact": {
+    "path": "deweb/index.html",
+    "builder": "node protocol/build-web.mjs",
+    "size": 38521,
+    "sha256": "0x1ba3070e4118ff6758171012e3a96d81c3e4723ebfdfbcf55ee37af28da38f29",
+    "chunkBytes": 12000,
+    "chunks": 4
+  },
+  "circuitId": 43,
+  "processor": "0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355",
+  "circuitOwner": "0x13f0a2d6D9f5fE9beC60CedF53D2a020Da3A3710",
+  "container": "0x2a9dfb568641B6Ae29957571D4450b2faC0928E9",
+  "name": "43.2.272.tape",
+  "contracts": {
+    "containerOpener": "0x536adD8F30f03b69f6fbF29d425A816A0dC50106",
+    "siteRegistry": "0xd6EFb7adCc9c83dC4924Ad56f6a8E4e969b9ADB6",
+    "domainBinding": "0x68809Fd2fb343aA57D0aeB7f33Defe477c9666f9"
+  },
+  "rehearsal": {
+    "evidence": "docs/deweb-final-rehearsal.json",
+    "forkBlock": 77831942,
+    "readbackVerified": true
+  },
+  "transactions": [
+    {
+      "n": 1,
+      "target": "0x536adD8F30f03b69f6fbF29d425A816A0dC50106",
+      "signature": "open(address,uint256)",
+      "valueWei": "80000000000000000",
+      "rehearsedGasUsed": "167244",
+      "gasLimit": "203297",
+      "maxFeePerGasWei": "50000000",
+      "l1UpperBoundWei": "0",
+      "operatorFeeWei": "0",
+      "maximumWei": "80010164850000000",
+      "unsignedCalldataKeccakInput": "see rehearsal row 0"
+    },
+    {
+      "n": 2,
+      "target": "0xd6EFb7adCc9c83dC4924Ad56f6a8E4e969b9ADB6",
+      "signature": "putFile(address,string,string,bytes32,bytes)",
+      "valueWei": "0",
+      "rehearsedGasUsed": "2906787",
+      "gasLimit": "3539225",
+      "maxFeePerGasWei": "50000000",
+      "l1UpperBoundWei": "0",
+      "operatorFeeWei": "0",
+      "maximumWei": "176961250000000",
+      "unsignedCalldataKeccakInput": "see rehearsal row 1"
+    },
+    {
+      "n": 3,
+      "target": "0xd6EFb7adCc9c83dC4924Ad56f6a8E4e969b9ADB6",
+      "signature": "appendChunk(address,string,uint256,bytes)",
+      "valueWei": "0",
+      "rehearsedGasUsed": "2764470",
+      "gasLimit": "3365752",
+      "maxFeePerGasWei": "50000000",
+      "l1UpperBoundWei": "0",
+      "operatorFeeWei": "0",
+      "maximumWei": "168287600000000",
+      "unsignedCalldataKeccakInput": "see rehearsal row 2"
+    },
+    {
+      "n": 4,
+      "target": "0xd6EFb7adCc9c83dC4924Ad56f6a8E4e969b9ADB6",
+      "signature": "appendChunk(address,string,uint256,bytes)",
+      "valueWei": "0",
+      "rehearsedGasUsed": "2764470",
+      "gasLimit": "3365752",
+      "maxFeePerGasWei": "50000000",
+      "l1UpperBoundWei": "0",
+      "operatorFeeWei": "0",
+      "maximumWei": "168287600000000",
+      "unsignedCalldataKeccakInput": "see rehearsal row 3"
+    },
+    {
+      "n": 5,
+      "target": "0xd6EFb7adCc9c83dC4924Ad56f6a8E4e969b9ADB6",
+      "signature": "appendChunk(address,string,uint256,bytes)",
+      "valueWei": "0",
+      "rehearsedGasUsed": "710287",
+      "gasLimit": "864532",
+      "maxFeePerGasWei": "50000000",
+      "l1UpperBoundWei": "0",
+      "operatorFeeWei": "0",
+      "maximumWei": "43226600000000",
+      "unsignedCalldataKeccakInput": "see rehearsal row 4"
+    },
+    {
+      "n": 6,
+      "target": "0xd6EFb7adCc9c83dC4924Ad56f6a8E4e969b9ADB6",
+      "signature": "setFallback(address,string)",
+      "valueWei": "0",
+      "rehearsedGasUsed": "114250",
+      "gasLimit": "138722",
+      "maxFeePerGasWei": "50000000",
+      "l1UpperBoundWei": "0",
+      "operatorFeeWei": "0",
+      "maximumWei": "6936100000000",
+      "unsignedCalldataKeccakInput": "see rehearsal row 5"
+    },
+    {
+      "n": 7,
+      "target": "0x68809Fd2fb343aA57D0aeB7f33Defe477c9666f9",
+      "signature": "bind(string,address,uint256)",
+      "valueWei": "0",
+      "rehearsedGasUsed": "185838",
+      "gasLimit": "225987",
+      "maxFeePerGasWei": "50000000",
+      "l1UpperBoundWei": "0",
+      "operatorFeeWei": "0",
+      "maximumWei": "11299350000000",
+      "unsignedCalldataKeccakInput": "see rehearsal row 6"
+    }
+  ],
+  "totals": {
+    "containerFeeWei": "80000000000000000",
+    "uploadGasMaximumWei": "563699150000000",
+    "otherGasMaximumWei": "21464200000000",
+    "gasMaximumWei": "585163350000000",
+    "expectedGasAt20000001Wei": "192266929613346",
+    "recurringWei": "0 (DomainBinding monthlyFee() == 0 at proposal time; bind for 1 month)",
+    "maximumTotalWei": "80585163350000000"
+  },
+  "owner": {
+    "balanceWei": "2021817713306886",
+    "nonce": 25,
+    "additionalFundingRequiredWei": "78563345636693114"
+  }
+}
