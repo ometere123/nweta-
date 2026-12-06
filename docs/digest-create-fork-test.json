@@ -1,0 +1,33 @@
+{
+  "evidence": "Anvil fork of X Layer, disposable keystore",
+  "at": "2026-12-06T20:18:49.895Z",
+  "dataChars": 52762,
+  "passed": 6,
+  "failed": 0,
+  "results": [
+    {
+      "name": "the account creation data exceeds the Windows command-line limit",
+      "ok": true
+    },
+    {
+      "name": "a signature from another key is refused before broadcast",
+      "ok": true
+    },
+    {
+      "name": "cast signs the digest and the raw transaction is accepted",
+      "ok": true
+    },
+    {
+      "name": "the broadcast transaction has exactly the record fields",
+      "ok": true
+    },
+    {
+      "name": "the raw transaction executes: mined, and the constructor owner guard reverts for a non-owner sender",
+      "ok": true
+    },
+    {
+      "name": "the same creation simulated from the deployer succeeds (returns runtime code)",
+      "ok": true
+    }
+  ]
+}

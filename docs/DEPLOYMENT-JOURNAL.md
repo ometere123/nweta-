@@ -238,3 +238,23 @@ The owner approved Proposal A in chat.
 - **Approval:** `stage-three.mjs` is a bound file, so the approval for `decb9c1` no longer matches. Execution needs the owner's approval of the commit that contains this fix. Every other value is unchanged.
 
 - **Re-approval (2026-12-06):** the owner approved Proposal A at `d782362b6035d13a38898d397e1a7e32fa1506b5` with every other value unchanged. The approval file is updated.
+
+### Proposal A progress and step 7 stop (2026-12-06)
+
+Steps 1–6 are confirmed and verified at their predicted addresses:
+
+| Nonce | Hash |
+| --- | --- |
+| 10 | `0xb4d6d69fa2ee8ca8ee2dd0559c50cd9d02e69a2da426ae0b89c7f21028c4956c` |
+| 11 | `0xc9750be0365bf8e9ff3f1556367bc229e70a28ac261c7d76d503caf81f11f349` |
+| 12 | `0xe145a8f352981020970327abc0184414559c9ede4d7622ebbc0953c553e4089a` |
+| 13 | `0x3d4af15c54df2b7739b2ec84e9bbb684de7224e60ab66700ad4bfef0f12a3f31` |
+| 14 | `0xf5c936c400ecee5b5815ac97ad9c211e666e76e8b6ff470a1353264a887b97aa` |
+| 15 | root, block 77,818,988, at `0x27493d5ccb8de2151e8ae6b4d1233f691d633127` |
+
+The two earlier stops were dropped RPC connections while waiting for a receipt. Reconciliation found each transaction mined.
+
+- **Step 7 (account, nonce 16) was not sent.** Its creation data is 52,762 characters, longer than the Windows command-line limit of 32,767, so cast never started. Nonce 16 was unused on latest and pending, and the account had no code. The journal entry was resolved after that check.
+- **Fix:** `signCreateByDigest` in `protocol/stage-three.mjs`. cast signs only the 32-byte EIP-1559 hash, at its own keystore prompt. `cast wallet verify` confirms the deployer signed. Node assembles the raw transaction and broadcasts it once. It is used only for creations longer than 30,000 characters.
+- **Fork test:** `protocol/test-digest-create-fork.mjs`, 6/6. A signature from another key is refused before broadcast. The broadcast fields equal the record exactly. The same creation simulated from the deployer on mainnet returns runtime code.
+- **Approval:** `stage-three.mjs` is a bound file, so step 7 needs the owner's approval at the new commit.

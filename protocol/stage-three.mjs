@@ -237,7 +237,47 @@ async function waitReceipt(chain,hash,local){
   }
   return null;
 }
+// Minimal RLP for EIP-1559 envelopes.
+const bytesOf=h=>{const s=String(h).replace(/^0x/,'');return Buffer.from(s.length%2?'0'+s:s,'hex');};
+const intBytes=v=>{const n=BigInt(v);return n===0n?Buffer.alloc(0):bytesOf(n.toString(16));};
+function rlp(item){
+  if(Array.isArray(item)){const body=Buffer.concat(item.map(rlp));return Buffer.concat([rlpLength(body.length,0xc0),body]);}
+  if(item.length===1&&item[0]<0x80)return item;
+  return Buffer.concat([rlpLength(item.length,0x80),item]);
+}
+function rlpLength(n,offset){if(n<56)return Buffer.from([offset+n]);const b=intBytes(n);return Buffer.concat([Buffer.from([offset+55+b.length]),b]);}
+
+/**
+ * Contract creation whose bytecode is too long for a Windows command line (32,767 characters).
+ * cast signs only the 32-byte EIP-1559 signing hash, with its own keystore prompt; cast verifies the
+ * signature recovers to the expected sender; this process assembles the exact raw transaction and
+ * broadcasts it once. signerArgs selects the keystore (the deployer account by default).
+ */
+export async function signCreateByDigest(chain,u,{signerArgs,from=OWNER}){
+  assert.ok(!u.to,'Digest signing is only for contract creation');
+  const {keccak256}=await import('./wallet.mjs');
+  const fields=[intBytes(196),intBytes(u.nonce),intBytes(u.maxPriorityFeePerGas),intBytes(u.maxFeePerGas),intBytes(u.gas),
+    Buffer.alloc(0),intBytes(u.value??0),bytesOf(u.data),[]];
+  const hex=b=>'0x'+Buffer.from(b).toString('hex');
+  const digest=hex(keccak256(Buffer.concat([Buffer.from([2]),rlp(fields)])));
+  const signed=spawnSync('cast',['wallet','sign','--no-hash',...signerArgs,digest],{stdio:['inherit','pipe','inherit'],encoding:'utf8'});
+  const sig=String(signed.stdout??'').match(/0x[0-9a-fA-F]{130}/)?.[0];
+  if(signed.status!==0||!sig)return {unknown:false,refused:'cast did not return a signature; nothing was broadcast'};
+  const verified=spawnSync('cast',['wallet','verify','--no-hash','--address',from,digest,sig],{encoding:'utf8'});
+  if(verified.status!==0)return {unknown:false,refused:'signature does not recover to '+from+'; nothing was broadcast'};
+  const r=bytesOf(sig.slice(2,66)),s=bytesOf(sig.slice(66,130)),v=parseInt(sig.slice(130,132),16);
+  const yParity=v>=27?v-27:v;
+  assert.ok(yParity===0||yParity===1,'Unexpected signature recovery id');
+  const strip=b=>{let i=0;while(i<b.length-1&&b[i]===0)i++;return b.subarray(i);};
+  const rawBytes=Buffer.concat([Buffer.from([2]),rlp([...fields,intBytes(yParity),strip(r),strip(s)])]);
+  const raw=hex(rawBytes),hash=hex(keccak256(rawBytes));
+  try{await chain.r('eth_sendRawTransaction',[raw]);}
+  catch(e){const seen=await chain.r('eth_getTransactionByHash',[hash]).catch(()=>null);if(!seen)return {unknown:true,hash,reason:e.message};}
+  return hash;
+}
+
 async function sign(chain,u,{local,account}){
+  if(!local&&!u.to&&u.data.length>30000)return signCreateByDigest(chain,u,{signerArgs:['--account',account]});
   if(local)return chain.r('eth_sendTransaction',[{from:OWNER,data:u.data,value:u.value,nonce:u.nonce,gas:u.gas,maxFeePerGas:u.maxFeePerGas,maxPriorityFeePerGas:u.maxPriorityFeePerGas}]);
   // cast's --create takes trailing constructor arguments, so every option must come before it.
   const out=spawnSync('cast',['send','--account',account,'--from',OWNER,'--chain','196','--rpc-url',chain.rpc.url,
