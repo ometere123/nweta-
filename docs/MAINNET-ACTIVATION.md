@@ -26,15 +26,17 @@ must report `complete`. Record hashes, fees and receipt-derived addresses in the
 
 1. `backend/src/decisions.ts` `OFFICIAL_ACCOUNTS`: `{address, deployTx, deployer}` from the receipt.
    `frontend/lib/official.ts` `OFFICIAL_ACCOUNTS`: the same address.
-2. Worker vars: `INDEXER_START_BLOCK` = deployment block; `DECISION_INDEXER_ENABLED=true`; cron
-   `*/5 * * * *` in `env.production.triggers`. Deploy: `cd backend; npx wrangler deploy --env production`.
+2. Worker vars: `INDEXER_START_BLOCK` = deployment block; `DECISION_INDEXER_ENABLED=true`. The schedule is Supabase
+   Cron (migration 0009), not a Worker cron, because the account's free cron slots are taken. pg_cron
+   POSTs `/internal/indexer/run` every five minutes with the Vault secret `nweta_indexer_token`, which
+   equals the Worker secret `INDEXER_RUN_TOKEN`. Production `triggers.crons` is empty. Deploy: `cd backend; npx wrangler deploy --env production`.
 3. Vercel production: `NEXT_PUBLIC_SHARED_POLICY_ACCOUNT`, `NEXT_PUBLIC_SHARED_SUM_DESCRIPTOR` (41),
    `NEXT_PUBLIC_SHARED_COMPARE_DESCRIPTOR` (42), `NEXT_PUBLIC_SHARED_ROOT_DESCRIPTOR` (43),
    `NEXT_PUBLIC_HISTORY_START_BLOCK`. Keep `NEXT_PUBLIC_LIVE_ENABLED=false`,
    `NEXT_PUBLIC_LEGACY_VAULT=false`, `NEXT_PUBLIC_ENABLE_FORK_TESTING=false`. Redeploy.
 4. Verify: `GET /health` shows `agreementAccount: configured`, `decisionIndexer: configured`,
    settlement and x402 still `disabled`; `/agents/accept?account=…` shows the official account; the
-   Proof page lists only that account. The first cron runs index from the deployment block in
+   Proof page lists only that account. `GET /v1/indexer/status` reports healthy. The first scheduled runs index from the deployment block in
    100-block ranges, at most 8 per run, holding back 12 confirmations.
 
 ## 3. Agent acceptance (agent signer, its own key)

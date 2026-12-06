@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-06 — Proposal A on mainnet; Supabase Cron indexer
+
+- **Proposal A:** all 7 transactions are confirmed. The NwetaPolicyAccount is at `0xa10E…41e2`, block 77819788. Gas spent: 0.000335829356791467 OKB.
+- **Official account:** recorded on the backend and frontend. `/agents/accept` and the proof page show it. The proof page states that no mainnet decision event exists yet.
+- **Decision indexer:** scheduled by Supabase Cron (pg_cron and pg_net) through a token-authenticated, leased `POST /internal/indexer/run`.
+  - Run state is sanitized and public at `GET /v1/indexer/status`.
+  - The Worker cron was removed from production.
+- **Funding update:** the owner now needs 0 OKB and 0.50 USDC. The total to fund is 0.0011 OKB and 0.50 USDC.
+
 ## 2026-12-06 — execution gate corrections
 
 - The Stage 3 script now requires an explicit `-Record` and refuses the template. The docs name `docs/xlayer-stage-three-account.json`.

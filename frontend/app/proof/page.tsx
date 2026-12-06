@@ -17,7 +17,7 @@ export default function ProofPage(){
         <li><span><strong>The rule</strong>Circuit 43 on the TapeOut processor, whose netlist bytes, owner and shape are checked before every evaluation. <Status kind="live"/></span></li>
         <li><span><strong>The answer</strong>Two output bits (payment allowed, brake allows) and the brake’s next state. <Status kind="live"/></span></li>
         <li><span><strong>The second opinion</strong>The account recomputes the answer in Solidity and refuses on any mismatch. <Status kind="fork"/></span></li>
-        <li><span><strong>The receipt</strong>A DecisionProof event holds the inputs, prior state, next state and output, ready to replay. <Status kind="not-deployed"/></span></li>
+        <li><span><strong>The receipt</strong>A DecisionProof event holds the inputs, prior state, next state and output, ready to replay. <Status kind="draft">No mainnet event yet</Status></span></li>
       </ol>
     </section>
     <section className="band" style={{paddingInline:0}} aria-labelledby="verify-h">

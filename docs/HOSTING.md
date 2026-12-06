@@ -28,7 +28,7 @@ Individual Vercel deployment URLs sit behind Vercel Authentication. Only the pro
   - 43 with the defaults returns `0x03` (payment allowed, brake allows).
   - 43 with amount 100001 is refused.
 - Rate limiting: there is an in-isolate limiter plus the free `ratelimits` binding (20 requests per 60 s per IP). Both are approximate per location. Bursts of 40–45 requests did not produce a 429. Treat this as best-effort; a strict limit needs a WAF rule on a custom domain zone.
-- Production config sets `LIVE_ENABLED=false` and `X402_ENABLED=false`, has no cron, and holds no signing key.
+- Production config sets `LIVE_ENABLED=false` and `X402_ENABLED=false`, has no Worker cron (Supabase Cron calls the leased `/internal/indexer/run`), and holds no signing key.
 
 ## Frontend evidence (hosted)
 - `/`, `/judge`, `/circuits`, `/agreements`, `/app/send` and `/protocol/index.html` return 200.
@@ -40,7 +40,7 @@ Individual Vercel deployment URLs sit behind Vercel Authentication. Only the pro
 | Integration | Status | Owner action |
 |---|---|---|
 | X Layer RPC | Configured (public `rpc.xlayer.tech`, with fallbacks) | None |
-| Supabase | **Live.** Project `nweta` (eu-west-1); migrations 0001–0007 applied with `supabase db push --remote` after dry runs | Future migrations: `npx supabase db push --remote --dry-run`, then apply. Do not reset or repair history. The indexer cron stays off until Stage 3 lists an official account. |
+| Supabase | **Live.** Project `nweta` (eu-west-1); migrations 0001–0007 applied with `supabase db push --remote` after dry runs | Future migrations: `npx supabase db push --remote --dry-run`, then apply. Do not reset or repair history. Migrations 0008 and 0009 are applied. The `nweta-decision-indexer` job runs every five minutes. pg_net objects stay granted to PUBLIC by `supabase_admin`, which the project cannot revoke; the mitigations are in the deployment journal. |
 | Privy auth and wallet | **Live.** Owner sign-in and saved preferences verified on production | `PRIVY_VERIFICATION_KEY` must be the complete multi-line PEM; a truncated key makes every session "Invalid session". |
 | Voice transcription | **Configured, metered** (`OPENAI_API_KEY` set at the owner's instruction) | Usage is billed per request; remove the secret to disable. |
 | Hosted x402 | Code and tests present, **disabled** | Keep `X402_ENABLED=false`. Enabling it needs the deployed account (Stage 3) and separate approval. |

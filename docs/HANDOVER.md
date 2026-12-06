@@ -2,6 +2,23 @@
 
 ## Current checkpoint
 
+### Proposal A complete; indexer on Supabase Cron (2026-12-06)
+
+- **Proposal A:** executed and verified (`complete: true`). The receipts are in the deployment journal.
+  - Account `0xa10Ee1fDCB412e5e5B65C79644A1FAA248E741e2`, block 77819788.
+  - Spent 0.000335829356791467 OKB. The deployer is at nonce 17 with 0.002259721410202069 OKB.
+- **Indexer:** Supabase Cron job `nweta-decision-indexer` runs `*/5`. It calls `POST /internal/indexer/run`, authenticated with Vault `nweta_indexer_token`, which equals the Worker secret `INDEXER_RUN_TOKEN`.
+  - Runs hold a lease and are idempotent.
+  - Health is at `/v1/indexer/status`.
+  - The checkpoint is advancing about 800 blocks per run until it catches up.
+- **Still off:** settlement and x402.
+- **Waiting on the owner:**
+  - Proposal B approval.
+  - Funding: agent 0.0010 OKB, approver 0.0001 OKB, owner 0.50 USDC. The owner needs no OKB.
+  - npm publication of `@nweta/signer`.
+  - DeWEB.
+  - Final submission.
+
 ### Execution gate corrections (2026-12-06)
 
 - **Proposal A command:** `powershell -File scripts/execute-stage-three.ps1 -Record docs/xlayer-stage-three-account.json`. The script now requires `-Record` and refuses the template. The script is a bound file, so the approval must name the commit that contains this change, not 34e5ce6.

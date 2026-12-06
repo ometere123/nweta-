@@ -22,8 +22,9 @@ their contents are reported as unknown. `wrangler` 4.171.0 merges `vars` from `w
 | `OPEN_EXCHANGE_RATES_APP_ID` | indicative currencies | optional | unknown | secret present | not exercised this session | — | — |
 | `LIVE_ENABLED` | d8 settlement gate | yes | `false` | var `false` | health: `settlement: disabled` | Stage 3 + approval | approve activation later |
 | `MAX_BODY_BYTES` | request bound | yes | `1000000` | var | — | — | — |
-| `DECISION_INDEXER_ENABLED` | Proof explorer indexer | yes | `false` | var `false` | adapter tests 12/12; production DB functions exercised on isolated chain 31337 | verified Stage 3 account in `OFFICIAL_ACCOUNTS` | — |
-| `INDEXER_START_BLOCK` | first block | after Stage 3 | blank | unset | indexer never starts before the verified deployment block | Stage 3 receipt | — |
+| `DECISION_INDEXER_ENABLED` | Proof explorer indexer | yes | `false` | var `true` | adapter tests 12/12; production DB functions exercised on isolated chain 31337 | verified Stage 3 account in `OFFICIAL_ACCOUNTS` | — |
+| `INDEXER_RUN_TOKEN` | authenticates `POST /internal/indexer/run` (Supabase Cron) | yes, to schedule | unset | Worker secret; the same value is in Supabase Vault as `nweta_indexer_token` | token tests in `indexer-run.test.ts` | 64 hex characters, indexing only. Never the service-role key or the buyer token | — |
+| `INDEXER_START_BLOCK` | first block | after Stage 3 | blank | `77819788` | indexer never starts before the verified deployment block | Stage 3 receipt | — |
 | `INDEXER_CONFIRMATIONS` | finality depth | yes | `12` | var `12` | — | — | — |
 | `INDEXER_BATCH_SIZE` | log range | yes | `100` | var `100` | capped at 100 in code | — | — |
 | `INDEXER_MAX_RANGES` | work per cron run | yes | `8` | var `8` | bounded-resume test | — | — |

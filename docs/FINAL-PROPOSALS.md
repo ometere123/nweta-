@@ -165,20 +165,19 @@ Evidence: `docs/fork-demo-rehearsal.json`, `docs/fork-demo-logs.json`.
 | Agent (accept, 0.03, x402, revoke) | 4 | 14,931,988 | 0.0007465994 | 0.000247 |
 | Approver (approve) | 1 | 67,151 | 0.0000033576 | 0.0000011 |
 
-## Funding table (proposed; do not fund before approval)
+## Funding table (updated after Proposal A; do not fund before approval)
 
-Balances read at block 77,805,673.
+Balances are read after Proposal A was executed. The deployer is at nonce 17. Proposal A spent 0.000335829356791467 OKB.
 
 | Participant | Address | Current | Required balance | Additional OKB | Additional USDC | Purpose | Proposed maximum expenditure |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Deployment owner | `0x13f0…3710` | 0.002595550767 OKB, 0 USDC | ≥ 0.0032477140 OKB, 0.50 USDC | **0.0010** | **0.50** | Stage 3 (7 tx) and Proposal B owner steps (8 tx) | 0.0032477140 OKB gas (A 0.0010074485 + B 0.0022402655). 0.50 USDC moves into the account and 0.22 USDC goes out to the payout, all within the agreement |
+| Deployment owner | `0x13f0…3710` | 0.002259721410202069 OKB, 0 USDC | ≥ 0.0022402655 OKB, 0.50 USDC | **0** | **0.50** | Proposal B owner steps (8 tx) | 0.0022402655 OKB gas. 0.50 USDC moves into the account and 0.22 USDC goes out to the payout, all within the agreement |
 | Autonomous agent | `0x3266…79E8` | 0 OKB | ≥ 0.0007466 OKB | **0.0010** | 0 | accept, 0.03 payment, x402 purchase, revoke | 0.0008 OKB (the session `--max-gas-okb`) |
 | Human approver | `0xDd23…e641` | 0 OKB | ≥ 0.0000034 OKB | **0.0001** | 0 | one `approve`. The margin covers Privy's own fee choice | 0.0001 OKB |
 | Payout recipient | `0xFd69…9D09` | 0.046 OKB | — | 0 | 0 | receives 0.22 USDC | none |
 
-- **Totals to fund:** 0.0021 OKB and 0.50 USDC.
-- **Changes from the provisional plan:** the agent needs 0.0010 OKB rather than 0.0015, and the approver 0.0001 rather than 0.0002. Both figures come from the fresh rehearsal's gas limits at a 0.05 gwei cap.
-- **Owner balance check:** after funding, the owner holds 0.003596 OKB against a ceiling of 0.003248.
+- **Totals to fund:** 0.0011 OKB and 0.50 USDC.
+- **Owner balance check:** the owner already holds 0.0022597214 OKB, which covers the Proposal B ceiling of 0.0022402655 OKB with a margin of 0.0000194559 OKB. The owner needs USDC only. If gas rises before Proposal B, re-quote, and add 0.0005 OKB for headroom at your discretion.
 - **DeWEB:** not included. It stays last and separate (measured ceiling 0.0805 OKB).
 
 ## Hosted x402 activation (inside approval B)
@@ -230,7 +229,7 @@ Balances read at block 77,805,673.
 ## Owner actions, in order
 
 1. Review this file, `docs/xlayer-stage-three-account.json` and `docs/signer-fork-test.json`. Approve Proposal A and its 0.0010074485 OKB ceiling.
-2. Fund the deployment owner with 0.0010 OKB and 0.50 USDC. That is part of the approval, at your discretion.
+2. Fund the deployment owner with 0.50 USDC; no OKB is needed after Proposal A. That is part of the approval, at your discretion.
 3. Run Proposal A and verify it. Then configure from the receipts (MAINNET-ACTIVATION §2).
 4. Approve publication of `@nweta/signer@0.1.0`, or run it from the repository.
 5. Fund the agent with 0.0010 OKB and the approver with 0.0001 OKB. Run `claude auth login` for the Claude Code demonstration.
