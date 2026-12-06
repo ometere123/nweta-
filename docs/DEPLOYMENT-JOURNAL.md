@@ -258,3 +258,5 @@ The two earlier stops were dropped RPC connections while waiting for a receipt. 
 - **Fix:** `signCreateByDigest` in `protocol/stage-three.mjs`. cast signs only the 32-byte EIP-1559 hash, at its own keystore prompt. `cast wallet verify` confirms the deployer signed. Node assembles the raw transaction and broadcasts it once. It is used only for creations longer than 30,000 characters.
 - **Fork test:** `protocol/test-digest-create-fork.mjs`, 6/6. A signature from another key is refused before broadcast. The broadcast fields equal the record exactly. The same creation simulated from the deployer on mainnet returns runtime code.
 - **Approval:** `stage-three.mjs` is a bound file, so step 7 needs the owner's approval at the new commit.
+
+- **Re-approval (2026-12-06):** the owner approved the remaining step at `be79612374b1ec635056d99e79108fa61243905f` with every other value unchanged.
