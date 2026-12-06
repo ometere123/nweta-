@@ -7,13 +7,13 @@ Stage 1 is complete and verified. No other stage is authorized. Each stage requi
 | Stage | C07 Duplicate Guard and C08 Financial Brake: **executed and verified** |
 | Approved ceiling for this stage | **0.00555993820 OKB** (owner, 2026-12-05, at `da58c2c`) |
 | Actual native expenditure for this stage | **0.005532761420638071 OKB** |
-| Verified deployer balance | **0.008202918629361929 OKB** at block 77,747,236 |
+| Verified deployer balance | **0.038202918629361929 OKB** at block 77,749,376, after the owner's 0.030 OKB top-up (exactly +0.030 over the post-Stage 1 0.008202918629361929) |
 | Stage transaction hashes and circuit IDs | Below. C07 = **38**, C08 = **39** |
 | Descriptors, shared account and container addresses | None |
 | Failed mainnet operations for this stage | None. One executor parse failure after a successful broadcast, reconciled without resubmission |
 | Inventory | 6 NAND, 0 LATCH |
 | Pending | Owner review of the rehearsed d8 Stage 2 proposal below. **Not approved** |
-| Next funding requirement | **0.027502098420638071 OKB** to cover the Stage 2 maximum. **0.028509546920638071 OKB** to also cover Stage 3 deployment |
+| Funding position | **Fully funded; this is not an execution approval.** The balance covers the Stage 2 maximum with **0.002497901579361929 OKB** to spare. At the 0.02 gwei base fee, about **0.002595550767 OKB** is expected to remain after Stage 2 and about **0.002259734610 OKB** after Stage 3. If both stages spend their full maximum, **0.001490453079361929 OKB** remains. |
 
 ## d8 Stage 2 proposal (rehearsed, unapproved)
 
@@ -59,15 +59,49 @@ Fork rehearsal approval (2026-12-06) covers local rehearsal and read-only verifi
 - **Cost:** maximum **0.0010074485 OKB**, expected about 0.000335816 OKB.
 - **Remaining settlement budget (Stage 2 + 3):** maximum **0.03671246555 OKB**, which needs **0.028509546920638071 OKB** of additional funding. This excludes the USDC float, gas for role and guardian addresses, and any DeWEB publication.
 
-**Executor hardening after the Stage 1 incident.** The Stage 2 executor:
-- journals an `intent` line before signing;
-- accepts only a single 0x-hash from `cast` output;
-- journals the hash before any receipt wait;
-- journals `UNKNOWN` and stops on a receipt failure;
-- resumes with `-StartAt` only when the live nonce matches and earlier steps are journaled as confirmed;
-- refuses to sign until `$approvedCommit` is set after owner approval.
+**Final execution safety review (2026-12-06).** CI passed on both workflows at `4532147`. The executor is now `protocol/stage-two.mjs`. `scripts/execute-stage-two.ps1` only invokes it and then the verifier.
 
-A dry run passed every preflight check and stopped only at the balance check, as expected.
+- **Binding.** `docs/stage-two-approval.json` must name the approved commit, the record path, the record's SHA-256 and the ceiling.
+  - The approved commit must be an ancestor of HEAD.
+  - The executor, verifier, circuit builders, RPC reader, freeze, Stage 1 record and Stage 2 record must exist in that commit, be byte-identical to it and be clean in the working copy.
+  - Without the approval file, mainnet execution refuses before any network call.
+- **Attestation.** Code hashes alone are not enough. The live beacon slot of the processor and transistors must equal the attested beacon, `beacon.implementation()` must equal the attested implementation, and the factory's ERC-1967 implementation slot must equal its attested implementation. Factory registration and the processor–transistor links are also rechecked.
+- **Preflight before every step,** including before the mint:
+  - confirmed and pending nonce;
+  - attestation and fees;
+  - frozen netlist hashes, shapes and local NAND counts;
+  - C07/C08 ownership, exact bytes and all 12 vectors;
+  - expected holdings;
+  - the processor counter predicts the next registration's ID;
+  - each row's calldata, rebuilt from confirmed IDs, is byte-identical;
+  - dependency circuits re-verified;
+  - zero L1 and operator fees;
+  - base fee + 1 wei within the cap;
+  - balance **≥** the remaining maximum (the old strict comparison would have rejected exact funding);
+  - estimate within the gas limit.
+- **Postcheck after every transaction:**
+  - sender, target, calldata, value, nonce, gas limit, fee caps and chain ID;
+  - success status;
+  - effective gas price within the cap;
+  - zero L1 fee;
+  - cost within the row's maximum;
+  - resulting NAND/LATCH holdings.
+  - For registrations, it also checks the `TapedOut` ID, ownership, exact metadata and bytes, and on-chain vectors compared with the REF-resolving reference. For the root, that includes the frozen arithmetic edges and every brake transition. Dependent steps run only after these checks.
+- **Journal and recovery.** The journal is JSON lines: `intent` (with block), `submitted`, `confirmed`, `unexpected-id`, `unknown`.
+  - Before every step, the executor reconciles every consumed nonce from the chain. A hash missing after broadcast is found by scanning for the owner's nonce from the intent block, never resubmitted.
+  - Only one hash may appear in the signer output.
+  - Pending mempool transactions block execution.
+  - An unexpected circuit ID stops the run. `node protocol/stage-two.mjs regenerate` then writes the remainder from the actual confirmed IDs. It keeps confirmed rows byte-for-byte and inherits every gas limit and fee cap, so the **0.03570501705 OKB ceiling cannot rise**. The remainder is marked as requiring renewed approval.
+- **Verifier.** `protocol/verify-stage-two.mjs` rebuilds every row from the chain and checks all of the above. It requires 6 NAND / 0 LATCH and spend within the ceiling. It reconciles the balance across the execution window and fails if any other deployer transaction occurred in that window.
+- **Fault-injection tests.** `node protocol/test-stage-two-fork.mjs <port>` ran on a fork of block 77,749,648, and all six checks passed:
+  - binding refused a missing approval and an older approval commit;
+  - partial execution resumed without repeating the mint;
+  - a response dropped after broadcast was recovered by nonce, with no repeated registration;
+  - a foreign registration before minting stopped before any spend, and the regenerated remainder completed as IDs 41–44 at the same ceiling;
+  - a same-block foreign registration that took ID 40 after preflight stopped, kept the mint and the block registered at 41, refused the stale record, and completed from the regenerated remainder;
+  - every scenario passed the verifier.
+  - The happy path used exactly the rehearsed gas.
+- **Live read-only preflight.** It passed for the mint against mainnet: estimate 75,592 against the 89,985 limit, counter still predicting ID 40. Nothing was signed or journaled.
 
 **Refresh at block 77,737,789.** Chain 196, a 0.01373568005 OKB balance, and a confirmed and pending nonce of 1 all match. Six reserved C01 NAND and zero LATCH remain. Factory, processor, beacon, transistor and implementation code hashes match block 77,702,281. Fees are unchanged: 0.0001 per transistor, 0.00066 per mint and 0.0013 per tape-out. The base fee is 0.02 gwei. L1 and operator fees are zero. The fork rehearsal reproduced the same gas, all 12 C07 and C08 vectors, and the inventory postconditions. All four unsigned transactions (nonces 1–4, calldata, gas limits and fee caps) are byte-identical to the earlier proposal. Only the artifact references changed, to the d8 [release freeze](release-freeze.json). The maximum is unchanged at **0.00555993820 OKB**, leaving at least **0.00817574185 OKB**, or about 0.00820291863 OKB at the sampled price. No top-up is needed.
 
