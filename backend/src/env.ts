@@ -13,6 +13,8 @@ export type Env = {
   LIVE_ENABLED?: string;
   // Cloudflare Workers rate-limiting binding (shared across isolates); optional locally.
   PUBLIC_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
+  // Durable Object namespace for strict per-client rate limiting (free plan, SQLite class).
+  LIMITER?: unknown;
   BUNDLER_URL?: string;
   PAYMASTER_URL?: string;
   WEBHOOK_SECRET?: string;

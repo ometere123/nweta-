@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {useState} from "react";
 import {
   createWalletClient, custom, decodeEventLog, formatUnits, isAddress, parseAbi,
@@ -253,14 +252,10 @@ export function SharedAgreement() {
     }
   }
   const participant = agreement && signer && (same(signer,agreement.owner) || same(signer,agreement.agent));
-  return <main id="main" className="reading">
-    <nav aria-label="Agreement navigation" className="agreement-nav">
-      <Link className="wordmark" href="/">Nweta</Link>
-      <a href="/protocol/index.html">Policy lab and proof</a>
-    </nav>
-    <h1>Human and agent agreement</h1>
-    <p>Review the exact terms before accepting or initiating a protected USDC payment.</p>
-    {!address && <p className="callout">No shared account is configured. The policy lab is available without a wallet.</p>}
+  return <div className="shared-agreement">
+    <h2>A deployed agreement</h2>
+    <p>Once an agreement account exists on X Layer, this is where its participants review the exact terms before accepting or initiating a protected USDC payment.</p>
+    {!address && <p className="callout">No agreement account is deployed yet, so there is nothing to accept or pay from. Prepare and save the terms in your workspace, and test them against the live circuit, without spending anything.</p>}
     {address && <button disabled={busy} onClick={()=>void action(()=>open(address))}>Read agreement from X Layer</button>}
     <button className="secondary" disabled={busy} onClick={()=>setShowLookup(value=>!value)}>Open an agreement by address</button>
     {showLookup&&<form onSubmit={event=>{event.preventDefault();void action(()=>open(lookup));}}>
@@ -351,5 +346,5 @@ export function SharedAgreement() {
       <a href={`/protocol/index.html?account=${address}&hash=${hash}#receipt-form`}>Replay this decision</a>
       {" · "}<a href={`https://www.okx.com/web3/explorer/xlayer/tx/${hash}`}>View its transaction on X Layer</a>
     </p>}
-  </main>;
+  </div>;
 }

@@ -2,7 +2,7 @@ import {expect, test} from "@playwright/test";
 
 test("open the policy lab and simulate a budget without a wallet", async ({page}) => {
   await page.goto("/");
-  await page.getByRole("link", {name:"Open the policy lab"}).click();
+  await page.getByRole("contentinfo").getByRole("link", {name:"Policy lab"}).click();
   await expect(page).toHaveURL(/\/protocol\/index\.html$/);
   await page.getByLabel("Circuit design").selectOption("C03");
   await page.getByLabel("spent (32 bits)").fill("65");

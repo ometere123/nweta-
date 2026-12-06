@@ -10,6 +10,8 @@ import { ConfiguredBundlerAdapter, validateUserOperation, type UserOperation } f
 import { runIndexer } from "./indexer";
 import { circuits, DEPLOYER, evaluateCircuit, PROCESSOR } from "./circuits";
 import type { Context, Env } from "./env";
+import { takeToken, type LimiterNamespace } from "./limiter";
+export { RateLimiter } from "./limiter";
 import { createHostedSeller } from "../../protocol/x402-hosted.mjs";
 import { verifyMessage } from "viem";
 
@@ -46,6 +48,8 @@ app.use("*", async (c, next) => {
   const maxBody = Number(c.env.MAX_BODY_BYTES || 1_000_000);
   const length = Number(c.req.header("Content-Length") || 0);
   if (length > maxBody) throw new HttpError(413, "Request body too large");
+  // Overall per-client ceiling on the API, in addition to tighter per-route limits.
+  if (c.req.path.startsWith("/v1/") && c.req.method !== "OPTIONS") await rateLimit(c, "api", 120, 60_000);
   await next();
 });
 
@@ -61,17 +65,25 @@ function db(env: Env): Db {
   return createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
-function rateLimit(c: { req: { header(name: string): string | undefined } }, name: string, max: number, windowMs: number) {
-  const key = `${name}:${c.req.header("CF-Connecting-IP") || c.req.header("X-Forwarded-For") || "unknown"}`;
+function localWindow(key: string, max: number, windowMs: number) {
   const now = Date.now();
   const bucket = rateBuckets.get(key);
-  if (!bucket || bucket.reset <= now) rateBuckets.set(key, { count: 1, reset: now + windowMs });
-  else if (++bucket.count > max) throw new HttpError(429, "Too many requests; try again shortly");
+  if (!bucket || bucket.reset <= now) { rateBuckets.set(key, { count: 1, reset: now + windowMs }); return true; }
+  return ++bucket.count <= max;
+}
+
+async function rateLimit(c: { req: { header(name: string): string | undefined }; env: Env; header?(name: string, value: string): void }, name: string, max: number, windowMs: number) {
+  const client = c.req.header("CF-Connecting-IP") || c.req.header("X-Forwarded-For") || "unknown";
+  const result = await takeToken(c.env.LIMITER as LimiterNamespace | undefined, client, name, max, windowMs, () => localWindow(`${name}:${client}`, max, windowMs));
+  if (!result.ok) {
+    if (result.retryAfter) c.header?.("Retry-After", String(result.retryAfter));
+    throw new HttpError(429, "Too many requests; try again shortly");
+  }
 }
 
 app.get("/v1/x402/report", async (c) => {
   if (c.env.X402_ENABLED !== "true") return c.notFound();
-  rateLimit(c, "x402-report", 30, 60_000);
+  await rateLimit(c, "x402-report", 30, 60_000);
   return createHostedSeller(c.env,{
     verifyAttribution:({actor,message,signature})=>verifyMessage({address:actor,message,signature}),
   })(c.req.raw);
@@ -119,21 +131,75 @@ function requireIdempotency(c: { req: { header(name: string): string | undefined
   return key;
 }
 
-app.get("/health", (c) => c.json({ ok: true, service: "nweta-api", live: c.env.LIVE_ENABLED === "true" }));
+// Capabilities are reported separately so authentication never depends on settlement readiness.
+app.get("/health", (c) => c.json({
+  ok: true, service: "nweta-api", live: c.env.LIVE_ENABLED === "true",
+  capabilities: {
+    authentication: Boolean(c.env.PRIVY_APP_ID && c.env.PRIVY_VERIFICATION_KEY),
+    database: Boolean(c.env.SUPABASE_URL && c.env.SUPABASE_SERVICE_ROLE_KEY),
+    transcription: Boolean(c.env.OPENAI_API_KEY),
+    mainnetReadOnly: true,
+    settlement: c.env.LIVE_ENABLED === "true",
+    x402: c.env.X402_ENABLED === "true",
+    strictRateLimit: Boolean(c.env.LIMITER),
+  },
+}));
+
+const draftTerms = z.object({
+  kind: z.enum(["agent", "personal", "family", "business"]),
+  agent: z.string().regex(/^0x[0-9a-fA-F]{40}$/).optional(),
+  approver: z.string().regex(/^0x[0-9a-fA-F]{40}$/).optional(),
+  recipient: z.string().regex(/^0x[0-9a-fA-F]{40}$/).optional(),
+  task: z.string().trim().max(500),
+  budget: z.string().regex(/^\d{1,10}$/), cap: z.string().regex(/^\d{1,10}$/), reserve: z.string().regex(/^\d{1,10}$/),
+  approvalThreshold: z.string().regex(/^\d{1,10}$/), allowance: z.string().regex(/^\d{1,10}$/),
+  starts: z.string().regex(/^\d{1,10}$/), ends: z.string().regex(/^\d{1,10}$/),
+}).strict().refine((t) => BigInt(t.cap) <= BigInt(t.budget) && BigInt(t.starts) < BigInt(t.ends) && BigInt(t.allowance) > 0n, "Terms are inconsistent: the cap must not exceed the budget, the start must precede the end, and the allowance must be positive");
+
+app.get("/v1/agreements/drafts", auth, async (c) => {
+  const { data, error } = await db(c.env).from("agreement_drafts").select("id,title,terms,created_at,updated_at").eq("subject", c.get("subject")).order("updated_at", { ascending: false }).limit(50);
+  if (error) throw new HttpError(503, "Draft service unavailable");
+  return c.json({ drafts: data || [] });
+});
+
+app.post("/v1/agreements/drafts", auth, async (c) => {
+  await rateLimit(c, "drafts", 20, 60_000);
+  const payload = await json(c, z.object({ id: z.string().uuid().optional(), title: z.string().trim().min(1).max(120), terms: draftTerms }).strict());
+  const database = db(c.env);
+  if (payload.id) {
+    const { data, error } = await database.from("agreement_drafts").update({ title: payload.title, terms: payload.terms, updated_at: new Date().toISOString() }).eq("id", payload.id).eq("subject", c.get("subject")).select("id").maybeSingle();
+    if (error) throw new HttpError(503, "Draft service unavailable");
+    if (!data) throw new HttpError(404, "Draft not found");
+    return c.json({ id: data.id });
+  }
+  const { count } = await database.from("agreement_drafts").select("id", { count: "exact", head: true }).eq("subject", c.get("subject"));
+  if ((count || 0) >= 50) throw new HttpError(409, "Draft limit reached; delete an older draft first");
+  const { data, error } = await database.from("agreement_drafts").insert({ subject: c.get("subject"), title: payload.title, terms: payload.terms }).select("id").single();
+  if (error) throw new HttpError(503, "Draft service unavailable");
+  return c.json({ id: data.id }, 201);
+});
+
+app.delete("/v1/agreements/drafts/:id", auth, async (c) => {
+  const id = c.req.param("id");
+  if (!/^[0-9a-f-]{36}$/i.test(id)) throw new HttpError(400, "Invalid draft id");
+  const { error } = await db(c.env).from("agreement_drafts").delete().eq("id", id).eq("subject", c.get("subject"));
+  if (error) throw new HttpError(503, "Draft service unavailable");
+  return c.json({ ok: true });
+});
 
 app.get("/v1/network/status", async (c) => {
-  rateLimit(c, "network", 30, 60_000);
+  await rateLimit(c, "network", 30, 60_000);
   return c.json({ chainId: Number(c.env.CHAIN_ID || 196), rpcConfigured: Boolean(c.env.XLAYER_RPC_URL), processorConfigured: Boolean(c.env.TAPEOUT_PROCESSOR_ADDRESS && c.env.TAPEOUT_CIRCUIT_ID), live: c.env.LIVE_ENABLED === "true" });
 });
 
 app.get("/v1/rates", async (c) => {
-  rateLimit(c, "rates", 30, 60_000);
+  await rateLimit(c, "rates", 30, 60_000);
   const result = await rates(c.env);
   return c.json({ rates: result.rates, asOf: new Date(result.timestamp).toISOString(), source: result.source, indicative: true, live: result.live });
 });
 
 app.post("/v1/quotes", auth, async (c) => {
-  rateLimit(c, "quotes", 30, 60_000);
+  await rateLimit(c, "quotes", 30, 60_000);
   const payload = await json(c, quoteSchema);
   const result = await rates(c.env);
   const rate = result.rates[payload.currency];
@@ -286,7 +352,7 @@ app.patch("/v1/notification-preferences", auth, async (c) => {
 });
 
 app.post("/v1/support", auth, async (c) => {
-  rateLimit(c, "support", 5, 60_000);
+  await rateLimit(c, "support", 5, 60_000);
   const payload = await json(c, z.object({ category: z.enum(["question", "bug", "privacy"]), message: z.string().trim().min(1).max(2_000) }).strict());
   const { error } = await db(c.env).from("support_requests").insert({ subject: c.get("subject"), ...payload });
   if (error) throw new HttpError(503, "Support service unavailable");
@@ -455,13 +521,13 @@ app.post("/v1/webhooks/:provider", async (c) => {
 
 // Read-only mainnet evaluation of the registered d8 circuits. Public: no account,
 // signing or funds are involved. Strict input sizes, allowlisted IDs, rate limited.
-app.get("/v1/circuits", (c) => {
-  rateLimit(c, "circuits", 60, 60_000);
+app.get("/v1/circuits", async (c) => {
+  await rateLimit(c, "circuits", 60, 60_000);
   c.header("Cache-Control", "public, max-age=300");
   return c.json({ chainId: 196, processor: PROCESSOR, owner: DEPLOYER, circuits, settlement: "not deployed" });
 });
 app.post("/v1/circuits/:id/evaluate", async (c) => {
-  rateLimit(c, "circuit-eval", 20, 60_000);
+  await rateLimit(c, "circuit-eval", 20, 60_000);
   const ip = c.req.header("CF-Connecting-IP") || "unknown";
   if (c.env.PUBLIC_LIMITER && !(await c.env.PUBLIC_LIMITER.limit({ key: `circuit-eval:${ip}` })).success)
     throw new HttpError(429, "Too many requests; try again shortly");

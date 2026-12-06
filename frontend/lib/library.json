@@ -1,0 +1,368 @@
+{
+ "primitives": [
+  {
+   "id": "C01",
+   "name": "Authorization",
+   "inputs": [
+    "authenticated",
+    "within_limits",
+    "guardian_required",
+    "guardian_approved"
+   ],
+   "nIn": 4,
+   "nOut": 1,
+   "nState": 0,
+   "gates": 6
+  },
+  {
+   "id": "C02",
+   "name": "Transaction cap",
+   "inputs": [
+    "amount:32",
+    "cap:32"
+   ],
+   "nIn": 64,
+   "nOut": 1,
+   "nState": 0,
+   "gates": 226
+  },
+  {
+   "id": "C03",
+   "name": "Cumulative budget",
+   "inputs": [
+    "spent:32",
+    "amount:32",
+    "limit:32"
+   ],
+   "nIn": 96,
+   "nOut": 1,
+   "nState": 0,
+   "gates": 515
+  },
+  {
+   "id": "C04",
+   "name": "Protected reserve",
+   "inputs": [
+    "balance:32",
+    "amount:32",
+    "reserve:32"
+   ],
+   "nIn": 96,
+   "nOut": 1,
+   "nState": 0,
+   "gates": 515
+  },
+  {
+   "id": "C05",
+   "name": "Recipient guard",
+   "inputs": [
+    "known",
+    "cooled",
+    "amount:32",
+    "trial:32"
+   ],
+   "nIn": 66,
+   "nOut": 1,
+   "nState": 0,
+   "gates": 231
+  },
+  {
+   "id": "C06",
+   "name": "Approval quorum",
+   "inputs": [
+    "amount:32",
+    "threshold:32",
+    "votes:8",
+    "required:4"
+   ],
+   "nIn": 76,
+   "nOut": 1,
+   "nState": 0,
+   "gates": 375
+  },
+  {
+   "id": "C07",
+   "name": "Duplicate guard",
+   "inputs": [
+    "seen",
+    "cleared"
+   ],
+   "nIn": 2,
+   "nOut": 1,
+   "nState": 0,
+   "gates": 6
+  },
+  {
+   "id": "C08",
+   "name": "Financial brake",
+   "inputs": [
+    "violation",
+    "reset"
+   ],
+   "nIn": 2,
+   "nOut": 1,
+   "nState": 1,
+   "gates": 10
+  },
+  {
+   "id": "C09",
+   "name": "Cooling off",
+   "inputs": [
+    "now:32",
+    "ready:32"
+   ],
+   "nIn": 64,
+   "nOut": 1,
+   "nState": 0,
+   "gates": 226
+  },
+  {
+   "id": "C10",
+   "name": "Milestone release",
+   "inputs": [
+    "attested",
+    "accepted",
+    "released",
+    "amount:32",
+    "maximum:32"
+   ],
+   "nIn": 67,
+   "nOut": 1,
+   "nState": 0,
+   "gates": 235
+  },
+  {
+   "id": "C11",
+   "name": "Agreement lifecycle",
+   "inputs": [
+    "accept",
+    "close"
+   ],
+   "nIn": 2,
+   "nOut": 2,
+   "nState": 2,
+   "gates": 14
+  },
+  {
+   "id": "C12",
+   "name": "Agent allowance",
+   "inputs": [
+    "used:32",
+    "amount:32",
+    "allowance:32",
+    "delegated"
+   ],
+   "nIn": 97,
+   "nOut": 1,
+   "nState": 0,
+   "gates": 517
+  },
+  {
+   "id": "C13",
+   "name": "Delegation expiry",
+   "inputs": [
+    "now:32",
+    "starts:32",
+    "ends:32"
+   ],
+   "nIn": 96,
+   "nOut": 1,
+   "nState": 0,
+   "gates": 420
+  },
+  {
+   "id": "C14",
+   "name": "Recurring payment",
+   "inputs": [
+    "now:32",
+    "last:32",
+    "interval:32"
+   ],
+   "nIn": 96,
+   "nOut": 1,
+   "nState": 0,
+   "gates": 612
+  },
+  {
+   "id": "C15",
+   "name": "Revenue split",
+   "inputs": [
+    "amount:32",
+    "share:9"
+   ],
+   "nIn": 41,
+   "nOut": 33,
+   "nState": 0,
+   "gates": 3018
+  },
+  {
+   "id": "C16",
+   "name": "Conditional release",
+   "inputs": [
+    "condition",
+    "consent",
+    "expired",
+    "closed"
+   ],
+   "nIn": 4,
+   "nOut": 1,
+   "nState": 0,
+   "gates": 12
+  }
+ ],
+ "alternatives": [
+  {
+   "id": "A01",
+   "name": "Rolling budget",
+   "inputs": [
+    "currentBucket:32",
+    "previousBucket:32",
+    "amount:32",
+    "limit:32"
+   ],
+   "nIn": 128,
+   "nOut": 1,
+   "nState": 0,
+   "gates": 809
+  },
+  {
+   "id": "A02",
+   "name": "Strict recipient guard",
+   "inputs": [
+    "known",
+    "cooled"
+   ],
+   "nIn": 2,
+   "nOut": 1,
+   "nState": 0,
+   "gates": 4
+  },
+  {
+   "id": "A03",
+   "name": "Weighted quorum",
+   "inputs": [
+    "votes:4",
+    "weight0:4",
+    "weight1:4",
+    "weight2:4",
+    "weight3:4",
+    "required:6"
+   ],
+   "nIn": 26,
+   "nOut": 1,
+   "nState": 0,
+   "gates": 199
+  },
+  {
+   "id": "A04",
+   "name": "Two-strike brake",
+   "inputs": [
+    "violation",
+    "reset"
+   ],
+   "nIn": 2,
+   "nOut": 1,
+   "nState": 2,
+   "gates": 20
+  },
+  {
+   "id": "A05",
+   "name": "Percentage reserve",
+   "inputs": [
+    "balance:32",
+    "amount:32",
+    "initial:32",
+    "share:9"
+   ],
+   "nIn": 105,
+   "nOut": 1,
+   "nState": 0,
+   "gates": 3405
+  },
+  {
+   "id": "A06",
+   "name": "Task allowance",
+   "inputs": [
+    "used:32",
+    "amount:32",
+    "allowance:32",
+    "taskMatched",
+    "delegated"
+   ],
+   "nIn": 98,
+   "nOut": 1,
+   "nState": 0,
+   "gates": 521
+  },
+  {
+   "id": "A07",
+   "name": "Sequential milestones",
+   "inputs": [
+    "previousReleased",
+    "attested",
+    "accepted",
+    "released"
+   ],
+   "nIn": 4,
+   "nOut": 1,
+   "nState": 0,
+   "gates": 11
+  },
+  {
+   "id": "A08",
+   "name": "Tiered distribution",
+   "inputs": [
+    "amount:32",
+    "threshold:32",
+    "lowShare:9",
+    "highShare:9"
+   ],
+   "nIn": 82,
+   "nOut": 33,
+   "nState": 0,
+   "gates": 3306
+  }
+ ],
+ "compositions": [
+  {
+   "id": "R01",
+   "name": "Personal protection",
+   "children": [
+    "C03",
+    "C04",
+    "C05",
+    "C06"
+   ]
+  },
+  {
+   "id": "R02",
+   "name": "Agent protection",
+   "children": [
+    "C12",
+    "C13",
+    "C07",
+    "C08"
+   ]
+  },
+  {
+   "id": "R03",
+   "name": "Financial agreement",
+   "children": [
+    "C11",
+    "C06",
+    "C10",
+    "C16"
+   ]
+  },
+  {
+   "id": "R04",
+   "name": "Treasury protection",
+   "children": [
+    "C03",
+    "C04",
+    "C06",
+    "C15"
+   ]
+  }
+ ]
+}

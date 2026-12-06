@@ -1,16 +1,17 @@
 import Link from "next/link";
+import {Shell} from "../../components/site/Shell";
 import {explorerTx,mainnetCircuits,processor,verifiedAtBlock} from "../../lib/mainnet-evidence";
 
 const repo="https://github.com/ometere123/nweta-/blob/main";
 const modules=[
-  {name:"Protocol",path:"/protocol/index.html",action:"Inspect the policy lab",detail:"See how exact integer inputs reach NAND, LATCH and native REF circuits."},
-  {name:"Pay",path:"/app/send",action:"Try the guided payment demo",detail:"Review a demo recipient and amount before sending. The demo moves no USDC."},
-  {name:"Agents",path:"/agreements",action:"Inspect scoped delegation",detail:"Review the recipient, task, allowance and expiry an agent may act within."},
-  {name:"Agreements",path:"/agreements",action:"Open agreements",detail:"Create or inspect a fixed-term agreement once verified descriptors and a wallet are configured."},
-  {name:"Studio",path:"/protocol/index.html",action:"Simulate a policy",detail:"Change exact inputs and inspect a candidate circuit’s output and next state locally."},
-  {name:"Library",path:"/protocol/index.html",action:"Search the circuit catalog",detail:"Browse 24 primitive designs and four native compositions, including the shared agreement variant."},
+  {name:"Protocol",path:"/protocol",action:"Read how terms are enforced",detail:"See how exact integer inputs reach NAND, LATCH and native REF circuits."},
+  {name:"Pay",path:"/app",action:"Practise a payment",detail:"Review a demo recipient and amount before sending. The demo moves no USDC."},
+  {name:"Agents",path:"/agents",action:"Read an agent mandate",detail:"Review the recipient, task, allowance and expiry an agent may act within."},
+  {name:"Agreements",path:"/app/agreements",action:"Prepare and test an agreement",detail:"Draft fixed-term terms, save them, and test a payment against live circuit 43. Deployment is not yet open."},
+  {name:"Studio",path:"/studio",action:"Author and simulate a rule",detail:"Change exact inputs and inspect a candidate circuit’s output and next state locally."},
+  {name:"Library",path:"/library",action:"Search the 28 designs",detail:"Browse 24 primitive designs and four native compositions, including the shared agreement variant."},
   {name:"Proof",path:"/circuits",action:"Evaluate live circuits",detail:"Run the six registered circuits on X Layer mainnet and see outputs, state and dependencies."},
-  {name:"Developers",path:`${repo}/docs/X402.md`,action:"Run the developer example",detail:"Reproduce the scoped x402 HTTP purchase on a local X Layer fork."},
+  {name:"Developers",path:"/developers",action:"Read the developer guide",detail:"Public evaluation API, SDK, CLI and MCP server, each with its status."},
 ];
 const evidence=[
   ["Live on mainnet","Six registered circuits, evaluated by read-only calls on the Proof page."],
@@ -20,14 +21,11 @@ const evidence=[
 ];
 
 export default function JudgePage(){
-  return <main id="main" className="reading">
-    <nav aria-label="Judge navigation" className="agreement-nav">
-      <Link className="wordmark" href="/">Nweta</Link>
-      <Link href="/circuits">Live circuits</Link>
-    </nav>
+  return <Shell width="reading">
     <h1>Money on your terms</h1>
     <p className="lede">People increasingly let software and agents spend for them. Nweta lets a person set the terms once: who may be paid, how much, until when, and what stops everything. Then the chain enforces those terms on every payment, for humans and agents alike.</p>
     <p className="callout">No wallet or payment is needed here. Only the circuits listed under mainnet are live; everything else is labelled as simulation, fork rehearsal or not yet deployed.</p>
+    <p><Link className="button" href="/demo">Start with a live scenario</Link></p>
 
     <h2>What enforces the terms</h2>
     <p>Each payment decision is one evaluation of a TapeOut circuit built from <strong>312 NAND gates and one LATCH</strong>, registered as six circuits on X Layer mainnet.</p>
@@ -64,5 +62,5 @@ export default function JudgePage(){
       {evidence.map(([term,detail])=><div key={term}><dt>{term}</dt><dd>{detail}</dd></div>)}
     </dl>
     <a className="line" href={`${repo}/docs/RELEASE-CANDIDATE.md`}>Read the release evidence</a>
-  </main>;
+  </Shell>;
 }

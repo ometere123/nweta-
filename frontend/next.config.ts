@@ -1,5 +1,14 @@
 import type {NextConfig} from "next";
-const config: NextConfig = {poweredByHeader:false, async headers(){return [{source:"/:path*",headers:[
+const config: NextConfig = {poweredByHeader:false,
+  // Unsplash photographs are hotlinked through their CDN, as the Unsplash guidelines require.
+  images:{remotePatterns:[{protocol:"https",hostname:"images.unsplash.com",pathname:"/photo-*"}]},
+  async redirects(){return [
+    {source:"/welcome",destination:"/",permanent:false},
+    {source:"/how-it-works",destination:"/protocol",permanent:false},
+    {source:"/about",destination:"/protocol",permanent:false},
+    {source:"/developers/:path+",destination:"/developers",permanent:false},
+  ]},
+  async headers(){return [{source:"/:path*",headers:[
   {key:"X-Content-Type-Options",value:"nosniff"},
   {key:"Referrer-Policy",value:"strict-origin-when-cross-origin"},
   {key:"X-Frame-Options",value:"DENY"},
