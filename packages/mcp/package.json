@@ -1,0 +1,17 @@
+{
+  "name": "@nweta/mcp",
+  "version": "0.1.0",
+  "description": "Local stdio MCP server for Nweta: policy discovery, circuit inspection, simulation, read-only X Layer evaluation, agreement inspection, unsigned payment preparation and decision verification. Never signs.",
+  "type": "module",
+  "license": "MIT",
+  "author": "PAPITO",
+  "homepage": "https://nweta.vercel.app/developers",
+  "repository": {"type": "git", "url": "git+https://github.com/ometere123/nweta-.git", "directory": "packages/mcp"},
+  "bugs": {"url": "https://github.com/ometere123/nweta-/issues"},
+  "keywords": ["nweta", "mcp", "model-context-protocol", "x-layer", "agents"],
+  "engines": {"node": ">=22"},
+  "bin": {"nweta-mcp": "./mcp.mjs"},
+  "files": ["mcp.mjs", "README.md", "LICENSE"],
+  "dependencies": {"@nweta/policy-sdk": "0.1.0"},
+  "publishConfig": {"access": "public"}
+}

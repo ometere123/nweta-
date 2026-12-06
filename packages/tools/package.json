@@ -1,0 +1,28 @@
+{
+  "name": "@nweta/tools",
+  "version": "0.1.0",
+  "description": "Nweta agent framework integrations: a policy-gated signer hand-off for the OpenAI Agents SDK and a LangGraph policy workflow, both over the Nweta MCP server.",
+  "type": "module",
+  "license": "MIT",
+  "author": "PAPITO",
+  "homepage": "https://nweta.vercel.app/developers",
+  "repository": {"type": "git", "url": "git+https://github.com/ometere123/nweta-.git", "directory": "packages/tools"},
+  "bugs": {"url": "https://github.com/ometere123/nweta-/issues"},
+  "keywords": ["nweta", "agents", "openai-agents", "langgraph", "mcp", "x-layer"],
+  "engines": {"node": ">=22"},
+  "sideEffects": false,
+  "exports": {
+    ".": {"types": "./types/index.d.mts", "default": "./index.mjs"},
+    "./openai": {"types": "./types/openai.d.mts", "default": "./openai.mjs"},
+    "./langgraph": {"types": "./types/langgraph.d.mts", "default": "./langgraph.mjs"},
+    "./examples/*": "./examples/*",
+    "./package.json": "./package.json"
+  },
+  "files": ["index.mjs", "openai.mjs", "langgraph.mjs", "types/*.d.mts", "examples/*.mjs", "README.md", "LICENSE"],
+  "dependencies": {"@modelcontextprotocol/sdk": "^1.32.2"},
+  "peerDependencies": {"@openai/agents": ">=0.23.1 <1", "@langchain/langgraph": "^1.7.7", "@langchain/core": "^1.5.2", "zod": "^4.0.0"},
+  "peerDependenciesMeta": {"@openai/agents": {"optional": true}, "@langchain/langgraph": {"optional": true}, "@langchain/core": {"optional": true}, "zod": {"optional": true}},
+  "devDependencies": {"@openai/agents": "0.23.1", "@langchain/langgraph": "1.7.7", "@langchain/core": "1.5.2", "zod": "4.6.7"},
+  "scripts": {"test": "node --test test/*.test.mjs"},
+  "publishConfig": {"access": "public"}
+}

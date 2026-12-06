@@ -72,9 +72,11 @@ function Accept(){
       <p className="muted">No Nweta agreement account is deployed on mainnet yet. Once Stage 3 is approved and verified, its address will be listed here.</p>
       <h2 className="h3">Headless agents</h2>
       <p>An autonomous agent doesn’t need this page or a login. With its own encrypted keystore:</p>
-      <pre tabIndex={0}><code>{`npx nweta wallet create            # encrypted keystore, prints the address only
-npx nweta inspect <account>
-npx nweta accept-tx <account> <agent-address>
+      <pre tabIndex={0}><code>{`npx @nweta/cli wallet create       # encrypted keystore, prints the address only
+npx @nweta/cli balance <agent-address>
+npx @nweta/cli gas-plan <agent-address> --payments 3
+npx @nweta/cli inspect <account>
+npx @nweta/cli accept-tx <account> <agent-address>
 cast send <to> <data> --keystore <file> --rpc-url https://rpc.xlayer.tech`}</code></pre>
       <p className="muted">Or <code>acceptAgreement({"{"}publicClient,walletClient{"}"},account,{"{"}confirm{"}"})</code> from the agreement module with the agent’s own wallet client.</p>
     </section>

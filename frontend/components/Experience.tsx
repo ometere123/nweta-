@@ -1,18 +1,18 @@
 "use client";
-import {PrivyProvider,usePrivy,useWallets} from "@privy-io/react-auth";
+import {usePrivy,useWallets} from "@privy-io/react-auth";
 import {useState,useEffect,useMemo} from "react";
 import {createWalletClient,custom,zeroAddress,type Address} from "viem";
 import {Screen} from "./experience/Screen";
 import {demo,disabled,type Session,type WalletInfo} from "./experience/model";
 import {chain,client,factory,factoryAbi,vaultAbi} from "../lib/chain";
-import {capabilities,privyAppId} from "../lib/capabilities";
-import {privyConfig} from "./wallet/Wallets";
+import {capabilities} from "../lib/capabilities";
 
 // Sign-in is wrapped whenever Privy is configured. Settlement is a separate capability:
 // nothing here deploys a contract, funds a wallet or sends a transaction on sign-in.
 export function Experience({route}:{route:string}){
   if(!capabilities.authentication)return <Screen route={route} session={demo}/>;
-  return <PrivyProvider appId={privyAppId} config={privyConfig}><Authenticated route={route}/></PrivyProvider>;
+  // The Privy session comes from the single AuthRoot in the app layout.
+  return <Authenticated route={route}/>;
 }
 
 const parseChain=(id?:string)=>{const n=Number(String(id||"").split(":").pop());return Number.isFinite(n)&&n>0?n:undefined};

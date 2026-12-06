@@ -1,7 +1,7 @@
 {
-  "name": "nweta-policy-sdk",
+  "name": "nweta-protocol-source",
   "version": "0.1.0",
-  "description": "Nweta typed financial policy toolkit for TAP-02",
+  "description": "Repository sources for the @nweta packages, assembled by scripts/build-packages.mjs. Not published itself.",
   "type": "module",
   "private": true,
   "license": "MIT",

@@ -35,3 +35,6 @@ jobs:
       - run: cd contracts && forge test -vv
       - run: node protocol/export-shared-account.mjs | diff - frontend/lib/shared-account-bytecode.json
       - run: node protocol/release-freeze.mjs | diff - docs/release-freeze.json
+      # @nweta packages: assemble from protocol sources (frozen bytes checked) and inspect the archives.
+      - run: node scripts/build-packages.mjs
+      - run: for d in policy-sdk cli mcp tools; do (cd packages/$d && npm pack --dry-run --json > /dev/null); done

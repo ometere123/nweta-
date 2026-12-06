@@ -1,4 +1,5 @@
 "use client";
+import {WalletList} from "../wallet/WalletPanel";
 import {useState,useEffect,useRef,type ReactNode} from "react";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
@@ -38,6 +39,14 @@ const key="nweta-"+(session.signedIn?(session.address||session.email||"account")
 const sample=!session.live;
 
 useEffect(()=>{const ac=new AbortController();serverCapabilities(ac.signal).then(setCaps);return()=>ac.abort()},[]);
+// Signed-in visitors to sign-in or sign-up go to their requested destination or workspace.
+// Sign-up only starts onboarding for an account with no saved profile yet.
+useEffect(()=>{if(!session.signedIn||(route!=="/login"&&route!=="/signup"))return;let active=true;
+  const next=new URLSearchParams(window.location.search).get("next");
+  const safe=next&&next.startsWith("/")&&!next.startsWith("//")&&!next.startsWith("/login")&&!next.startsWith("/signup")?next:null;
+  if(route==="/login"||safe){router.replace(safe||"/app");return;}
+  api("/v1/profile").then(p=>{if(active)router.replace(p?.profile?"/app":"/onboarding/language")}).catch(()=>{if(active)router.replace("/app")});
+  return()=>{active=false}},[session.signedIn,route]);
 useEffect(()=>{setLoaded(false);try{const raw=localStorage.getItem(key);setData(raw?JSON.parse(raw):session.signedIn?{...initial,contacts:[],items:[]}:initial);const draft=sessionStorage.getItem(key+"-draft");if(draft){const d=JSON.parse(draft);setRecipient(d.recipient);setAmount(d.amount);setCurrency(d.currency)}const pending=sessionStorage.getItem(key+"-pending");if(pending){const p=JSON.parse(pending);if(Number(p.deadline)>Date.now()/1000)setDigest(p.digest);else sessionStorage.removeItem(key+"-pending")}}catch{}setLoaded(true)},[key,session.signedIn]);
 useEffect(()=>{if(loaded)localStorage.setItem(key,JSON.stringify(data))},[data,key,loaded]);
 useEffect(()=>{if(loaded)sessionStorage.setItem(key+"-draft",JSON.stringify({recipient,amount,currency}))},[recipient,amount,currency,key,loaded]);
@@ -144,6 +153,7 @@ return <div className={data.large?"large":undefined}>
 function WalletPanel({session,action,busy}:{session:Session;action:(fn:()=>Promise<void>)=>Promise<void>;busy:boolean}){
   return <section className="panel" aria-labelledby="wallet-h"><h2 id="wallet-h" className="h3">Wallets</h2>
     {session.wallets.length?<ul className="rows">{session.wallets.map(w=>{const right=w.chainId===chain.id;return <li key={w.address} className="row"><span><span className="mono">{short(w.address)}</span><small>{w.kind==="embedded"?"Created with your Nweta account":"Connected wallet"} · {w.chainId?(right?"On X Layer":`On network ${w.chainId}, not X Layer`):"Network unknown"}</small></span><span className="row-actions">{!right&&<button type="button" className="secondary small" disabled={busy} onClick={()=>void action(()=>session.switchNetwork(w.address))}>Switch to X Layer</button>}{w.kind==="external"&&<button type="button" className="secondary small" disabled={busy} onClick={()=>void action(()=>session.disconnectWallet(w.address))}>Disconnect</button>}</span></li>})}</ul>:<p className="empty">No wallet yet. One is created for you after you sign in.</p>}
+    <h3 className="h4">Balances and signing</h3><WalletList/>
     <button type="button" className="secondary" onClick={session.connectWallet}>Connect another wallet</button>
     <p className="muted">Connecting a wallet does not move money, deploy anything or share your recovery phrase.</p>
   </section>;

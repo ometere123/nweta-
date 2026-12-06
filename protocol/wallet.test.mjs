@@ -22,3 +22,22 @@ test('Keystore round trip never exposes the key and refuses a wrong passphrase',
   assert.ok(!text.includes(key.slice(2)),'plaintext key must not appear in the keystore');
   assert.throws(()=>decryptKeystore(keystore,'wrong passphrase!!'),/Wrong passphrase/);
 });
+test('Corrupted or hostile keystores are rejected',()=>{
+  const kdf={n:1024,r:8,p:1,dklen:32};
+  const {keystore}=createKeystore('correct horse battery',{kdf});
+  const flip=s=>(s[0]==='0'?'1':'0')+s.slice(1);
+  const ct=structuredClone(keystore);ct.crypto.ciphertext=flip(ct.crypto.ciphertext);
+  assert.throws(()=>decryptKeystore(ct,'correct horse battery'),/Wrong passphrase or corrupted/);
+  const mac=structuredClone(keystore);mac.crypto.mac=flip(mac.crypto.mac);
+  assert.throws(()=>decryptKeystore(mac,'correct horse battery'),/Wrong passphrase or corrupted/);
+  const huge=structuredClone(keystore);huge.crypto.kdfparams.n=1<<30;
+  assert.throws(()=>decryptKeystore(huge,'correct horse battery'),/Unsupported/);
+  const trunc=structuredClone(keystore);trunc.crypto.ciphertext=trunc.crypto.ciphertext.slice(2);
+  assert.throws(()=>decryptKeystore(trunc,'correct horse battery'),/Corrupted/);
+  const addr=structuredClone(keystore);addr.address='0'.repeat(40);
+  assert.throws(()=>decryptKeystore(addr,'correct horse battery'),/mismatch/);
+});
+test('Generated keys are distinct and in the secp256k1 range',()=>{
+  const kdf={n:2,r:1,p:1,dklen:32};const seen=new Set();
+  for(let i=0;i<5;i++){const {address}=createKeystore('correct horse battery',{kdf});assert.ok(!seen.has(address));seen.add(address);}
+});

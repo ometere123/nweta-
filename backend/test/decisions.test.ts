@@ -76,3 +76,46 @@ describe("Proof indexer on real fork logs", () => {
     expect((await replay(root, "43", async () => ({ output: "0x03", nextState: "0x00" }))).matches).toBe(false);
   });
 });
+
+describe("Production decision indexer wiring", async () => {
+  const { runDecisionIndexer, SupabaseDecisionStore } = await import("../src/decision-indexer");
+  const env = (over: Record<string, string> = {}) => ({ CHAIN_ID: "196", ALLOWED_ORIGIN: "x", XLAYER_RPC_URL: "http://127.0.0.1:1", DECISION_INDEXER_ENABLED: "true", INDEXER_CONFIRMATIONS: "2", ...over }) as any;
+  const client = () => { const c = chain(); return Object.assign(c, { chainId: async () => 196, deploymentBlock: async () => start }); };
+
+  it("skips until an official account is recorded and the indexer is enabled", async () => {
+    expect((await runDecisionIndexer(env(), { accounts: [] })).state).toBe("skipped");
+    expect((await runDecisionIndexer(env({ DECISION_INDEXER_ENABLED: "false" }), { accounts: [official] })).reason).toMatch(/disabled/);
+  });
+  it("refuses an RPC on the wrong chain", async () => {
+    const c = client(); c.chainId = async () => 1;
+    await expect(runDecisionIndexer(env(), { accounts: [official], client: c, store: new MemoryStore() })).rejects.toThrow(/wrong chain/);
+  });
+  it("bounds work per invocation and resumes from the checkpoint until caught up", async () => {
+    const store = new MemoryStore(); const c = client(); let runs = 0; let last: any;
+    do { last = await runDecisionIndexer(env({ INDEXER_BATCH_SIZE: "2", INDEXER_MAX_RANGES: "1" }), { accounts: [official], client: c, store }); runs++; }
+    while (!last.accounts[0].caughtUp && runs < 200);
+    expect(runs).toBeGreaterThan(3);
+    expect(store.records.size).toBe(decode(fx.account, logs).length);
+  });
+  it("never starts before the verified deployment block", async () => {
+    const store = new MemoryStore(); const c = client(); const seen: bigint[] = [];
+    const logsFn = c.logs; c.logs = async (a, f, t) => { seen.push(f); return logsFn(a, f, t); };
+    await runDecisionIndexer(env({ INDEXER_START_BLOCK: "1" }), { accounts: [official], client: c, store });
+    expect(seen[0]).toBe(start);
+  });
+  it("the Supabase store sends atomic, JSON-safe commits to the d8 checkpoint namespace", async () => {
+    const calls: any[] = [];
+    const db: any = { rpc: async (fn: string, args: any) => { calls.push([fn, args]); return { error: null }; },
+      from: (t: string) => ({ select: () => ({ eq: () => ({ eq: () => ({ maybeSingle: async () => { calls.push(["from", t]); return { data: null, error: null }; } }) }) }) }) };
+    const s = new SupabaseDecisionStore(db, 196);
+    expect(await s.checkpoint(official.address as any)).toBeNull();
+    const recs = decode(fx.account, logs).slice(0, 2);
+    await s.commit(official.address as any, recs, { block: 5n, hash: ("0x" + "AB".repeat(32)) as any });
+    await s.rollback(official.address as any, 3n);
+    expect(calls[0]).toEqual(["from", "decision_checkpoints"]);
+    expect(calls[1][0]).toBe("commit_decision_range");
+    expect(calls[1][1].p_block).toBe("5"); expect(calls[1][1].p_hash).toBe("0x" + "ab".repeat(32));
+    expect(JSON.stringify(calls[1][1].p_rows)).not.toMatch(/\d+n/);
+    expect(calls[2]).toEqual(["rollback_decision_range", { p_chain: 196, p_account: official.address.toLowerCase(), p_from: "3" }]);
+  });
+});

@@ -23,7 +23,7 @@ Status as of 2026-12-06 at commit `c34c918`. Every row states how it was evidenc
 | Two-user isolation | `backend/scripts/isolation-test.mjs`, real Worker code against the production database with two synthetic subjects: **17/17**. Covers profiles, contacts and drafts persisted, and cross-user read, overwrite and delete refused. |
 | Hosted MCP | `POST /mcp`, Streamable HTTP, read-only, six tools. Verified with MCP Inspector CLI 2.18.0, the official MCP SDK, OpenAI Agents and LangGraph examples. Rate limited: a 30-request burst gave 20 × 200 and 10 × 429. |
 | x402 purchase storage | `protocol/verify-x402-storage.mjs`, the hosted seller against the production `x402_purchases` table and `bind_x402_purchase`, with a **deterministic chain fixture**: **12/12**. Covers 402 discovery; refusal of excessive price, out-of-scope seller, missing or forged EIP-191 attribution, unfinalized payment and underpayment; idempotent concurrent redemption; cross-challenge reuse refused. Test rows were removed. The route stays disabled. |
-| Agent acceptance | `/agents/accept` reads the exact terms. It allows acceptance only by the agreement's own agent signer, only for official or fork accounts, and never on mainnet until Stage 3 is verified. The headless path is `nweta-cli inspect` / `accept-tx` and `acceptAgreement` in `nweta-protocol/agreement`. |
+| Agent acceptance | `/agents/accept` reads the exact terms. It allows acceptance only by the agreement's own agent signer, only for official or fork accounts, and never on mainnet until Stage 3 is verified. The headless path is `nweta inspect` / `accept-tx` (`@nweta/cli`, publication pending) and `acceptAgreement` in `@nweta/policy-sdk/agreement`. |
 
 ## Fork evidence (isolated X Layer fork, impersonated accounts)
 

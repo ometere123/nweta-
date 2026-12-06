@@ -27,7 +27,7 @@ curl -s -X POST ${api}/v1/circuits/42/evaluate \\
     <p>Pack inputs in field order, least-significant bit first: bit <var>i</var> goes in byte <var>i</var> ÷ 8 at position <var>i</var> mod 8. <code>packFields</code> in <a href={`${repo}/blob/main/frontend/lib/circuit-io.ts`}>circuit-io.ts</a> is a 15-line reference implementation.</p>
 
     <h2 id="sdk">SDK <Status kind="simulation">From source</Status></h2>
-    <p>The <code>nweta-policy-sdk</code> package lives in the repository’s <code>protocol/</code> folder. It isn’t published to npm. It takes your own viem clients and holds no keys.</p>
+    <p>Four packages make up the developer kit: <code>@nweta/policy-sdk</code>, <code>@nweta/cli</code> (the <code>nweta</code> command), <code>@nweta/mcp</code> (a local stdio MCP server) and <code>@nweta/tools</code> (OpenAI Agents SDK and LangGraph). They are built and tested from the repository’s <code>packages/</code> folder. npm publication is awaiting owner approval, so install from the repository until registry links appear here. The SDK takes your own signer and holds no keys.</p>
     <pre tabIndex={0}><code>{`git clone ${repo}.git nweta && cd nweta/protocol
 node --test *.test.mjs`}</code></pre>
     <pre tabIndex={0}><code>{`import {Nweta, amountUnits, originals} from "./protocol/sdk.mjs";

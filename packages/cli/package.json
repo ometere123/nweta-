@@ -1,0 +1,17 @@
+{
+  "name": "@nweta/cli",
+  "version": "0.1.0",
+  "description": "The nweta command: encrypted agent wallets, balances and gas planning, policy simulation, agreement inspection, unsigned acceptance and payment preparation, and decision replay on X Layer.",
+  "type": "module",
+  "license": "MIT",
+  "author": "PAPITO",
+  "homepage": "https://nweta.vercel.app/developers",
+  "repository": {"type": "git", "url": "git+https://github.com/ometere123/nweta-.git", "directory": "packages/cli"},
+  "bugs": {"url": "https://github.com/ometere123/nweta-/issues"},
+  "keywords": ["nweta", "cli", "x-layer", "usdc", "agent-wallet", "keystore"],
+  "engines": {"node": ">=22"},
+  "bin": {"nweta": "./cli.mjs"},
+  "files": ["cli.mjs", "README.md", "LICENSE"],
+  "dependencies": {"@nweta/policy-sdk": "0.1.0"},
+  "publishConfig": {"access": "public"}
+}

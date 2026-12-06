@@ -9,8 +9,9 @@ import {chain} from "../../lib/chain";
 import {capabilities,privyAppId} from "../../lib/capabilities";
 
 export type SignerOption={address:Address;kind:"embedded"|"external"|"injected";label:string;provider:()=>Promise<EIP1193Provider>};
-type Ctx={signers:SignerOption[];authenticated:boolean;ready:boolean;login?:()=>void};
-const WalletContext=createContext<Ctx>({signers:[],authenticated:false,ready:true});
+type Ctx={signers:SignerOption[];authenticated:boolean;ready:boolean;login?:()=>void;logout?:()=>Promise<void>;email?:string;authAvailable:boolean};
+// ready starts false so server-rendered navigation never shows a signed-out state that then flips.
+const WalletContext=createContext<Ctx>({signers:[],authenticated:false,ready:false,authAvailable:false});
 export const useSigners=()=>useContext(WalletContext);
 
 export const privyConfig={
@@ -33,9 +34,18 @@ async function onXLayer(provider:EIP1193Provider){
 
 function useInjected():SignerOption[]{
   const [accounts,setAccounts]=useState<Address[]>([]);
-  useEffect(()=>{const eth=(window as Window&{ethereum?:Eth}).ethereum;if(!eth)return;
-    eth.request({method:"eth_accounts"}).then((a:unknown)=>setAccounts(a as Address[])).catch(()=>{});},[]);
-  const eth=typeof window!=="undefined"?(window as Window&{ethereum?:Eth}).ethereum:undefined;
+  const [eth,setEth]=useState<Eth>();
+  // Extensions may inject after hydration; detect late providers instead of reading once.
+  useEffect(()=>{
+    const find=()=>{const found=(window as Window&{ethereum?:Eth}).ethereum;if(found)setEth(()=>found);return !!found;};
+    if(find())return;
+    window.addEventListener("ethereum#initialized",find,{once:true});
+    const timer=window.setInterval(()=>{if(find())window.clearInterval(timer);},500);
+    const stop=window.setTimeout(()=>window.clearInterval(timer),10000);
+    return ()=>{window.removeEventListener("ethereum#initialized",find);window.clearInterval(timer);window.clearTimeout(stop);};
+  },[]);
+  useEffect(()=>{if(!eth)return;
+    Promise.resolve().then(()=>eth.request({method:"eth_accounts"})).then((a:unknown)=>setAccounts(a as Address[])).catch(()=>{});},[eth]);
   if(!eth)return [];
   const connect=async()=>{await eth.request({method:"eth_requestAccounts"});return onXLayer(eth);};
   if(!accounts.length)return [{address:"0x0000000000000000000000000000000000000000",kind:"injected",label:"Connect a browser wallet",provider:connect}];
@@ -43,7 +53,7 @@ function useInjected():SignerOption[]{
 }
 
 function PrivyBridge({children}:{children:ReactNode}){
-  const {ready,authenticated,login}=usePrivy();
+  const {ready,authenticated,login,logout,user}=usePrivy();
   const {wallets}=useWallets();
   const injected=useInjected();
   const signers=useMemo(()=>{
@@ -53,17 +63,24 @@ function PrivyBridge({children}:{children:ReactNode}){
     const seen=new Set(fromPrivy.map(s=>s.address.toLowerCase()));
     return [...fromPrivy,...injected.filter(s=>!seen.has(s.address.toLowerCase()))];
   },[wallets,injected]);
-  return <WalletContext.Provider value={{signers,authenticated,ready,login}}>{children}</WalletContext.Provider>;
+  const value=useMemo(()=>({signers,authenticated:ready&&authenticated,ready,login,logout,email:user?.email?.address,authAvailable:true}),
+    [signers,authenticated,ready,login,logout,user?.email?.address]);
+  return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
 }
 function InjectedOnly({children}:{children:ReactNode}){
   const signers=useInjected();
-  return <WalletContext.Provider value={{signers,authenticated:false,ready:true}}>{children}</WalletContext.Provider>;
+  const [mounted,setMounted]=useState(false);useEffect(()=>setMounted(true),[]);
+  return <WalletContext.Provider value={{signers,authenticated:false,ready:mounted,authAvailable:false}}>{children}</WalletContext.Provider>;
 }
 
-export function WalletProvider({children}:{children:ReactNode}){
+/** The single authentication root, mounted once in the app layout. Every page, header and
+ *  workspace reads the same Privy session from here; no component mounts its own provider. */
+export function AuthRoot({children}:{children:ReactNode}){
   if(!capabilities.authentication)return <InjectedOnly>{children}</InjectedOnly>;
   return <PrivyProvider appId={privyAppId} config={privyConfig}><PrivyBridge>{children}</PrivyBridge></PrivyProvider>;
 }
+/** Kept for existing call sites: the root already provides the session, so this adds nothing. */
+export function WalletProvider({children}:{children:ReactNode}){return <>{children}</>;}
 
 /** Explicit signer choice. Calls onPick with the chosen address and its X Layer provider. */
 export function SignerPicker({onPick,busy,role}:{onPick:(address:Address,provider:EIP1193Provider)=>void|Promise<void>;busy?:boolean;role:string}){

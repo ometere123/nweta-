@@ -2,6 +2,7 @@
 import Link from "next/link";
 import {usePathname} from "next/navigation";
 import {useEffect,useRef,useState} from "react";
+import {AuthActions,MenuFoot} from "./AccountMenu";
 
 type Item={href:string;label:string;note?:string};
 const groups:{title:string;items:Item[]}[]=[
@@ -28,7 +29,7 @@ export function SiteHeader({variant="public"}:{variant?:"public"|"workspace"}){
         {links.map(i=><Link key={i.href} href={i.href} aria-current={current(i.href)}>{i.label}</Link>)}
       </nav>
       <div className="site-actions">
-        {variant==="public"?<><Link className="quiet" href="/login">Sign in</Link><Link className="button" href="/app">Open Nweta</Link></>:<Link className="quiet" href="/">About Nweta</Link>}
+        {variant==="workspace"&&<Link className="quiet" href="/">About Nweta</Link>}<AuthActions variant={variant}/>
         <button ref={trigger} type="button" className="secondary menu-trigger" aria-haspopup="dialog" aria-expanded={open} onClick={()=>{dialog.current?.showModal();setOpen(true)}}>Menu</button>
       </div>
     </div>
@@ -36,7 +37,7 @@ export function SiteHeader({variant="public"}:{variant?:"public"|"workspace"}){
       <div className="menu-head"><span className="wordmark" aria-hidden>Nweta</span><button type="button" className="secondary" autoFocus onClick={close}>Close</button></div>
       {variant==="workspace"&&<nav aria-label="Workspace menu"><h2 className="menu-title">Your workspace</h2>{workspace.map(i=><Link className="menu-link" key={i.href} href={i.href} aria-current={current(i.href)} onClick={close}>{i.label}</Link>)}</nav>}
       {groups.map(g=><nav key={g.title} aria-label={g.title}><h2 className="menu-title">{g.title}</h2>{g.items.map(i=><Link className="menu-link" key={i.href} href={i.href} aria-current={current(i.href)} onClick={close}>{i.label}{i.note&&<small>{i.note}</small>}</Link>)}</nav>)}
-      <div className="menu-foot"><Link className="button" href="/app" onClick={close}>Open Nweta</Link><Link className="secondary-link" href="/login" onClick={close}>Sign in</Link></div>
+      <MenuFoot close={close}/>
     </dialog>
   </header>;
 }

@@ -45,11 +45,18 @@ async function withWallet(browser:Browser,address:string){
 }
 
 async function openAgreement(page:Page,address:string){
-  await page.getByRole("button",{name:"Open an agreement by address"}).click();
+  // Retry until hydration has attached the handler (the wallet provider mounts after first paint).
+  await expect(async()=>{
+    if(!await page.getByLabel("Agreement account address").isVisible())
+      await page.getByRole("button",{name:"Open an agreement by address"}).click();
+    await expect(page.getByLabel("Agreement account address")).toBeVisible({timeout:2000});
+  }).toPass({timeout:60000});
   await page.getByLabel("Agreement account address").fill(address);
   await page.getByRole("button",{name:"Read account",exact:true}).click();
   await expect(page.getByRole("heading",{name:"Fixed-term agreement"})).toBeVisible();
-  await page.getByRole("button",{name:/Browser wallet|Connect a browser wallet/}).first().click();
+  const pick=page.getByRole("button",{name:/Browser wallet|Connect a browser wallet/}).first();
+  try{await pick.click({timeout:30000});}
+  catch(error){console.log((await page.locator("main").innerText()).slice(0,3000));throw error;}
 }
 
 test("connected browser wallets create, fund, consent, approve, recover and close",async ({browser},info)=>{

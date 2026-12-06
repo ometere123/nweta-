@@ -8,6 +8,8 @@ import { evaluate } from "./tapeout";
 import { isLocale, localeCapabilities, supportedLocales } from "./locales";
 import { ConfiguredBundlerAdapter, validateUserOperation, type UserOperation } from "./providers";
 import { runIndexer } from "./indexer";
+import { runDecisionIndexer } from "./decision-indexer";
+import { D8, readiness } from "./config";
 import { circuits, DEPLOYER, evaluateCircuit, PROCESSOR } from "./circuits";
 import type { Context, Env } from "./env";
 import { takeToken, type LimiterNamespace } from "./limiter";
@@ -85,6 +87,8 @@ async function rateLimit(c: { req: { header(name: string): string | undefined };
 
 app.get("/v1/x402/report", async (c) => {
   if (c.env.X402_ENABLED !== "true") return c.notFound();
+  // Fail closed: an enabled seller with incomplete or invalid configuration does not run.
+  if (readiness(c.env).capabilities.x402 !== "configured") throw new HttpError(503, "Paid report is not fully configured");
   await rateLimit(c, "x402-report", 30, 60_000);
   return createHostedSeller(c.env,{
     verifyAttribution:({actor,message,signature})=>verifyMessage({address:actor,message,signature}),
@@ -134,18 +138,26 @@ function requireIdempotency(c: { req: { header(name: string): string | undefined
 }
 
 // Capabilities are reported separately so authentication never depends on settlement readiness.
-app.get("/health", (c) => c.json({
-  ok: true, service: "nweta-api", live: c.env.LIVE_ENABLED === "true",
-  capabilities: {
-    authentication: Boolean(c.env.PRIVY_APP_ID && c.env.PRIVY_VERIFICATION_KEY),
-    database: Boolean(c.env.SUPABASE_URL && c.env.SUPABASE_SERVICE_ROLE_KEY),
-    transcription: Boolean(c.env.OPENAI_API_KEY),
-    mainnetReadOnly: true,
-    settlement: c.env.LIVE_ENABLED === "true",
-    x402: c.env.X402_ENABLED === "true",
-    strictRateLimit: Boolean(c.env.LIMITER),
-  },
-}));
+app.get("/health", (c) => {
+  const r = readiness(c.env);
+  const caps = r.capabilities;
+  return c.json({
+    ok: true, service: "nweta-api", live: caps.settlement === "configured", configValid: r.valid,
+    // Boolean view kept for existing clients; true only when the capability is fully configured.
+    capabilities: {
+      authentication: caps.authentication === "configured",
+      database: caps.database === "configured",
+      transcription: caps.transcription === "configured",
+      mainnetReadOnly: caps.mainnetReadOnly === "configured",
+      settlement: caps.settlement === "configured",
+      x402: caps.x402 === "configured",
+      strictRateLimit: Boolean(c.env.LIMITER),
+    },
+    // Detailed status: operational | configured | disabled | missing | awaiting-deployment | unavailable. No secret values.
+    status: caps,
+    problems: r.errors,
+  });
+});
 
 const draftTerms = z.object({
   kind: z.enum(["agent", "personal", "family", "business"]),
@@ -191,7 +203,9 @@ app.delete("/v1/agreements/drafts/:id", auth, async (c) => {
 
 app.get("/v1/network/status", async (c) => {
   await rateLimit(c, "network", 30, 60_000);
-  return c.json({ chainId: Number(c.env.CHAIN_ID || 196), rpcConfigured: Boolean(c.env.XLAYER_RPC_URL), processorConfigured: Boolean(c.env.TAPEOUT_PROCESSOR_ADDRESS && c.env.TAPEOUT_CIRCUIT_ID), live: c.env.LIVE_ENABLED === "true" });
+  const r = readiness(c.env);
+  return c.json({ chainId: D8.chainId, rpcConfigured: Boolean(c.env.XLAYER_RPC_URL), architecture: "d8", processor: D8.processor, usdc: D8.usdc,
+    circuits: D8.circuits, root: D8.root, agreementAccount: r.capabilities.agreementAccount, settlement: r.capabilities.settlement, live: r.capabilities.settlement === "configured" });
 });
 
 app.get("/v1/rates", async (c) => {
@@ -270,6 +284,9 @@ app.post("/v1/payments/submit", auth, async (c) => {
   const key = requireIdempotency(c);
   const payload = await json(c, z.object({ intent_id: z.string().uuid(), operation: z.object({ sender: z.string(), nonce: z.string(), callData: z.string(), signature: z.string(), chainId: z.number().int() }).strict() }).strict());
   if (c.env.LIVE_ENABLED !== "true") throw new HttpError(503, "Live settlement is disabled; demo mode cannot move funds");
+  // ERC-4337 bundler submission belongs to the legacy vault path, not d8. Enabling d8 settlement
+  // (LIVE_ENABLED) must never activate it; it stays closed unless separately and explicitly enabled.
+  if (c.env.ACCOUNT_ABSTRACTION_ENABLED !== "true") throw new HttpError(503, "Account-abstraction submission is not part of the active d8 architecture");
   const database = db(c.env);
   const { data: intent, error } = await database.from("payment_intents").select("*").eq("id", payload.intent_id).eq("subject", c.get("subject")).maybeSingle();
   if (error) throw new HttpError(503, "Payment service unavailable");
@@ -513,6 +530,7 @@ app.delete("/v1/push-subscriptions", auth, async (c) => {
 });
 
 app.post("/v1/webhooks/:provider", async (c) => {
+  // No operational webhook provider exists in the d8 architecture; this route is closed.
   if (!c.env.WEBHOOK_SECRET) throw new HttpError(503, "Webhook verification is not configured");
   const signature = c.req.header("X-Nweta-Signature");
   if (!signature) throw new HttpError(401, "Webhook signature required");
@@ -621,6 +639,8 @@ export { app };
 export default {
   fetch: app.fetch,
   async scheduled(_controller: ScheduledController, env: Env) {
-    try { await runIndexer(env); } catch (error) { console.error(JSON.stringify({ job: "indexer", error: error instanceof Error ? error.message : "failed" })); }
+    try { console.log(JSON.stringify({ job: "decision-indexer", ...(await runDecisionIndexer(env)) })); } catch (error) { console.error(JSON.stringify({ job: "decision-indexer", error: error instanceof Error ? error.message : "failed" })); }
+    // The legacy vault transfer indexer runs only when explicitly enabled; it is not part of d8.
+    if (env.LEGACY_TRANSFER_INDEXER === "true") { try { await runIndexer(env); } catch (error) { console.error(JSON.stringify({ job: "legacy-indexer", error: error instanceof Error ? error.message : "failed" })); } }
   },
 };

@@ -1,28 +1,49 @@
-ALLOWED_ORIGIN=http://localhost:3000
+# Nweta API (Cloudflare Worker) local configuration. Copy to backend/.dev.vars (gitignored).
+# Public values below are also set as Wrangler `vars` in wrangler.jsonc; .dev.vars overrides them
+# locally, so leave a public line out of .dev.vars rather than setting it blank.
+# Secrets go here locally and through `wrangler secret put NAME --env production` in production.
+
+# ---- Public, required (reviewed values) ----
+ALLOWED_ORIGIN=http://localhost:3000          # production: https://nweta.vercel.app
+CHAIN_ID=196
+XLAYER_RPC_URL=https://rpc.xlayer.tech
+TAPEOUT_PROCESSOR_ADDRESS=0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355
+USDC_ADDRESS=0xB6CEceAB302E2E4948951eE7843FC24E92933061   # native USDC, 6 decimals
+MAX_BODY_BYTES=1000000
+
+# ---- Secrets, required for sign-in and persistence ----
 PRIVY_APP_ID=
-PRIVY_VERIFICATION_KEY=
+PRIVY_VERIFICATION_KEY=          # full P-256 PEM from the Privy dashboard
 SUPABASE_URL=
 SUPABASE_SERVICE_ROLE_KEY=
-OPENAI_API_KEY=
-OPEN_EXCHANGE_RATES_APP_ID=
-XLAYER_RPC_URL=
-TAPEOUT_PROCESSOR_ADDRESS=
-TAPEOUT_CIRCUIT_ID=
-CHAIN_ID=196
-LIVE_ENABLED=false
-BUNDLER_URL=
-PAYMASTER_URL=
-WEBHOOK_SECRET=
-USDC_ADDRESS=
-INDEXER_START_BLOCK=0
-INDEXER_CONFIRMATIONS=12
-INDEXER_BATCH_SIZE=2000
-MAX_BODY_BYTES=1000000
+
+# ---- Secrets, optional features ----
+OPENAI_API_KEY=                  # voice transcription
+OPEN_EXCHANGE_RATES_APP_ID=      # indicative display currencies; USDC amounts never depend on it
+
+# ---- Feature gates (fail closed; keep false until separately approved) ----
+LIVE_ENABLED=false               # d8 settlement; also needs a verified official account
 X402_ENABLED=false
-X402_RESOURCE_URL=
-X402_ACCOUNT=
-X402_ACTOR=
-X402_RECIPIENT=
-X402_PRICE=
-X402_BUYER_TOKEN=
+DECISION_INDEXER_ENABLED=false   # Proof explorer indexer; enable after Stage 3 receipts are verified
+
+# ---- d8 Proof explorer indexer ----
+INDEXER_START_BLOCK=             # after Stage 3: the verified account deployment block
+INDEXER_CONFIRMATIONS=12
+INDEXER_BATCH_SIZE=100           # the public RPC rejects wider log ranges; maximum 100
+INDEXER_MAX_RANGES=8             # ranges per cron run (Workers subrequest bound)
+
+# ---- Hosted x402 seller ----
+X402_RESOURCE_URL=https://nweta-api.delealufejoel.workers.dev/v1/x402/report
+X402_PRICE=0.01                  # decimal USDC; the seller converts to exactly 10000 micro-USDC
 X402_CONFIRMATIONS=12
+X402_ACCOUNT=                    # after Stage 3: the verified agreement account
+X402_ACTOR=                      # the agreement's authorised agent signer (public address)
+X402_RECIPIENT=                  # the agreement's payout recipient (public address)
+X402_BUYER_TOKEN=                # secret: 64 lowercase hex characters (32 random bytes)
+
+# ---- Legacy / not part of the d8 architecture (leave unset) ----
+# TAPEOUT_CIRCUIT_ID             legacy C01 adapter only; d8 uses circuits 38-43 from src/config.ts
+# ACCOUNT_ABSTRACTION_ENABLED    legacy ERC-4337 submission; never enabled by LIVE_ENABLED
+# BUNDLER_URL / PAYMASTER_URL    no bundler or paymaster is used: wallets send transactions directly
+# WEBHOOK_SECRET                 no webhook provider is integrated; the route stays closed
+# LEGACY_TRANSFER_INDEXER        factory-vault USDC transfer indexer

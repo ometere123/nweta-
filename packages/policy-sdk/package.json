@@ -1,0 +1,33 @@
+{
+  "name": "@nweta/policy-sdk",
+  "version": "0.1.0",
+  "description": "Nweta programmable financial policy SDK: policy discovery, circuit compilation and simulation, X Layer mainnet evaluation, agreement inspection, exact payment intents, encrypted agent wallets, decision replay and x402.",
+  "type": "module",
+  "license": "MIT",
+  "author": "PAPITO",
+  "homepage": "https://nweta.vercel.app/developers",
+  "repository": {"type": "git", "url": "git+https://github.com/ometere123/nweta-.git", "directory": "packages/policy-sdk"},
+  "bugs": {"url": "https://github.com/ometere123/nweta-/issues"},
+  "keywords": ["nweta", "x-layer", "usdc", "tapeout", "policy", "agents", "x402", "mcp"],
+  "engines": {"node": ">=22"},
+  "sideEffects": false,
+  "main": "./sdk.mjs",
+  "types": "./types/sdk.d.mts",
+  "exports": {
+    ".": {"types": "./types/sdk.d.mts", "default": "./sdk.mjs"},
+    "./sdk": {"types": "./types/sdk.d.mts", "default": "./sdk.mjs"},
+    "./catalog": {"types": "./types/catalog.d.mts", "default": "./catalog.mjs"},
+    "./netlist": {"types": "./types/netlist.d.mts", "default": "./netlist.mjs"},
+    "./numeric-profiles": {"types": "./types/numeric-profiles.d.mts", "default": "./numeric-profiles.mjs"},
+    "./rpc": {"types": "./types/rpc.d.mts", "default": "./rpc.mjs"},
+    "./registered": {"types": "./types/registered.d.mts", "default": "./registered.mjs"},
+    "./agreement": {"types": "./types/agreement.d.mts", "default": "./agreement.mjs"},
+    "./intent": {"types": "./types/intent.d.mts", "default": "./intent.mjs"},
+    "./wallet": {"types": "./types/wallet.d.mts", "default": "./wallet.mjs"},
+    "./x402": {"types": "./types/x402.d.mts", "default": "./x402.mjs"},
+    "./x402-hosted": {"types": "./types/x402-hosted.d.mts", "default": "./x402-hosted.mjs"},
+    "./package.json": "./package.json"
+  },
+  "files": ["*.mjs", "types/*.d.mts", "README.md", "LICENSE"],
+  "publishConfig": {"access": "public"}
+}

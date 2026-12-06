@@ -2,6 +2,32 @@
 
 ## Current checkpoint
 
+### Final release gate: wallets, packages, indexer wiring (2026-12-06)
+
+- **Agent wallet security:** `protocol/wallet.mjs` now bounds keystore KDF parameters and rejects malformed or corrupted keystores (5/5 tests). Foundry interop was verified in both directions: a CLI keystore opens with `cast`, and a `cast wallet new` keystore opens with `decryptKeystore`; both give the same address. The wrong passphrase is refused. This is internal testing, not an audit.
+- **Browser fork test:** `agreement-fork.spec.ts` passed in full on a fresh d8 fixture: create, deposit, accept, agent pay, approval, approved pay, revoke, guardian recovery and close (1.5 min). `SignerPicker` now detects late-injected wallets.
+- **Single auth root:** one `AuthRoot` (Privy) in `app/layout.tsx` serves every page. The header shows Sign in / Get started, or Open Nweta plus an account menu (Profile, Wallets, Preferences, Sign out), with a neutral loading state. Signed-in visits to `/login` go to `?next=` or `/app`; `/signup` goes to `/app`, or to onboarding when no profile exists yet.
+- **Wallet panel:** each wallet shows type, full address, copy, network, OKB and USDC balances and an explorer link, plus **Check approval signing**. That check signs `approve(Intent, actor)` with an unreachable nonce, verifies the signed bytes locally and never broadcasts. The owner still has to run it with Privy ([MAINNET-ACTIVATION.md](MAINNET-ACTIVATION.md)).
+- **Decision indexer wiring:**
+  - The cron now runs `runDecisionIndexer` (d8). The legacy transfer indexer runs only with `LEGACY_TRANSFER_INDEXER=true`.
+  - Migration `0008_decision_checkpoints.sql` was applied to production. 0006's `indexer_checkpoints` collided with the legacy table, so d8 commits would have failed. The functions were exercised on chain 31337 (idempotent commit, rollback) and the test rows were removed.
+  - Indexing uses 100-block ranges, 8 per run, starting at the verified deployment block.
+- **Config preflight:** `backend/src/config.ts` provides the D8 manifest and `validateConfig`/`readiness`. `/health` reports each capability's status and validation problems. `/v1/network/status` reports d8. The x402 seller fails closed, and `LIVE_ENABLED` no longer opens the legacy bundler route.
+- **Environment:** see [ENVIRONMENT.md](ENVIRONMENT.md).
+  - Wrangler production vars are populated.
+  - Vercel now has `NEXT_PUBLIC_LEGACY_VAULT=false` and `NEXT_PUBLIC_ENABLE_FORK_TESTING=false`.
+  - Read-only mainnet checks pass: chain 196, USDC with 6 decimals, processor code, finalized and historical reads, deployer nonce 10.
+- **Packages:** `packages/` holds `@nweta/policy-sdk`, `@nweta/cli` (`nweta`), `@nweta/mcp` (`nweta-mcp`) and `@nweta/tools`, at 0.1.0, built by `scripts/build-packages.mjs`.
+  - The clean-install acceptance test from tarballs passed in full.
+  - Claude Code's `claude mcp list` reports Connected for both the local and hosted servers.
+  - They are **not published**. The manifest and hashes are in [NPM-RELEASE.md](NPM-RELEASE.md).
+- **New modules:** `protocol/intent.mjs` (unsigned exact payments, encoding byte-identical to viem) and `protocol/registered.mjs` (circuits 38–43 pinned by netlist hash). CLI: `pay-tx`, `verify`, `circuits`. MCP: 8 tools.
+- **Waiting on the owner:**
+  1. npm publication approval.
+  2. The three public addresses.
+  3. The Privy approval-signing check.
+  4. Then Proposals A and B with a fresh fork rehearsal and the final funding table.
+
 ### Final-completion pass, part 2 (2026-12-06)
 
 - **Full demo fork rehearsal:** `protocol/rehearse-demo.mjs` ran on a fresh fork at block 77,785,365 (21 transactions, all postconditions asserted).
@@ -22,7 +48,7 @@
 - **Local secret files:** `backend/.dev.vars` and `frontend/.env.local` exist. Per owner policy their contents were not read, and production does not inherit them.
 - **Hosted MCP:** live at `POST https://nweta-api.delealufejoel.workers.dev/mcp` (Streamable HTTP, stateless, read-only, rate limited). It has six tools, including mainnet evaluation and `check_payment_intent`, which mirrors `NwetaPolicyAccount.execute`. Verified with real JSON-RPC calls: circuit 39 at block 77,784,086 returned output 0x00 with next state 0x01. Tests are in `backend/test/mcp.test.ts`; the backend passes 22/22.
 - **Agent example:** `examples/agent-guarded-payment.mjs` is a headless agent with no keys. It passed against production with 1 paid and 2 refused intents.
-- **SDK:** `nweta-policy-sdk` and `nweta-mcp` are both available on npm. A pack copy was installed into a clean project and the CLI, catalog, SDK and x402 exports loaded. Publishing needs an owner npm login and approval. `"private": true` stays as the gate until then.
+- **SDK (historical, superseded):** the unscoped `nweta-policy-sdk` plan was replaced by the four `@nweta/*` packages; see [NPM-RELEASE.md](NPM-RELEASE.md).
 - **Wallet allocation and minimal budget:** [WALLET-ALLOCATION.md](WALLET-ALLOCATION.md), derived from the constructor and guardian rules. It needs three new addresses (approver via Privy, agent signer, payout recipient), 0.50 USDC, and 0.001 OKB each for the agent and approver. The recovery lifecycle runs on a fork only.
 - **Imagery:** there is no authorized generator here, so [IMAGE-BRIEF.md](IMAGE-BRIEF.md) holds the brief. The Unsplash images and their credits remain.
 - **Still open:** Library detail pages; the Proof indexer, which needs Stage 3 contracts to index; Privy and Supabase verification (owner); OpenAI Agents and LangGraph examples (need a metered model key); Stage 3 calldata with real roles; landing rebalancing once the originals exist; DeWEB (last).

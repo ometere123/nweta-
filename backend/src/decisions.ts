@@ -72,23 +72,23 @@ export interface Store {
   rollback(account: Address, from: bigint): Promise<void>;
 }
 
-export async function indexAccount(client: ChainClient, store: Store, o: Official, opts: { confirmations?: bigint; range?: bigint; reorgDepth?: bigint; startBlock: bigint }) {
+export async function indexAccount(client: ChainClient, store: Store, o: Official, opts: { confirmations?: bigint; range?: bigint; reorgDepth?: bigint; startBlock: bigint; maxRanges?: number }) {
   if (!(await verifyProvenance(client, o))) throw Error(`Refusing to index ${o.address}: provenance not verified`);
   const confirmations = opts.confirmations ?? 12n, range = opts.range ?? 100n, depth = opts.reorgDepth ?? 64n;
   const head = await client.head(); const final = head > confirmations ? head - confirmations : 0n;
-  let cp = await store.checkpoint(o.address); let rolledBack = false;
+  let cp = await store.checkpoint(o.address); let rolledBack = false; let resume = opts.startBlock;
   if (cp && (await client.blockHash(cp.block)) !== cp.hash) {
     const from = cp.block > depth ? cp.block - depth : opts.startBlock;
-    await store.rollback(o.address, from); cp = await store.checkpoint(o.address); rolledBack = true;
+    await store.rollback(o.address, from); cp = await store.checkpoint(o.address); rolledBack = true; if (from > resume) resume = from;
   }
-  let next = cp ? cp.block + 1n : opts.startBlock; let committed = 0;
-  while (next <= final) {
+  let next = cp ? cp.block + 1n : resume; let committed = 0; let ranges = 0; const maxRanges = opts.maxRanges ?? Infinity;
+  while (next <= final && ranges < maxRanges) { ranges++;
     const to = next + range - 1n < final ? next + range - 1n : final;
     const records = decode(o.address, await client.logs(o.address, next, to));
     const hash = await client.blockHash(to); if (!hash) throw Error("Block unavailable; retry");
     await store.commit(o.address, records, { block: to, hash }); committed += records.length; next = to + 1n;
   }
-  return { finalized: final, committed, rolledBack };
+  return { finalized: final, committed, rolledBack, next, caughtUp: next > final };
 }
 
 /** In-memory store (tests and the local explorer). Production uses migration 0006 with the same contract. */

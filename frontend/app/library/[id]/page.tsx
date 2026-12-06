@@ -26,7 +26,7 @@ export default async function DesignPage({params}:{params:Promise<{id:string}>})
         <tbody>{compare.map(x=><tr key={x.id}><td><Link href={`/library/${x.id}`}>{x.id}</Link></td><td>{plain[x.id]}</td><td className="num">{x.gates}</td><td className="num">{x.nIn}</td><td className="num">{x.nState}</td></tr>)}</tbody></table></div></section>}
     <section className="band" style={{paddingInline:0}} aria-labelledby="use-h"><h2 id="use-h">Use it</h2>
       {agreementPolicies.has(id)?<p>This rule is part of the agreement the d8 account enforces. <Link href="/app/agreements">Draft an agreement</Link> with these terms, or check it in <Link href="/studio">Studio</Link>.</p>:<p>This design isn’t bound into the frozen d8 agreement account. You can simulate it, export it, and register it yourself as a TAP-02 circuit; an existing agreement won’t start enforcing it.</p>}
-      <pre tabIndex={0}><code>{`npx nweta-cli simulate ${id} '{…}'   # after the SDK is published\nnode protocol/cli.mjs compile ${id}   # from this repository`}</code></pre>
+      <pre tabIndex={0}><code>{`npx @nweta/cli simulate ${id} '{…}'   # once @nweta/cli is published\nnode protocol/cli.mjs compile ${id}   # from this repository`}</code></pre>
     </section>
   </Shell>;
 }

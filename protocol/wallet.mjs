@@ -67,6 +67,10 @@ function encrypt(key,password,kdf){
 export function decryptKeystore(keystore,password){
   const c=keystore?.crypto??keystore?.Crypto;
   if(keystore?.version!==3||c?.kdf!=='scrypt'||c.cipher!=='aes-128-ctr')throw Error('Unsupported keystore');
+  const {n,r,p,dklen}=c.kdfparams??{};
+  // Bound attacker-controlled KDF parameters (memory/CPU exhaustion) and reject malformed fields.
+  if(!Number.isInteger(n)||n<2||n>(1<<20)||(n&(n-1))!==0||!Number.isInteger(r)||r<1||r>32||!Number.isInteger(p)||p<1||p>16||dklen!==32)throw Error('Unsupported keystore');
+  if(!/^[0-9a-f]{64}$/i.test(c.ciphertext??'')||!/^[0-9a-f]{64}$/i.test(c.mac??'')||!/^[0-9a-f]{32}$/i.test(c.cipherparams?.iv??'')||!/^[0-9a-f]+$/i.test(c.kdfparams.salt??''))throw Error('Corrupted keystore');
   const dk=derive(password,Buffer.from(c.kdfparams.salt,'hex'),c.kdfparams),ct=Buffer.from(c.ciphertext,'hex');
   const mac=keccak256(Buffer.concat([dk.subarray(16,32),ct]));
   if(!timingSafeEqual(mac,Buffer.from(c.mac,'hex'))){dk.fill(0);throw Error('Wrong passphrase or corrupted keystore');}

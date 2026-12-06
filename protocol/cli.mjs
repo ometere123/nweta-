@@ -10,6 +10,8 @@ import {join,resolve} from 'node:path';
 import {createInterface} from 'node:readline';
 import {inspectAgreement,acceptTransaction} from './agreement.mjs';
 import {createKeystore,keystoreAddress} from './wallet.mjs';
+import {preparePayment} from './intent.mjs';
+import {TapeRpc} from './rpc.mjs';
 
 const rpcUrl=process.env.NWETA_RPC_URL||'https://rpc.xlayer.tech';
 const USDC='0xB6CEceAB302E2E4948951eE7843FC24E92933061';
@@ -42,6 +44,10 @@ const usage=`Usage: nweta <command>
   gas-plan ADDRESS [--payments N]  OKB the agent signer needs for acceptance and N payments
   inspect ACCOUNT                  exact agreement terms at a pinned block
   accept-tx ACCOUNT AGENT_ADDRESS  unsigned acceptance for the agent's own signer
+  pay-tx ACCOUNT ACTOR AMOUNT [--recipient R] [--task 0x..] [--valid-for S]
+                                   unsigned exact payment (amount in USDC) and its simulated decision
+  verify TX_HASH ACCOUNT           replay a payment decision from its receipt against the registered circuits
+  circuits                         the registered d8 mainnet circuits (X Layer 196)
 Environment: NWETA_RPC_URL (default https://rpc.xlayer.tech)`;
 
 try{
@@ -87,5 +93,15 @@ try{
   }else if(command==='accept-tx'){
     const s=await inspectAgreement(id,{rpcUrl});const tx=acceptTransaction(s,arg);
     console.log(json({...tx,terms:s.terms,sign:'cast send '+tx.to+' '+tx.data+' --keystore <agent-keystore.json> --rpc-url '+rpcUrl}));
+  }else if(command==='pay-tx'){
+    const r=await preparePayment({account:id,actor:arg,amount:state,recipient:flag('recipient'),task:flag('task'),validFor:Number(flag('valid-for')??300),rpcUrl});
+    console.log(json({...r,sign:'cast send '+r.transaction.to+' '+r.transaction.data+' --keystore <actor-keystore.json> --rpc-url '+rpcUrl}));
+  }else if(command==='verify'){
+    console.log(json(await new TapeRpc(rpcUrl).replayDecision(id,arg)));
+  }else if(command==='circuits'){
+    console.log(json({chainId:196,processor:'0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355',usdc:USDC,
+      circuits:{duplicateGuard:38,financialBrake:39,sumBlock:40,sum:41,compare:42,root:43},root:{id:43,inputs:197,outputs:2,stateBits:1}}));
+  }else if(command==='--version'||command==='version'){
+    console.log(JSON.parse(readFileSync(new URL('./package.json',import.meta.url),'utf8')).version);
   }else{console.error(usage);process.exitCode=command?1:0;}
 }catch(e){console.error(e.message);process.exitCode=1;}

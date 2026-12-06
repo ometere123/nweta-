@@ -3,7 +3,7 @@
   "main": "src/index.ts",
   "compatibility_date": "2025-10-01",
   "compatibility_flags": ["nodejs_compat"],
-  "vars": { "ALLOWED_ORIGIN": "http://localhost:3000", "CHAIN_ID": "196", "LIVE_ENABLED": "false", "MAX_BODY_BYTES": "1000000" },
+  "vars": { "ALLOWED_ORIGIN": "http://localhost:3000", "CHAIN_ID": "196", "XLAYER_RPC_URL": "https://rpc.xlayer.tech", "TAPEOUT_PROCESSOR_ADDRESS": "0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355", "LIVE_ENABLED": "false", "MAX_BODY_BYTES": "1000000", "INDEXER_CONFIRMATIONS": "12", "INDEXER_BATCH_SIZE": "100", "DECISION_INDEXER_ENABLED": "false", "X402_ENABLED": "false", "X402_RESOURCE_URL": "https://nweta-api.delealufejoel.workers.dev/v1/x402/report", "X402_PRICE": "0.01", "X402_CONFIRMATIONS": "12" },
   "triggers": { "crons": ["*/5 * * * *"] },
   "observability": { "enabled": true },
   "durable_objects": { "bindings": [{ "name": "LIMITER", "class_name": "RateLimiter" }] },
@@ -19,15 +19,26 @@
       "vars": {
         "ALLOWED_ORIGIN": "https://nweta.vercel.app",
         "CHAIN_ID": "196",
+        "XLAYER_RPC_URL": "https://rpc.xlayer.tech",
+        "TAPEOUT_PROCESSOR_ADDRESS": "0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355",
+        // USDC_ADDRESS is already a Worker secret (same reviewed value); it is not duplicated here.
         "LIVE_ENABLED": "false",
-        "X402_ENABLED": "false",
         "MAX_BODY_BYTES": "1000000",
-        "XLAYER_RPC_URL": "https://rpc.xlayer.tech"
+        "INDEXER_CONFIRMATIONS": "12",
+        "INDEXER_BATCH_SIZE": "100",
+        "INDEXER_MAX_RANGES": "8",
+        // Set from the verified Stage 3 deployment block, then DECISION_INDEXER_ENABLED=true.
+        "DECISION_INDEXER_ENABLED": "false",
+        "LEGACY_TRANSFER_INDEXER": "false",
+        "X402_ENABLED": "false",
+        "X402_RESOURCE_URL": "https://nweta-api.delealufejoel.workers.dev/v1/x402/report",
+        "X402_PRICE": "0.01",
+        "X402_CONFIRMATIONS": "12"
       },
       // Shared per-IP limit for public mainnet evaluation (free-plan Workers rate limiting).
       "durable_objects": { "bindings": [{ "name": "LIMITER", "class_name": "RateLimiter" }] },
       "ratelimits": [{ "name": "PUBLIC_LIMITER", "namespace_id": "1961", "simple": { "limit": 20, "period": 60 } }],
-      // The indexer needs Supabase; no cron until the database is configured.
+      // Cron stays off until Stage 3 is verified; the decision indexer is also gated by DECISION_INDEXER_ENABLED.
       "triggers": { "crons": [] },
       "observability": { "enabled": true }
     }

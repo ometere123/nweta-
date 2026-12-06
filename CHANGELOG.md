@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-06 — release gate
+
+- Added four npm packages, built and verified but not published: `@nweta/policy-sdk`, `@nweta/cli`, `@nweta/mcp` and `@nweta/tools`. They include TypeScript declarations and a clean-install acceptance test (`scripts/test-packages.mjs`).
+- Added exact payment-intent preparation (`intent.mjs`) and pinned mainnet circuit evaluation (`registered.mjs`). The CLI gains `pay-tx`, `verify` and `circuits`. The local MCP server now has eight read-only tools with strict argument checks.
+- Hardened keystore decryption: KDF bounds and malformed-keystore rejection. Foundry interop verified in both directions.
+- Authentication now runs from one Privy root for the whole app. The header shows an account menu and has a loading state, sign-in redirects honour `next`, and the wallet panel shows balances and an approval-signing check that never broadcasts.
+- The cron now runs the d8 decision indexer. Migration 0008 separates d8 checkpoints from the legacy transfer indexer.
+- Added config validation and detailed `/health` status. The x402 seller fails closed. The legacy bundler route is no longer opened by `LIVE_ENABLED`.
+- Rewrote the environment templates, populated the production Wrangler vars, and added the Vercel safety flags.
+
 ## 2026-12-06 — activation closeout
 
 - Applied Supabase migrations 0001–0006 to production, and added 0007 to grant `service_role` explicit DML, because newer projects grant nothing by default.

@@ -15,6 +15,8 @@ export type Env = {
   PUBLIC_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
   // Durable Object namespace for strict per-client rate limiting (free plan, SQLite class).
   LIMITER?: unknown;
+  /** Legacy ERC-4337 path only; never enabled by LIVE_ENABLED. */
+  ACCOUNT_ABSTRACTION_ENABLED?: string;
   BUNDLER_URL?: string;
   PAYMASTER_URL?: string;
   WEBHOOK_SECRET?: string;
@@ -22,6 +24,12 @@ export type Env = {
   INDEXER_START_BLOCK?: string;
   INDEXER_CONFIRMATIONS?: string;
   INDEXER_BATCH_SIZE?: string;
+  /** d8 Proof explorer indexer (decision-indexer.ts). Off until a verified official account exists. */
+  DECISION_INDEXER_ENABLED?: string;
+  INDEXER_MAX_RANGES?: string;
+  /** Legacy factory-vault USDC transfer indexer (indexer.ts). Not part of the d8 architecture. */
+  LEGACY_TRANSFER_INDEXER?: string;
+  USDC_DECIMALS?: string;
   MAX_BODY_BYTES?: string;
   X402_ENABLED?: string;
   X402_RESOURCE_URL?: string;
