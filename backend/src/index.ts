@@ -8,7 +8,7 @@ import { evaluate } from "./tapeout";
 import { isLocale, localeCapabilities, supportedLocales } from "./locales";
 import { ConfiguredBundlerAdapter, validateUserOperation, type UserOperation } from "./providers";
 import { runIndexer } from "./indexer";
-import { runDecisionIndexer } from "./decision-indexer";
+import { indexerHealth, indexerTokenValid, runIndexerWithLease } from "./indexer-run";
 import { D8, readiness } from "./config";
 import { circuits, DEPLOYER, evaluateCircuit, PROCESSOR } from "./circuits";
 import type { Context, Env } from "./env";
@@ -628,6 +628,16 @@ app.post("/v1/voice/transcribe", auth, async (c) => {
   return c.json({ text: String(result.text || "").slice(0, 500) });
 });
 
+// Internal: Supabase Cron (pg_net) runs the leased decision indexer. Dedicated token only; no body fields.
+app.post("/internal/indexer/run", async (c) => {
+  if (!indexerTokenValid(c.env, c.req.header("Authorization"))) return c.json({ error: "Unauthorized" }, 401);
+  const r = await runIndexerWithLease(c.env, "supabase-cron");
+  return c.json(r, r.state === "failed" ? 502 : r.state === "busy" ? 409 : 200);
+});
+
+// Public, sanitized indexer health: last success, checkpoint and lag. No secrets or raw errors.
+app.get("/v1/indexer/status", async (c) => c.json(await indexerHealth(c.env)));
+
 app.post("/v1/voice/speak", auth, async (c) => {
   const payload = await json(c, z.object({ text: z.string().trim().min(1).max(500), locale: z.string().optional() }).strict());
   const locale = payload.locale || "en";
@@ -639,7 +649,8 @@ export { app };
 export default {
   fetch: app.fetch,
   async scheduled(_controller: ScheduledController, env: Env) {
-    try { console.log(JSON.stringify({ job: "decision-indexer", ...(await runDecisionIndexer(env)) })); } catch (error) { console.error(JSON.stringify({ job: "decision-indexer", error: error instanceof Error ? error.message : "failed" })); }
+    // No Cloudflare cron is configured for production (Supabase Cron schedules it); if one runs, it takes the same lease.
+    try { console.log(JSON.stringify({ job: "decision-indexer", ...(await runIndexerWithLease(env, "worker-cron")) })); } catch { console.error(JSON.stringify({ job: "decision-indexer", error: "failed" })); }
     // The legacy vault transfer indexer runs only when explicitly enabled; it is not part of d8.
     if (env.LEGACY_TRANSFER_INDEXER === "true") { try { await runIndexer(env); } catch (error) { console.error(JSON.stringify({ job: "legacy-indexer", error: error instanceof Error ? error.message : "failed" })); } }
   },

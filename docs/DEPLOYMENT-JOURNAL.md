@@ -260,3 +260,70 @@ The two earlier stops were dropped RPC connections while waiting for a receipt. 
 - **Approval:** `stage-three.mjs` is a bound file, so step 7 needs the owner's approval at the new commit.
 
 - **Re-approval (2026-12-06):** the owner approved the remaining step at `be79612374b1ec635056d99e79108fa61243905f` with every other value unchanged.
+
+## Proposal A executed and verified (2026-12-06)
+
+All seven transactions were confirmed on X Layer (196) from `0x13f0a2d6D9f5fE9beC60CedF53D2a020Da3A3710`. The verifier result is `complete: true` with no open rows (`docs/stage-three-verification.json`).
+
+| # | Contract | Nonce | Transaction | Block | Address | Gas used | Fee (OKB) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | sumBlock (40) | 10 | `0xb4d6d69fa2ee8ca8ee2dd0559c50cd9d02e69a2da426ae0b89c7f21028c4956c` | 77816610 | `0xdcd780078139f8398ce5e94a917fc6605f2379a8` | 1,901,755 | 0.000038035101901755 |
+| 2 | sum (41) | 11 | `0xc9750be0365bf8e9ff3f1556367bc229e70a28ac261c7d76d503caf81f11f349` | 77818138 | `0x5a714d909521555e2ee5def06f047419bcba032a` | 2,099,403 | 0.000041988062099403 |
+| 3 | compare (42) | 12 | `0xe145a8f352981020970327abc0184414559c9ede4d7622ebbc0953c553e4089a` | 77818298 | `0x3a8dd616d98fa39b178703b6201c3bfff264057f` | 1,915,025 | 0.000038300501915025 |
+| 4 | repeat (38) | 13 | `0x3d4af15c54df2b7739b2ec84e9bbb684de7224e60ab66700ad4bfef0f12a3f31` | 77818379 | `0xa9991c8a732146baae15cf6f5431722d8f5c85d0` | 1,866,204 | 0.000037324081866204 |
+| 5 | brake (39) | 14 | `0xf5c936c400ecee5b5815ac97ad9c211e666e76e8b6ff470a1353264a887b97aa` | 77818701 | `0xe0e62cc174abd823062487f2b7c20be5f5032c02` | 1,867,562 | 0.000037351241867562 |
+| 6 | root (43) | 15 | `0xe256fe7ce930c60448258857994859a0a7d9a0f07de421881cf0496b0ea5cc15` | 77818988 | `0x27493d5ccb8de2151e8ae6b4d1233f691d633127` | 2,385,820 | 0.000047716402385820 |
+| 7 | NwetaPolicyAccount | 16 | `0x7b0d8ccdbc73087840905879cc1840219db83473bb75b75529f9d00e4407d724` | 77819788 | `0xa10ee1fdcb412e5e5b65c79644a1faa248e741e2` | 4,755,698 | 0.000095113964755698 |
+
+**Costs.** Every transaction paid an effective gas price of 20,000,001 wei, and the L1 fee was 0.
+
+- **Total:** 0.000335829356791467 OKB (335,829,356,791,467 wei). That is 33.3 % of the approved 0.0010074485 OKB ceiling.
+- **Deployer after Proposal A:** nonce 17, 0.002259721410202069 OKB.
+
+**The account, as read on chain:**
+
+- Terms `0x801c7ab001eb46740b5c07eab48c25f536131221ca3b20ea79618f4847f8901c`, equal to the expected value.
+- Roles: owner `0x13f0…3710`, agent `0x3266…79E8`, approver `0xDd23…e641`, payout `0xFd69…9D09`, asset USDC `0xB6CE…3061`.
+- taskScope `0xf563…4dcc`.
+- Config: budget 1,000,000, cap 200,000, reserve 100,000, threshold 100,000, allowance 300,000. Valid from 1796572800 to 1797782400.
+- State: not accepted, not revoked, both brakes released, `modularSum` true.
+
+**Descriptor bindings.** The account's circuit slots are:
+
+| Slot | Descriptor |
+| --- | --- |
+| 1 | sum (41) |
+| 2 | sum (41) |
+| 3 | compare (42) |
+| 4 | unused (zero) |
+| 5 | root (43) |
+
+The root references sumBlock (40), repeat (38) and brake (39). Every descriptor passed `verify()` against the registered circuits at the existing processor `0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355`.
+
+**Stops during the run, none of which spent anything:**
+
+1. cast's argument order. Nothing was signed. Fixed in `d782362`.
+2. Two dropped RPC connections while waiting for a receipt. Reconciliation found each transaction mined.
+3. The account's creation data exceeded the Windows command-line limit. Nothing was signed. Fixed in `be79612` with digest signing.
+
+Each fix was re-approved by the owner.
+
+## Configuration from receipts (2026-12-06, no funds moved)
+
+- **Official account:** `OFFICIAL_ACCOUNTS` lists `0xa10E…41e2` in both backend and frontend, with deployTx `0x7b0d…d724` and deployer `0x13f0…3710`.
+- **Worker:** `INDEXER_START_BLOCK=77819788` and `DECISION_INDEXER_ENABLED=true`. `LIVE_ENABLED` and `X402_ENABLED` stay false, and `/health` shows settlement and x402 disabled.
+- **Vercel production:** the shared account and the sum, compare and root descriptor addresses are set, with history from block 77819788.
+- **Scheduler.** The Cloudflare account's Workers Free limit of 5 cron triggers is used by other projects. Nweta's rejected Cloudflare cron was removed, and only production was changed; other projects were not touched.
+  - Supabase Cron (migration 0009, pg_cron 1.6.4 and pg_net 0.20.4) POSTs `/internal/indexer/run` every five minutes.
+  - It authenticates with a new indexing-only token, stored in Supabase Vault (`nweta_indexer_token`) and as the Worker secret `INDEXER_RUN_TOKEN`. It is not the service-role key or the buyer token, and it was never displayed.
+  - A database lease (`acquire_indexer_lease`) prevents overlapping runs.
+  - The run reuses `runDecisionIndexer` unchanged: 12 confirmations, deployment-block start, 100-block ranges, at most 8 per run, and atomic `commit_decision_range` writes that are idempotent per (chain, tx, log).
+  - A sanitized status is public at `/v1/indexer/status`.
+- **pg_net grants.**
+  - `net` objects are owned by `supabase_admin` and granted to PUBLIC. The project's `postgres` role cannot revoke that grant, which is Supabase's documented arrangement.
+  - Mitigations:
+    - The `net` schema is not exposed by the Data API. No public function that `anon` can execute references `net` or `vault`.
+    - `vault.decrypted_secrets` and the lease and status tables and functions are not accessible to `anon` or `authenticated` (checked with `has_*_privilege`).
+    - `cron.job` holds no literal token; the token is read from Vault at run time.
+    - The queue holds the header only until pg_net sends it.
+    - The token authorizes nothing but a leased, idempotent indexing run.

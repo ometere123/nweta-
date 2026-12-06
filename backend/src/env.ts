@@ -26,6 +26,8 @@ export type Env = {
   INDEXER_BATCH_SIZE?: string;
   /** d8 Proof explorer indexer (decision-indexer.ts). Off until a verified official account exists. */
   DECISION_INDEXER_ENABLED?: string;
+  /** Dedicated indexing-only bearer token (64 hex) shared with Supabase Vault for the cron POST. */
+  INDEXER_RUN_TOKEN?: string;
   INDEXER_MAX_RANGES?: string;
   /** Legacy factory-vault USDC transfer indexer (indexer.ts). Not part of the d8 architecture. */
   LEGACY_TRANSFER_INDEXER?: string;

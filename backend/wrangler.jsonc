@@ -39,8 +39,9 @@
       // Shared per-IP limit for public mainnet evaluation (free-plan Workers rate limiting).
       "durable_objects": { "bindings": [{ "name": "LIMITER", "class_name": "RateLimiter" }] },
       "ratelimits": [{ "name": "PUBLIC_LIMITER", "namespace_id": "1961", "simple": { "limit": 20, "period": 60 } }],
-      // Stage 3 verified: the cron runs the d8 decision indexer every five minutes.
-      "triggers": { "crons": ["*/5 * * * *"] },
+      // No Cloudflare cron: the account's Workers Free cron limit is used by other projects.
+      // Supabase Cron (migration 0009) POSTs /internal/indexer/run every five minutes instead.
+      "triggers": { "crons": [] },
       "observability": { "enabled": true }
     }
   }
