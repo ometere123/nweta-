@@ -43,7 +43,7 @@ export function AgentAccept(){
       <pre tabIndex={0}><code>{`npx nweta-cli inspect <account>
 npx nweta-cli accept-tx <account> <agent-address>
 cast send <to> <data> --account <agent-keystore> --rpc-url https://rpc.xlayer.tech`}</code></pre>
-      <p className="muted">Or <code>new Nweta(…).accept(account,{"{"}confirm{"}"})</code> in the SDK with the agent’s own wallet client.</p>
+      <p className="muted">Or <code>acceptAgreement({"{"}publicClient,walletClient{"}"},account,{"{"}confirm{"}"})</code> from <code>nweta-protocol/agreement</code> with the agent’s own wallet client.</p>
     </section>
     <section className="panel" aria-labelledby="terms-h" aria-live="polite">
       <h2 id="terms-h" className="h3">2. Review the exact terms</h2>

@@ -39,3 +39,16 @@ export function acceptTransaction(state,agentAddress){
   return {chainId:196,from:agentAddress,to:state.account,data:ACCEPT_SELECTOR+state.terms.slice(2),value:'0x0',
     reviews:{task:state.taskScope,recipient:state.agentRecipient,allowanceMicroUsdc:state.config.allowance,starts:state.config.starts,ends:state.config.ends}};
 }
+
+/** Agent acceptance with the agent's own viem wallet client (headless path; no Privy).
+ *  Simulates accept(terms) from the agent's address first, then asks `confirm` before writing. */
+export async function acceptAgreement({publicClient,walletClient},account,{confirm}){
+  if(await publicClient.getChainId()!==196||await walletClient.getChainId()!==196)throw Error('X Layer mainnet or its fork only');
+  const abi=[{type:'function',name:'terms',stateMutability:'view',inputs:[],outputs:[{type:'bytes32'}]},
+    {type:'function',name:'accept',stateMutability:'nonpayable',inputs:[{type:'bytes32',name:'expected'}],outputs:[]}];
+  const [agent]=await walletClient.getAddresses();
+  const terms=await publicClient.readContract({address:account,abi,functionName:'terms'});
+  const sim=await publicClient.simulateContract({address:account,abi,functionName:'accept',args:[terms],account:agent});
+  if(typeof confirm!=='function'||!await confirm({account,agent,terms}))throw Error('Not approved');
+  return walletClient.writeContract(sim.request);
+}
