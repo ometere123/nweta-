@@ -1,0 +1,18 @@
+{
+  "stage": "d8 Stage 2",
+  "approvedOn": "2026-12-06",
+  "approvedBy": "owner",
+  "commit": "9abd861848855661820b73c87ea1112ea675856d",
+  "record": "docs/xlayer-stage-two.json",
+  "recordSha256": "08f86f9050562bced48a01c5029b47525714f410910435c541a08600060312c0",
+  "maximumWei": "35705017050000000",
+  "maximumOkb": "0.03570501705",
+  "operations": [
+    "Mint 297 NAND",
+    "Register sumBlock",
+    "Register sum",
+    "Register compare",
+    "Register root"
+  ],
+  "scope": "These five transactions only. Stage 3, account funding, USDC transfers and DeWEB publication are not approved. Revised calldata requires renewed approval."
+}
