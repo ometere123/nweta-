@@ -4,7 +4,9 @@
 # Every submitted hash is appended to docs/stage-one-submissions.log before
 # waiting for its receipt. Any unexpected state stops the run; never rerun
 # blindly - run `node protocol/verify-stage-one.mjs` to reconcile first.
-param([string]$Account = 'nweta-xlayer-mainnet', [switch]$DryRun)
+# -StartAt resumes after a verified partial run; Preflight still requires the
+# live confirmed and pending nonce to equal that transaction's approved nonce.
+param([string]$Account = 'nweta-xlayer-mainnet', [switch]$DryRun, [ValidateRange(1,4)][int]$StartAt = 1)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 Set-Location (Join-Path $PSScriptRoot '..')
@@ -59,16 +61,18 @@ function Preflight([int]$index) {
 
 $expectedNand = @(21, 21, 15, 6)
 $expectedLatch = @(0, 1, 1, 0)
-if ($DryRun) { $null = Preflight 0; Write-Host 'Dry run: preflight for transaction 1 passed. Nothing was signed.'; return }
-for ($index = 0; $index -lt 4; $index++) {
+if ($DryRun) { $null = Preflight ($StartAt - 1); Write-Host "Dry run: preflight for transaction $StartAt passed. Nothing was signed."; return }
+for ($index = $StartAt - 1; $index -lt 4; $index++) {
     $tx = Preflight $index
     $label = $record.transactions[$index].label
     Write-Host "`n[$($index + 1)/4] $label  nonce $(HexBig $tx.nonce)  value $(HexBig $tx.value) wei  gas limit $(HexBig $tx.gas)"
     Write-Host 'Enter the keystore password at the cast prompt to sign this exact transaction.'
-    $hash = (cast send $tx.to $tx.data --account $Account --from $owner --chain 196 --rpc-url $rpc `
+    $out = (cast send $tx.to $tx.data --account $Account --from $owner --chain 196 --rpc-url $rpc `
         --nonce (HexBig $tx.nonce) --value (HexBig $tx.value) --gas-limit (HexBig $tx.gas) `
-        --gas-price (HexBig $tx.maxFeePerGas) --priority-gas-price (HexBig $tx.maxPriorityFeePerGas) --async).Trim()
-    if ($hash -notmatch '^0x[0-9a-fA-F]{64}$') { throw "Unexpected submission output: $hash" }
+        --gas-price (HexBig $tx.maxFeePerGas) --priority-gas-price (HexBig $tx.maxPriorityFeePerGas) --async) | Out-String
+    $found = @([regex]::Matches($out, '0x[0-9a-fA-F]{64}') | ForEach-Object Value)
+    if ($found.Count -ne 1) { throw "Unexpected submission output: $out" }
+    $hash = $found[0]
     Add-Content $log "$(Get-Date -Format o) nonce=$(HexBig $tx.nonce) label=$label hash=$hash"
     Write-Host "Submitted $hash (recorded in $log)"
     $receipt = cast receipt $hash --rpc-url $rpc --confirmations 2 --json | ConvertFrom-Json

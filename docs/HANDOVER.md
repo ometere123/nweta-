@@ -2,6 +2,10 @@
 
 ## Current checkpoint
 
+### Stage 1 executed on mainnet (2026-12-06)
+
+The owner signed the four approved Stage 1 transactions. C07 is circuit **38** and C08 is circuit **39**, both owned by the deployer. The mainnet verifier confirmed exact bytes, dimensions and all 12 vectors. Inventory is 6 NAND and 0 LATCH. Spend was 0.005532761420638071 OKB of the 0.00555993820 ceiling, leaving 0.008202918629361929 OKB. See the [journal](DEPLOYMENT-JOURNAL.md), [verification output](stage-one-verification.json) and [manifest](xlayer-mainnet.json). The executor's hash parser was fixed after nonce 1, and the run resumed with `-StartAt 2` with no resubmission. Next: rehearse d8 Stage 2 on a fresh fork from IDs 38 and 39, then report its exact ceiling and shortfall. Stage 2 is not approved.
+
 ### d8 accepted and frozen
 
 The owner accepted d8 as the release architecture, and circuit optimization is closed. [release-freeze.json](release-freeze.json) pins the templates, netlist hashes, descriptor and account bytecode and dependency files, and CI diffs it. The [targeted security review](SECURITY-REVIEW-D8.md) fixed one release-blocking defect: the descriptor deploy script accepted only five REF children. Stage 1 was refreshed read-only at block 77,737,789 on a fresh fork. Its four unsigned transactions are byte-identical, and its maximum remains **0.00555993820 OKB**, leaving at least **0.00817574185 OKB**. It is still **unapproved**. Next: after owner approval and verified Stage 1 receipts, rehearse d8 Stage 2 from the real C07 and C08 IDs. Product delivery items are listed in the release candidate's remaining gates.

@@ -2,18 +2,26 @@
   "chainId": 196,
   "deployments": {},
   "deploymentJournal": "DEPLOYMENT-JOURNAL.md",
-  "pendingProposal": {
-    "stage": "C07 + C08",
-    "authorization": "pending",
-    "unsignedPlan": "xlayer-stage-one.json",
-    "maximumWei": "5559938200000000",
-    "actualExpenditureWei": "0"
+  "completedStages": {
+    "C07 + C08": {
+      "authorization": "owner-approved 2026-12-05 at da58c2ca8d294d8d623caf8fd042f2722e6ae7f7",
+      "unsignedPlan": "xlayer-stage-one.json",
+      "verification": "stage-one-verification.json",
+      "maximumWei": "5559938200000000",
+      "actualExpenditureWei": "5532761420638071",
+      "remainingBalanceWei": "8202918629361929",
+      "verifiedAtBlock": 77747236
+    }
   },
   "tapeOut": {
     "factory": "0x1f09DAeFA827f02CBb40967cc91b259763760761",
     "processor": "0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355",
     "transistors": "0x8e71FC45ff47E5a7bA1ad2960793ebAdD2739D9e",
-    "circuits": {},
+    "circuits": {
+      "C07": {"id": "38", "name": "Duplicate Guard", "netlistKeccak256": "0x9979bbb4d3a13f6922fd0354d9d5ec2465f7b9d5e77db27837d66d641ab602de", "dimensions": [2, 1, 0, 6], "vectorsVerified": 4, "owner": "0x13f0a2d6D9f5fE9beC60CedF53D2a020Da3A3710"},
+      "C08": {"id": "39", "name": "Financial Brake", "netlistKeccak256": "0xaf404bd3968d10ff0af71f5c7bbe17b74873f2559a68defa506e121486e27239", "dimensions": [2, 1, 1, 10], "vectorsVerified": 8, "owner": "0x13f0a2d6D9f5fE9beC60CedF53D2a020Da3A3710"}
+    },
+    "inventory": {"nand": 6, "latch": 0, "verifiedAtBlock": 77747236},
     "confirmedTransactions": {
       "C01NandMint": {
         "hash": "0x51dba331c3ea3e7cf7a66ab2d480acc370b3a28e34191e1cf9cac30b853531f4",
@@ -23,7 +31,11 @@
         "gasUsed": 86399,
         "effectiveGasPriceWei": "50000000",
         "l1FeeWei": "0"
-      }
+      },
+      "Stage1Nand15Mint": {"hash": "0xdde73ad24efad1316992025afb593e25735e1e18a2e23c4bcc52c28946081e4b", "block": 77745727, "nativeValueWei": "2160000000000000", "gasUsed": 69299, "effectiveGasPriceWei": "20000001", "costWei": "2161385980069299"},
+      "Stage1LatchMint": {"hash": "0x0af4a8988bee55c0c47f37430eadfe18a022e42e95fe7b9862d924b42c10b89e", "block": 77746990, "nativeValueWei": "760000000000000", "gasUsed": 86434, "effectiveGasPriceWei": "20000001", "costWei": "761728680086434"},
+      "C07TapeOut": {"hash": "0xb95acc36e1dec73821241e77c49582c8dd9f3dfd4c7527d898ab80c80afd744e", "block": 77747024, "nativeValueWei": "1300000000000000", "gasUsed": 240840, "effectiveGasPriceWei": "20000001", "costWei": "1304816800240840"},
+      "C08TapeOut": {"hash": "0x573dbd334c8de8e6c886b1385743f3bf7704c17c7a1b742c9d119fa946dc6a1f", "block": 77747070, "nativeValueWei": "1300000000000000", "gasUsed": 241498, "effectiveGasPriceWei": "20000001", "costWei": "1304829960241498"}
     }
   }
 }

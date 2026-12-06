@@ -1,21 +1,19 @@
 # Controlled mainnet deployment journal
 
-The only authorization currently in effect is read-only preparation. Each stage requires its own explicit approval. The six C01 NAND from the historical mint remain reserved.
+Stage 1 is complete and verified. No other stage is authorized. Each stage requires its own explicit approval. The six C01 NAND from the historical mint remain reserved.
 
 | Field | Status |
 | --- | --- |
-| Stage | C07 Duplicate Guard and C08 Financial Brake proposal ready for approval. It serves the selected d8 release and the flat fallback. |
-| Approved ceiling for this stage | None |
-| Proposed ceiling | **0.00555993820 OKB** |
-| Actual native expenditure for this stage | 0 OKB |
-| Verified deployer balance | **0.01373568005 OKB** at block 77,737,789, unchanged since block 77,726,791 |
-| Expected remaining balance | Approximately **0.00820291863 OKB** at sampled gas price. At least **0.00817574185 OKB** under the proposal's caps and fee assumptions. |
-| Stage transaction hashes and circuit IDs | None |
+| Stage | C07 Duplicate Guard and C08 Financial Brake: **executed and verified** |
+| Approved ceiling for this stage | **0.00555993820 OKB** (owner, 2026-12-05, at `da58c2c`) |
+| Actual native expenditure for this stage | **0.005532761420638071 OKB** |
+| Verified deployer balance | **0.008202918629361929 OKB** at block 77,747,236 |
+| Stage transaction hashes and circuit IDs | Below. C07 = **38**, C08 = **39** |
 | Descriptors, shared account and container addresses | None |
-| Failed mainnet operations for this stage | None |
-| Previous verified transaction | C01 NAND mint only, recorded in [mainnet manifest](xlayer-mainnet.json) |
-| Pending | Owner approval of the refreshed Stage 1 below, followed by a fresh preflight immediately before signing |
-| Next funding requirement | None for Stage 1. The d8 Stage 2 protocol value is 0.03556 OKB. Its top-up depends on confirmed Stage 1 spend and freshly estimated gas. |
+| Failed mainnet operations for this stage | None. One executor parse failure after a successful broadcast, reconciled without resubmission |
+| Inventory | 6 NAND, 0 LATCH |
+| Pending | d8 Stage 2 rehearsal from IDs 38 and 39 on a fresh fork. Not approved |
+| Next funding requirement | d8 Stage 2 protocol value is 0.03556 OKB, so at least 0.02735708137 OKB is short before gas. Exact ceiling to follow from rehearsal |
 
 **Refresh at block 77,737,789.** Chain 196, a 0.01373568005 OKB balance, and a confirmed and pending nonce of 1 all match. Six reserved C01 NAND and zero LATCH remain. Factory, processor, beacon, transistor and implementation code hashes match block 77,702,281. Fees are unchanged: 0.0001 per transistor, 0.00066 per mint and 0.0013 per tape-out. The base fee is 0.02 gwei. L1 and operator fees are zero. The fork rehearsal reproduced the same gas, all 12 C07 and C08 vectors, and the inventory postconditions. All four unsigned transactions (nonces 1–4, calldata, gas limits and fee caps) are byte-identical to the earlier proposal. Only the artifact references changed, to the d8 [release freeze](release-freeze.json). The maximum is unchanged at **0.00555993820 OKB**, leaving at least **0.00817574185 OKB**, or about 0.00820291863 OKB at the sampled price. No top-up is needed.
 
@@ -23,10 +21,12 @@ The only authorization currently in effect is read-only preparation. Each stage 
 
 | Nonce | Operation | Transaction hash | Status |
 | ---: | --- | --- | --- |
-| 1 | Mint 15 NAND | — | Not yet submitted |
-| 2 | Mint one LATCH | — | Not yet submitted |
-| 3 | Register C07 | — | Not yet submitted |
-| 4 | Register C08 | — | Not yet submitted |
+| 1 | Mint 15 NAND | [0xdde73ad2…081e4b](https://www.okx.com/web3/explorer/xlayer/tx/0xdde73ad24efad1316992025afb593e25735e1e18a2e23c4bcc52c28946081e4b) | Confirmed, block 77,745,727, 69,299 gas, cost 0.002161385980069299 OKB |
+| 2 | Mint one LATCH | [0x0af4a898…c10b89e](https://www.okx.com/web3/explorer/xlayer/tx/0x0af4a8988bee55c0c47f37430eadfe18a022e42e95fe7b9862d924b42c10b89e) | Confirmed, block 77,746,990, 86,434 gas, cost 0.000761728680086434 OKB |
+| 3 | Register C07 | [0xb95acc36…afd744e](https://www.okx.com/web3/explorer/xlayer/tx/0xb95acc36e1dec73821241e77c49582c8dd9f3dfd4c7527d898ab80c80afd744e) | Confirmed, block 77,747,024, 240,840 gas, cost 0.001304816800240840 OKB. **Circuit ID 38** |
+| 4 | Register C08 | [0x573dbd33…dc6a1f](https://www.okx.com/web3/explorer/xlayer/tx/0x573dbd334c8de8e6c886b1385743f3bf7704c17c7a1b742c9d119fa946dc6a1f) | Confirmed, block 77,747,070, 241,498 gas, cost 0.001304829960241498 OKB. **Circuit ID 39** |
+
+**Stage 1 verified (block 77,747,236).** `node protocol/verify-stage-one.mjs` (output in [stage-one-verification.json](stage-one-verification.json)) confirmed every transaction field against the approved record, one `TapedOut` event per registration, deployer ownership of circuits 38 (C07) and 39 (C08), exact netlist hashes and dimensions `(2,1,0,6)` and `(2,1,1,10)`, all 4 + 8 vectors, and a final inventory of 6 NAND and 0 LATCH. All four transactions paid an effective 0.020000001 gwei with zero L1 fee. Actual spend was **0.005532761420638071 OKB** against the 0.00555993820 ceiling. The remaining balance, **0.008202918629361929 OKB**, reconciles exactly with the receipts. Incident: after nonce 1 was broadcast, the executor failed to parse the hash because `cast send --async` printed an extra blank line. No transaction was repeated. Receipt, nonce and inventory were reconciled read-only, the parser was fixed, and the run resumed with `-StartAt 2`, whose preflight requires the live nonce to equal the approved nonce.
 
 ## Stage 1 unsigned record
 

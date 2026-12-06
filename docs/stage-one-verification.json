@@ -1,0 +1,78 @@
+{
+  "stage": "C07 + C08",
+  "chainId": 196,
+  "verifiedAtBlock": 77747236,
+  "transactions": [
+    {
+      "label": "Mint 15 NAND",
+      "hash": "0xdde73ad24efad1316992025afb593e25735e1e18a2e23c4bcc52c28946081e4b",
+      "block": 77745727,
+      "gasUsed": 69299,
+      "effectiveGasPriceWei": "20000001",
+      "valueWei": "2160000000000000",
+      "costWei": "2161385980069299",
+      "explorer": "https://www.okx.com/web3/explorer/xlayer/tx/0xdde73ad24efad1316992025afb593e25735e1e18a2e23c4bcc52c28946081e4b"
+    },
+    {
+      "label": "Mint one LATCH",
+      "hash": "0x0af4a8988bee55c0c47f37430eadfe18a022e42e95fe7b9862d924b42c10b89e",
+      "block": 77746990,
+      "gasUsed": 86434,
+      "effectiveGasPriceWei": "20000001",
+      "valueWei": "760000000000000",
+      "costWei": "761728680086434",
+      "explorer": "https://www.okx.com/web3/explorer/xlayer/tx/0x0af4a8988bee55c0c47f37430eadfe18a022e42e95fe7b9862d924b42c10b89e"
+    },
+    {
+      "label": "C07",
+      "hash": "0xb95acc36e1dec73821241e77c49582c8dd9f3dfd4c7527d898ab80c80afd744e",
+      "block": 77747024,
+      "gasUsed": 240840,
+      "effectiveGasPriceWei": "20000001",
+      "valueWei": "1300000000000000",
+      "costWei": "1304816800240840",
+      "explorer": "https://www.okx.com/web3/explorer/xlayer/tx/0xb95acc36e1dec73821241e77c49582c8dd9f3dfd4c7527d898ab80c80afd744e",
+      "circuit": "C07",
+      "circuitId": "38",
+      "netlistKeccak256": "0x9979bbb4d3a13f6922fd0354d9d5ec2465f7b9d5e77db27837d66d641ab602de",
+      "dimensions": [
+        2,
+        1,
+        0,
+        6
+      ],
+      "vectors": 4
+    },
+    {
+      "label": "C08",
+      "hash": "0x573dbd334c8de8e6c886b1385743f3bf7704c17c7a1b742c9d119fa946dc6a1f",
+      "block": 77747070,
+      "gasUsed": 241498,
+      "effectiveGasPriceWei": "20000001",
+      "valueWei": "1300000000000000",
+      "costWei": "1304829960241498",
+      "explorer": "https://www.okx.com/web3/explorer/xlayer/tx/0x573dbd334c8de8e6c886b1385743f3bf7704c17c7a1b742c9d119fa946dc6a1f",
+      "circuit": "C08",
+      "circuitId": "39",
+      "netlistKeccak256": "0xaf404bd3968d10ff0af71f5c7bbe17b74873f2559a68defa506e121486e27239",
+      "dimensions": [
+        2,
+        1,
+        1,
+        10
+      ],
+      "vectors": 8
+    }
+  ],
+  "actualSpendWei": "5532761420638071",
+  "approvedMaximumWei": "5559938200000000",
+  "remainingBalanceWei": "8202918629361929",
+  "inventory": {
+    "nand": "6",
+    "latch": "0"
+  },
+  "circuitIds": {
+    "C07": "38",
+    "C08": "39"
+  }
+}
