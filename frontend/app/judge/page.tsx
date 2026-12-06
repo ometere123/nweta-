@@ -30,7 +30,7 @@ export default function JudgePage(){
       </li>)}
     </ul>
     <h2 id="mainnet">Registered on X Layer mainnet</h2>
-    <p>Two of the agreement’s policy circuits are registered on the TapeOut processor <code>{processor}</code>. Their receipts, ownership, exact netlist bytes and every evaluation vector were verified from mainnet at block {verifiedAtBlock.toLocaleString("en-US")}. The full agreement graph and settlement account are not yet deployed, so payments above remain demonstrations.</p>
+    <p>The complete agreement circuit graph is registered on the TapeOut processor <code>{processor}</code>: six circuits, 312 NAND and one LATCH. Receipts, ownership, exact netlist bytes and evaluation vectors were verified from mainnet at blocks {verifiedAtBlock[1].toLocaleString("en-US")} and {verifiedAtBlock[2].toLocaleString("en-US")}. The on-chain descriptors and settlement account are not yet deployed, so payments above remain demonstrations.</p>
     <ul className="judge-modules">
       {mainnetCircuits.map(circuit=><li key={circuit.id}>
         <h3>Circuit {circuit.id}: {circuit.name}</h3>

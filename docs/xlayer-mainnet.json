@@ -11,6 +11,16 @@
       "actualExpenditureWei": "5532761420638071",
       "remainingBalanceWei": "8202918629361929",
       "verifiedAtBlock": 77747236
+    },
+    "d8 Stage 2": {
+      "authorization": "owner-approved 2026-12-06 at 9abd861848855661820b73c87ea1112ea675856d (docs/stage-two-approval.json)",
+      "unsignedPlan": "xlayer-stage-two.json",
+      "verification": "stage-two-verification.json",
+      "maximumWei": "35705017050000000",
+      "actualExpenditureWei": "35607367862368393",
+      "balanceBeforeWei": "38202918629361929",
+      "remainingBalanceWei": "2595550766993536",
+      "verifiedAtBlock": 77757115
     }
   },
   "tapeOut": {
@@ -18,10 +28,86 @@
     "processor": "0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355",
     "transistors": "0x8e71FC45ff47E5a7bA1ad2960793ebAdD2739D9e",
     "circuits": {
-      "C07": {"id": "38", "name": "Duplicate Guard", "netlistKeccak256": "0x9979bbb4d3a13f6922fd0354d9d5ec2465f7b9d5e77db27837d66d641ab602de", "dimensions": [2, 1, 0, 6], "vectorsVerified": 4, "owner": "0x13f0a2d6D9f5fE9beC60CedF53D2a020Da3A3710"},
-      "C08": {"id": "39", "name": "Financial Brake", "netlistKeccak256": "0xaf404bd3968d10ff0af71f5c7bbe17b74873f2559a68defa506e121486e27239", "dimensions": [2, 1, 1, 10], "vectorsVerified": 8, "owner": "0x13f0a2d6D9f5fE9beC60CedF53D2a020Da3A3710"}
+      "C07": {
+        "id": "38",
+        "name": "Duplicate Guard",
+        "netlistKeccak256": "0x9979bbb4d3a13f6922fd0354d9d5ec2465f7b9d5e77db27837d66d641ab602de",
+        "dimensions": [
+          2,
+          1,
+          0,
+          6
+        ],
+        "vectorsVerified": 4,
+        "owner": "0x13f0a2d6D9f5fE9beC60CedF53D2a020Da3A3710"
+      },
+      "C08": {
+        "id": "39",
+        "name": "Financial Brake",
+        "netlistKeccak256": "0xaf404bd3968d10ff0af71f5c7bbe17b74873f2559a68defa506e121486e27239",
+        "dimensions": [
+          2,
+          1,
+          1,
+          10
+        ],
+        "vectorsVerified": 8,
+        "owner": "0x13f0a2d6D9f5fE9beC60CedF53D2a020Da3A3710"
+      },
+      "sumBlock": {
+        "id": "40",
+        "name": "8-bit sum-limit block",
+        "netlistKeccak256": "0xd0ee174a774bdba98ef20b34f291f1f51764f1730af8d5fc478b6fda2f35b236",
+        "dimensions": [
+          26,
+          2,
+          0,
+          116
+        ],
+        "owner": "0x13f0a2d6D9f5fE9beC60CedF53D2a020Da3A3710"
+      },
+      "sum": {
+        "id": "41",
+        "name": "32-bit sum-limit wrapper (4 REF to 40)",
+        "netlistKeccak256": "0x2d2e25a7835cfd13987267c89310cad244b4aa86280cd245bddd610bf6a62d2c",
+        "dimensions": [
+          96,
+          1,
+          0,
+          469
+        ],
+        "owner": "0x13f0a2d6D9f5fE9beC60CedF53D2a020Da3A3710"
+      },
+      "compare": {
+        "id": "42",
+        "name": "157-NAND comparator",
+        "netlistKeccak256": "0x695e451bb4772c21e419fb999bd772c2d4dfdcdc1ab0e9cea014e0b11b421f6a",
+        "dimensions": [
+          64,
+          1,
+          0,
+          157
+        ],
+        "owner": "0x13f0a2d6D9f5fE9beC60CedF53D2a020Da3A3710"
+      },
+      "root": {
+        "id": "43",
+        "name": "d8 direct-REF root (39, 40x4, 42x2, 38)",
+        "netlistKeccak256": "0x0d06cca8a274e112e1da506752a5a390fc9d00886a241b7ed751a2b052d4c5e6",
+        "dimensions": [
+          197,
+          2,
+          1,
+          813
+        ],
+        "owner": "0x13f0a2d6D9f5fE9beC60CedF53D2a020Da3A3710"
+      }
     },
-    "inventory": {"nand": 6, "latch": 0, "verifiedAtBlock": 77747236},
+    "inventory": {
+      "nand": 6,
+      "latch": 0,
+      "verifiedAtBlock": 77757115
+    },
     "confirmedTransactions": {
       "C01NandMint": {
         "hash": "0x51dba331c3ea3e7cf7a66ab2d480acc370b3a28e34191e1cf9cac30b853531f4",
@@ -32,10 +118,68 @@
         "effectiveGasPriceWei": "50000000",
         "l1FeeWei": "0"
       },
-      "Stage1Nand15Mint": {"hash": "0xdde73ad24efad1316992025afb593e25735e1e18a2e23c4bcc52c28946081e4b", "block": 77745727, "nativeValueWei": "2160000000000000", "gasUsed": 69299, "effectiveGasPriceWei": "20000001", "costWei": "2161385980069299"},
-      "Stage1LatchMint": {"hash": "0x0af4a8988bee55c0c47f37430eadfe18a022e42e95fe7b9862d924b42c10b89e", "block": 77746990, "nativeValueWei": "760000000000000", "gasUsed": 86434, "effectiveGasPriceWei": "20000001", "costWei": "761728680086434"},
-      "C07TapeOut": {"hash": "0xb95acc36e1dec73821241e77c49582c8dd9f3dfd4c7527d898ab80c80afd744e", "block": 77747024, "nativeValueWei": "1300000000000000", "gasUsed": 240840, "effectiveGasPriceWei": "20000001", "costWei": "1304816800240840"},
-      "C08TapeOut": {"hash": "0x573dbd334c8de8e6c886b1385743f3bf7704c17c7a1b742c9d119fa946dc6a1f", "block": 77747070, "nativeValueWei": "1300000000000000", "gasUsed": 241498, "effectiveGasPriceWei": "20000001", "costWei": "1304829960241498"}
+      "Stage1Nand15Mint": {
+        "hash": "0xdde73ad24efad1316992025afb593e25735e1e18a2e23c4bcc52c28946081e4b",
+        "block": 77745727,
+        "nativeValueWei": "2160000000000000",
+        "gasUsed": 69299,
+        "effectiveGasPriceWei": "20000001",
+        "costWei": "2161385980069299"
+      },
+      "Stage1LatchMint": {
+        "hash": "0x0af4a8988bee55c0c47f37430eadfe18a022e42e95fe7b9862d924b42c10b89e",
+        "block": 77746990,
+        "nativeValueWei": "760000000000000",
+        "gasUsed": 86434,
+        "effectiveGasPriceWei": "20000001",
+        "costWei": "761728680086434"
+      },
+      "C07TapeOut": {
+        "hash": "0xb95acc36e1dec73821241e77c49582c8dd9f3dfd4c7527d898ab80c80afd744e",
+        "block": 77747024,
+        "nativeValueWei": "1300000000000000",
+        "gasUsed": 240840,
+        "effectiveGasPriceWei": "20000001",
+        "costWei": "1304816800240840"
+      },
+      "C08TapeOut": {
+        "hash": "0x573dbd334c8de8e6c886b1385743f3bf7704c17c7a1b742c9d119fa946dc6a1f",
+        "block": 77747070,
+        "nativeValueWei": "1300000000000000",
+        "gasUsed": 241498,
+        "effectiveGasPriceWei": "20000001",
+        "costWei": "1304829960241498"
+      },
+      "Stage2Nand297Mint": {
+        "hash": "0xc5a265b797d5c4e3c26d571569dc40b506f5904e1bb492d94e6e30269842a256",
+        "block": 77753307,
+        "effectiveGasPriceWei": "20000001",
+        "costWei": "30361386220069311"
+      },
+      "SumBlockTapeOut": {
+        "hash": "0x2d984f982b2e441b3c818694f760b2aae95eb5d72e73d90e9db0ea38634f629f",
+        "block": 77753427,
+        "effectiveGasPriceWei": "20000001",
+        "costWei": "1310702180535109"
+      },
+      "SumWrapperTapeOut": {
+        "hash": "0xdef4eec1499d82e090352245417113231805f47b86e971980036a790dda21819",
+        "block": 77753601,
+        "effectiveGasPriceWei": "20000001",
+        "costWei": "1308440800422040"
+      },
+      "CompareTapeOut": {
+        "hash": "0xdd733df6a9388bf1e32cc7a5802abba0170a8a8190fa06d69ff68aca5a2876cc",
+        "block": 77754478,
+        "effectiveGasPriceWei": "20000001",
+        "costWei": "1313023760651188"
+      },
+      "RootTapeOut": {
+        "hash": "0x6133156f5d78abc1be143281cefb4df2644deae7e35c4d0ef58d94e417f25fd5",
+        "block": 77754703,
+        "effectiveGasPriceWei": "20000001",
+        "costWei": "1313814900690745"
+      }
     }
   }
 }

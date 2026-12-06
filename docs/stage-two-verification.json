@@ -1,0 +1,147 @@
+{
+  "stage": "d8 Stage 2",
+  "chainId": 196,
+  "verifiedAtBlock": 77757115,
+  "record": "docs/xlayer-stage-two.json",
+  "recordSha256": "08f86f9050562bced48a01c5029b47525714f410910435c541a08600060312c0",
+  "transactions": [
+    {
+      "index": 0,
+      "status": "confirmed",
+      "label": "Mint 297 NAND",
+      "nonce": 5,
+      "hash": "0xc5a265b797d5c4e3c26d571569dc40b506f5904e1bb492d94e6e30269842a256",
+      "block": 77753307,
+      "gasUsed": "69311",
+      "effectiveGasPriceWei": "20000001",
+      "l1FeeWei": "0",
+      "valueWei": "30360000000000000",
+      "costWei": "30361386220069311",
+      "explorer": "https://www.okx.com/web3/explorer/xlayer/tx/0xc5a265b797d5c4e3c26d571569dc40b506f5904e1bb492d94e6e30269842a256"
+    },
+    {
+      "index": 1,
+      "status": "confirmed",
+      "label": "Register sumBlock",
+      "nonce": 6,
+      "hash": "0x2d984f982b2e441b3c818694f760b2aae95eb5d72e73d90e9db0ea38634f629f",
+      "block": 77753427,
+      "gasUsed": "535109",
+      "effectiveGasPriceWei": "20000001",
+      "l1FeeWei": "0",
+      "valueWei": "1300000000000000",
+      "costWei": "1310702180535109",
+      "circuitId": "40",
+      "circuit": "sumBlock",
+      "check": {
+        "id": "40",
+        "dimensions": [
+          26,
+          2,
+          0,
+          116
+        ],
+        "netlistKeccak256": "0xd0ee174a774bdba98ef20b34f291f1f51764f1730af8d5fc478b6fda2f35b236",
+        "vectors": 26
+      },
+      "explorer": "https://www.okx.com/web3/explorer/xlayer/tx/0x2d984f982b2e441b3c818694f760b2aae95eb5d72e73d90e9db0ea38634f629f"
+    },
+    {
+      "index": 2,
+      "status": "confirmed",
+      "label": "Register sum",
+      "nonce": 7,
+      "hash": "0xdef4eec1499d82e090352245417113231805f47b86e971980036a790dda21819",
+      "block": 77753601,
+      "gasUsed": "422040",
+      "effectiveGasPriceWei": "20000001",
+      "l1FeeWei": "0",
+      "valueWei": "1300000000000000",
+      "costWei": "1308440800422040",
+      "circuitId": "41",
+      "circuit": "sum",
+      "check": {
+        "id": "41",
+        "dimensions": [
+          96,
+          1,
+          0,
+          469
+        ],
+        "netlistKeccak256": "0x2d2e25a7835cfd13987267c89310cad244b4aa86280cd245bddd610bf6a62d2c",
+        "vectors": 26
+      },
+      "explorer": "https://www.okx.com/web3/explorer/xlayer/tx/0xdef4eec1499d82e090352245417113231805f47b86e971980036a790dda21819"
+    },
+    {
+      "index": 3,
+      "status": "confirmed",
+      "label": "Register compare",
+      "nonce": 8,
+      "hash": "0xdd733df6a9388bf1e32cc7a5802abba0170a8a8190fa06d69ff68aca5a2876cc",
+      "block": 77754478,
+      "gasUsed": "651188",
+      "effectiveGasPriceWei": "20000001",
+      "l1FeeWei": "0",
+      "valueWei": "1300000000000000",
+      "costWei": "1313023760651188",
+      "circuitId": "42",
+      "circuit": "compare",
+      "check": {
+        "id": "42",
+        "dimensions": [
+          64,
+          1,
+          0,
+          157
+        ],
+        "netlistKeccak256": "0x695e451bb4772c21e419fb999bd772c2d4dfdcdc1ab0e9cea014e0b11b421f6a",
+        "vectors": 26
+      },
+      "explorer": "https://www.okx.com/web3/explorer/xlayer/tx/0xdd733df6a9388bf1e32cc7a5802abba0170a8a8190fa06d69ff68aca5a2876cc"
+    },
+    {
+      "index": 4,
+      "status": "confirmed",
+      "label": "Register root",
+      "nonce": 9,
+      "hash": "0x6133156f5d78abc1be143281cefb4df2644deae7e35c4d0ef58d94e417f25fd5",
+      "block": 77754703,
+      "gasUsed": "690745",
+      "effectiveGasPriceWei": "20000001",
+      "l1FeeWei": "0",
+      "valueWei": "1300000000000000",
+      "costWei": "1313814900690745",
+      "circuitId": "43",
+      "circuit": "root",
+      "check": {
+        "id": "43",
+        "dimensions": [
+          197,
+          2,
+          1,
+          813
+        ],
+        "netlistKeccak256": "0x0d06cca8a274e112e1da506752a5a390fc9d00886a241b7ed751a2b052d4c5e6",
+        "vectors": 60
+      },
+      "explorer": "https://www.okx.com/web3/explorer/xlayer/tx/0x6133156f5d78abc1be143281cefb4df2644deae7e35c4d0ef58d94e417f25fd5"
+    }
+  ],
+  "circuitIds": {
+    "sumBlock": "40",
+    "sum": "41",
+    "compare": "42",
+    "root": "43",
+    "repeat": "38",
+    "brake": "39"
+  },
+  "actualSpendWei": "35607367862368393",
+  "approvedMaximumWei": "35705017050000000",
+  "balanceBeforeWei": "38202918629361929",
+  "remainingBalanceWei": "2595550766993536",
+  "inventory": {
+    "nand": "6",
+    "latch": "0"
+  }
+}

@@ -2,6 +2,15 @@
 
 ## Current checkpoint
 
+### Stage 2 executed on mainnet (2026-12-06)
+
+All six d8 circuits are registered and owned by the deployer: C07 38, C08 39, sum block 40, wrapper 41, comparator 42 and root 43.
+- **Spend:** Stage 2 cost 0.035607367862368393 OKB (ceiling 0.03570501705), leaving 0.002595550766993536 OKB with 6 NAND and 0 LATCH.
+- **Verification:** see [stage-two-verification.json](stage-two-verification.json), the [journal](DEPLOYMENT-JOURNAL.md) and the [manifest](xlayer-mainnet.json).
+- **Interruption:** a public RPC timeout stopped the run after nonce 7. Reconciliation confirmed nothing was pending, and the rerun resumed at nonce 8. For future runs, set `NWETA_RPC_TIMEOUT_MS=180000`.
+- **Judge page:** `/judge` lists all six circuits, tied by unit test to both verifier outputs.
+- **Next:** the Stage 3 proposal (`node protocol/prepare-stage-three.mjs <port> <block>`). Six descriptors are exact at CREATE-predicted addresses from nonce 10. The account row needs owner-supplied agent, approver, payout and terms. Stage 3 is not approved.
+
 ### Stage 1 executed on mainnet (2026-12-06)
 
 The owner signed the four approved Stage 1 transactions. C07 is circuit **38** and C08 is circuit **39**, both owned by the deployer. The mainnet verifier confirmed exact bytes, dimensions and all 12 vectors. Inventory is 6 NAND and 0 LATCH. Spend was 0.005532761420638071 OKB of the 0.00555993820 ceiling, leaving 0.008202918629361929 OKB. See the [journal](DEPLOYMENT-JOURNAL.md), [verification output](stage-one-verification.json) and [manifest](xlayer-mainnet.json). The executor's hash parser was fixed after nonce 1, and the run resumed with `-StartAt 2` with no resubmission. The d8 Stage 2 fork rehearsal passed at block 77,747,963. The proposal is in [xlayer-stage-two.json](xlayer-stage-two.json): maximum 0.03570501705 OKB, shortfall 0.027502098420638071 OKB. Its circuit IDs 40–43 are predicted and receipt-guarded. Stage 3 economics bring the remaining maximum to 0.03671246555 OKB. The hardened `scripts/execute-stage-two.ps1` refuses to sign until an approved commit is set. The Stage 2 final safety review is done.

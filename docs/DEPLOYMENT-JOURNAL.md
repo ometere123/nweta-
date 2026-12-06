@@ -1,21 +1,45 @@
 # Controlled mainnet deployment journal
 
-Stage 1 is complete and verified. No other stage is authorized. Each stage requires its own explicit approval. The six C01 NAND from the historical mint remain reserved.
+Stages 1 and 2 are complete and verified. No other stage is authorized. Each stage requires its own explicit approval. The six C01 NAND from the historical mint remain reserved.
 
 | Field | Status |
 | --- | --- |
 | Stage | C07 Duplicate Guard and C08 Financial Brake: **executed and verified** |
 | Approved ceiling for this stage | **0.00555993820 OKB** (owner, 2026-12-05, at `da58c2c`) |
 | Actual native expenditure for this stage | **0.005532761420638071 OKB** |
-| Verified deployer balance | **0.038202918629361929 OKB** at block 77,749,376, after the owner's 0.030 OKB top-up (exactly +0.030 over the post-Stage 1 0.008202918629361929) |
+| Verified deployer balance | **0.002595550766993536 OKB** at block 77,757,115, after Stage 2 |
 | Stage transaction hashes and circuit IDs | Below. C07 = **38**, C08 = **39** |
 | Descriptors, shared account and container addresses | None |
 | Failed mainnet operations for this stage | None. One executor parse failure after a successful broadcast, reconciled without resubmission |
 | Inventory | 6 NAND, 0 LATCH |
-| Pending | Owner review of the rehearsed d8 Stage 2 proposal below. **Not approved** |
-| Funding position | **Fully funded; this is not an execution approval.** The balance covers the Stage 2 maximum with **0.002497901579361929 OKB** to spare. At the 0.02 gwei base fee, about **0.002595550767 OKB** is expected to remain after Stage 2 and about **0.002259734610 OKB** after Stage 3. If both stages spend their full maximum, **0.001490453079361929 OKB** remains. |
+| Pending | Stage 3 descriptor and account deployment proposal from confirmed IDs 38–43. **Not approved** |
+| Funding position | Stage 3 maximum is **0.0010074485 OKB**, covered by the 0.002595550766993536 OKB balance. About 0.002259734610 OKB is expected to remain, and at least 0.001588102266993536 OKB if every row spends its full maximum. No top-up is needed. The USDC float and role-address gas are not included. |
 
-## d8 Stage 2 proposal (rehearsed, unapproved)
+## d8 Stage 2: executed and verified (2026-12-06)
+
+The owner approved the five transactions at `9abd861`, with a 0.03570501705 OKB ceiling (recorded in [stage-two-approval.json](stage-two-approval.json)). The owner signed them through `scripts/execute-stage-two.ps1`.
+
+| Nonce | Operation | Transaction | Block | Gas | Cost (OKB) | Circuit |
+| ---: | --- | --- | ---: | ---: | ---: | ---: |
+| 5 | Mint 297 NAND | [0xc5a265b7…](https://www.okx.com/web3/explorer/xlayer/tx/0xc5a265b797d5c4e3c26d571569dc40b506f5904e1bb492d94e6e30269842a256) | 77,753,307 | 69,311 | 0.030361386220069311 | — |
+| 6 | Register sum block | [0x2d984f98…](https://www.okx.com/web3/explorer/xlayer/tx/0x2d984f982b2e441b3c818694f760b2aae95eb5d72e73d90e9db0ea38634f629f) | 77,753,427 | 535,109 | 0.001310702180535109 | **40** |
+| 7 | Register sum wrapper | [0xdef4eec1…](https://www.okx.com/web3/explorer/xlayer/tx/0xdef4eec1499d82e090352245417113231805f47b86e971980036a790dda21819) | 77,753,601 | 422,040 | 0.001308440800422040 | **41** |
+| 8 | Register comparator | [0xdd733df6…](https://www.okx.com/web3/explorer/xlayer/tx/0xdd733df6a9388bf1e32cc7a5802abba0170a8a8190fa06d69ff68aca5a2876cc) | 77,754,478 | 651,188 | 0.001313023760651188 | **42** |
+| 9 | Register root | [0x6133156f…](https://www.okx.com/web3/explorer/xlayer/tx/0x6133156f5d78abc1be143281cefb4df2644deae7e35c4d0ef58d94e417f25fd5) | 77,754,703 | 690,745 | 0.001313814900690745 | **43** |
+
+**Verified at block 77,757,115** by `protocol/verify-stage-two.mjs` (output in [stage-two-verification.json](stage-two-verification.json)).
+- Every transaction field matched the approved record. Every transaction paid 0.020000001 gwei with zero L1 fee.
+- All four registrations went to the predicted IDs. Each is owned by the deployer, with exact netlist bytes and dimensions, and on-chain vectors match the REF-resolving reference. The root's 60 vectors include the arithmetic edges and every brake transition.
+- The root's REF closure is 39, 40×4, 42×2, 38.
+- Inventory is **6 NAND and 0 LATCH**.
+- Actual spend was **0.035607367862368393 OKB** against the 0.03570501705 ceiling, exactly the rehearsed expected cost.
+- The balance went from 0.038202918629361929 to **0.002595550766993536 OKB**, reconciling exactly with no other deployer transactions in the window.
+
+**Interruption.** After nonce 7 confirmed, a public RPC timeout during the read-only preflight for nonce 8 stopped the executor, and the owner's power then went out. No intent had been journaled for nonce 8. Reconciliation confirmed nonces 5–7, a live and pending nonce of 8, and a counter still predicting 42. The owner reran with `NWETA_RPC_TIMEOUT_MS=180000`, and the executor resumed at nonce 8 without repeating anything.
+
+All six d8 circuits are now registered: **38, 39, 40, 41, 42, 43**.
+
+## d8 Stage 2 proposal (rehearsed; executed above)
 
 Fork rehearsal approval (2026-12-06) covers local rehearsal and read-only verification only. Source: `node protocol/prepare-stage-two.mjs 8591 77747963` on a fresh localhost fork of mainnet block 77,747,963. The record is [xlayer-stage-two.json](xlayer-stage-two.json).
 
@@ -159,3 +183,24 @@ Keep Vercel and Workers financial execution disabled pending relevant on-chain v
 | Submission | Approve the public judge URL, final receipts, final screenshot set and video. Clearly label all fork and simulation footage. |
 
 Provider plan selection and any paid usage require a separate check before activation. Never store credentials in this journal.
+
+## d8 Stage 3 proposal (rehearsed, unapproved)
+
+Source: `node protocol/prepare-stage-three.mjs 8593 77756398` ([xlayer-stage-three.json](xlayer-stage-three.json)).
+- **Read-only mainnet checks at block 77,756,398:** live pointers and code attestation, and circuits 38–43. Each circuit is owned by the deployer, has exact metadata and bytes, and passed its vectors with REF resolution. The next nonce is 10, inventory is 6/0, and the PolicyCircuit and NwetaPolicyAccount creation bytecode match the freeze.
+- **Descriptor rows are exact.** Each descriptor's address is predicted from the deployer and nonce, so the wrapper's four children and the root's eight children are bound before deployment. On the fork, every deployment landed at its predicted address, and `verify()` passed on all six. Root `verify()` costs 381,452 gas against the 2.5M cap.
+
+| Nonce | Deployment | Predicted address | Fork gas | Gas limit | Max (OKB) |
+| ---: | --- | --- | ---: | ---: | ---: |
+| 10 | Descriptor, sum block (40) | 0xDcd780078139f8398ce5E94a917Fc6605f2379A8 | 1,901,755 | 2,282,106 | 0.0001141053 |
+| 11 | Descriptor, sum wrapper (41; 4× child 10) | 0x5a714D909521555E2Ee5def06F047419BcBA032a | 2,099,403 | 2,519,284 | 0.0001259642 |
+| 12 | Descriptor, comparator (42) | 0x3a8dd616D98Fa39b178703b6201C3bffF264057f | 1,915,025 | 2,298,030 | 0.00011490150 |
+| 13 | Descriptor, C07 (38) | 0xA9991C8a732146baaE15Cf6f5431722D8F5C85D0 | 1,866,204 | 2,239,445 | 0.00011197225 |
+| 14 | Descriptor, C08 (39) | 0xe0E62cC174aBd823062487f2b7c20Be5F5032c02 | 1,867,562 | 2,241,075 | 0.00011205375 |
+| 15 | Descriptor, root (43; children 14, 10×4, 12×2, 13) | 0x27493d5ccb8DE2151E8ae6B4D1233f691D633127 | 2,385,820 | 2,862,984 | 0.0001431492 |
+| 16 | Shared account (template) | depends on inputs | 4,755,038 | 5,706,046 | 0.0002853023 |
+
+- **Totals:** maximum **0.0010074485 OKB**, expected about **0.000335816157 OKB**. Fee caps are 0.05 gwei with a 1 wei priority, and L1 and operator fees are zero. The current balance covers it.
+- **Account row (template):** it binds `[wrapper, wrapper, comparator, 0x0, root]`, and the fork confirmed it accepted the d8 graph (`modularSum() == true`). Its agent, approver, payout, task hash and the seven uint32 policy terms are owner-supplied, so its calldata must be regenerated and reviewed before approval. Its gas comes from placeholders.
+- **Ordering:** any deployer transaction before nonce 10 or out of order invalidates every predicted address, and the proposal must then be regenerated.
+- **Not covered:** the USDC float, guardian enrollment, role-address gas and drills remain separate approvals.
