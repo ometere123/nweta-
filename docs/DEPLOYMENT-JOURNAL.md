@@ -12,8 +12,62 @@ Stage 1 is complete and verified. No other stage is authorized. Each stage requi
 | Descriptors, shared account and container addresses | None |
 | Failed mainnet operations for this stage | None. One executor parse failure after a successful broadcast, reconciled without resubmission |
 | Inventory | 6 NAND, 0 LATCH |
-| Pending | d8 Stage 2 rehearsal from IDs 38 and 39 on a fresh fork. Not approved |
-| Next funding requirement | d8 Stage 2 protocol value is 0.03556 OKB, so at least 0.02735708137 OKB is short before gas. Exact ceiling to follow from rehearsal |
+| Pending | Owner review of the rehearsed d8 Stage 2 proposal below. **Not approved** |
+| Next funding requirement | **0.027502098420638071 OKB** to cover the Stage 2 maximum. **0.028509546920638071 OKB** to also cover Stage 3 deployment |
+
+## d8 Stage 2 proposal (rehearsed, unapproved)
+
+Fork rehearsal approval (2026-12-06) covers local rehearsal and read-only verification only. Source: `node protocol/prepare-stage-two.mjs 8591 77747963` on a fresh localhost fork of mainnet block 77,747,963. The record is [xlayer-stage-two.json](xlayer-stage-two.json).
+
+**Read-only mainnet rechecks at that block.**
+- Circuits 38 (C07) and 39 (C08) are owned by the deployer, with exact metadata, frozen hashes and all 4 + 8 vectors.
+- Processor, factory and transistor code, beacon and implementation hashes are unchanged.
+- Fees are unchanged. Inventory is 6 NAND and 0 LATCH. The confirmed and pending nonce is 5.
+- The processor counter predicts the next circuit ID is 40.
+
+**Fork-only funding.** The fork alone added 1 OKB to the deployer's balance, because the real 0.008202918629361929 OKB cannot cover Stage 2. This is not a mainnet action.
+
+| Nonce | Operation | Value (OKB) | Estimate | Fork gas | Gas limit | Maximum (OKB) | Fork / predicted ID |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 5 | Mint 297 NAND | 0.03036 | 74,987 | 69,311 | 89,985 | 0.03036449925 | — |
+| 6 | Register 116-NAND sum block | 0.0013 | 545,216 | 535,109 | 654,260 | 0.0013327130 | 40 |
+| 7 | Register sum wrapper (4 REF to 40) | 0.0013 | 430,381 | 422,040 | 516,458 | 0.0013258229 | 41 |
+| 8 | Register 157-NAND comparator | 0.0013 | 663,103 | 651,188 | 795,724 | 0.0013397862 | 42 |
+| 9 | Register direct root (REF 39, 40×4, 42×2, 38) | 0.0013 | 703,261 | 690,745 | 843,914 | 0.0013421957 | 43 |
+
+**Fees and totals.**
+- Fee caps are 0.05 gwei, with a 1 wei priority fee. L1 and operator fees were zero on every row.
+- Protocol value is **0.03556 OKB**.
+- Maximum aggregate expenditure is **0.03570501705 OKB**. Expected actual expenditure at the 0.02 gwei base fee is **0.035607367862368393 OKB**.
+- Current balance is **0.008202918629361929 OKB**, so the exact additional funding required is **0.027502098420638071 OKB**.
+- If you fund exactly that amount, the expected remainder is about **0.000097649 OKB**, which is unused gas headroom.
+
+**Receipt dependency.** The wrapper and root calldata embed IDs 40 and 42, alongside the confirmed 38 and 39. These are predictions, and the fork's own IDs carry no mainnet authority.
+- Before each registration, `scripts/execute-stage-two.ps1` requires the processor counter to still predict the row's ID.
+- After each registration, it requires the receipt's `TapedOut` ID to equal that prediction.
+- Any intervening registration stops the run, and the calldata must then be re-proposed.
+
+**Graph verification on the fork.**
+- Root REF order matches the freeze, and every netlist matches its frozen hash, shape and local NAND count.
+- Consumption leaves 6 NAND and 0 LATCH.
+- 58 root vectors matched the REF-resolving reference evaluator. They included the frozen arithmetic edge cases (2³²−1 overflow and exact limit) and all brake transitions: latch on violation, hold while latched, clear on reset.
+- Root `step` gas peaked at 2,595,231, with 13.49% headroom under the 3M evaluator cap. Root `verify()` costs 381,452 gas, under the 2.5M cap.
+
+**Stage 3 economics (fork only; not a proposal).**
+- **Rows:** six descriptors from the frozen bytecode (checked by SHA-256 against the freeze), then the shared account with placeholder roles.
+- **Gas used per descriptor:** sum block 1,901,755; wrapper 2,099,403; comparator 1,915,025; C07 1,866,204; C08 1,867,562; root 2,385,820. The account used 4,755,038.
+- **Cost:** maximum **0.0010074485 OKB**, expected about 0.000335816 OKB.
+- **Remaining settlement budget (Stage 2 + 3):** maximum **0.03671246555 OKB**, which needs **0.028509546920638071 OKB** of additional funding. This excludes the USDC float, gas for role and guardian addresses, and any DeWEB publication.
+
+**Executor hardening after the Stage 1 incident.** The Stage 2 executor:
+- journals an `intent` line before signing;
+- accepts only a single 0x-hash from `cast` output;
+- journals the hash before any receipt wait;
+- journals `UNKNOWN` and stops on a receipt failure;
+- resumes with `-StartAt` only when the live nonce matches and earlier steps are journaled as confirmed;
+- refuses to sign until `$approvedCommit` is set after owner approval.
+
+A dry run passed every preflight check and stopped only at the balance check, as expected.
 
 **Refresh at block 77,737,789.** Chain 196, a 0.01373568005 OKB balance, and a confirmed and pending nonce of 1 all match. Six reserved C01 NAND and zero LATCH remain. Factory, processor, beacon, transistor and implementation code hashes match block 77,702,281. Fees are unchanged: 0.0001 per transistor, 0.00066 per mint and 0.0013 per tape-out. The base fee is 0.02 gwei. L1 and operator fees are zero. The fork rehearsal reproduced the same gas, all 12 C07 and C08 vectors, and the inventory postconditions. All four unsigned transactions (nonces 1–4, calldata, gas limits and fee caps) are byte-identical to the earlier proposal. Only the artifact references changed, to the d8 [release freeze](release-freeze.json). The maximum is unchanged at **0.00555993820 OKB**, leaving at least **0.00817574185 OKB**, or about 0.00820291863 OKB at the sampled price. No top-up is needed.
 
