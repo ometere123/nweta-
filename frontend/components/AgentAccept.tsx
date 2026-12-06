@@ -6,7 +6,7 @@ import {inspectAgreement,acceptTransaction} from "../lib/engine/agreement.mjs";
 import {Status} from "./site/Status";
 import {SignerPicker,WalletProvider} from "./wallet/Wallets";
 import {isSharedAccountRuntime} from "./CreateSharedAgreement";
-import {forkTestingBuild,isOfficial,MAINNET_RPC} from "../lib/official";
+import {forkTestingBuild,isOfficial,MAINNET_RPC,OFFICIAL_ACCOUNTS} from "../lib/official";
 
 type S={account:string;block:number;owner:string;agent:string;approver:string;terms:string;taskScope:string;agentRecipient:string;config:Record<string,string>;accepted:boolean;revoked:boolean;closed:boolean;agentSpent:string;agentNonce:string;agentBrake:string;ownerBrake:string};
 type Sent={hash:Hex;status:"pending"|"confirmed"|"failed";block?:number};
@@ -69,7 +69,9 @@ function Accept(){
         <button type="submit" disabled={busy} aria-busy={busy}>{busy?"Reading X Layer…":"Read the terms"}</button>
       </form>
       {fork&&<p><Status kind="fork"/> Fork-testing build reading <span className="mono">{rpcUrl}</span>. Nothing here touches mainnet.</p>}
-      <p className="muted">No Nweta agreement account is deployed on mainnet yet. Once Stage 3 is approved and verified, its address will be listed here.</p>
+      {OFFICIAL_ACCOUNTS.length
+        ?<p className="muted">Official Nweta agreement account on X Layer: {OFFICIAL_ACCOUNTS.map(a=><button key={a} type="button" className="mono link-button" onClick={()=>setAccount(a)}>{a}</button>)}. Verified from its deployment receipt.</p>
+        :<p className="muted">No Nweta agreement account is deployed on mainnet yet. Once Stage 3 is approved and verified, its address will be listed here.</p>}
       <h2 className="h3">Headless agents</h2>
       <p>An autonomous agent doesn’t need this page or a login. With its own encrypted keystore:</p>
       <pre tabIndex={0}><code>{`npx @nweta/cli wallet create       # encrypted keystore, prints the address only

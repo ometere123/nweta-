@@ -39,7 +39,7 @@ export default function ProofPage(){
     </section>
     <section className="band" style={{paddingInline:0}} aria-labelledby="not-h">
       <h2 id="not-h">What a live evaluation is not</h2>
-      <p>A read-only evaluation shows what a circuit decides. It is not a payment and not a settlement receipt. No Nweta agreement account is deployed yet, so no USDC has moved under these rules. When it does, each payment will have its own transaction and DecisionProof, and this page will link to them.</p>
+      <p>A read-only evaluation shows what a circuit decides. It is not a payment and not a settlement receipt. The official agreement account is deployed and verified, but it holds no USDC yet, so no payment has been made under these rules. Each payment will have its own transaction and DecisionProof, and the explorer above will list it.</p>
     </section>
   </Shell>;
 }
