@@ -1,0 +1,19 @@
+{
+  "approved": "2026-12-06",
+  "by": "owner, in chat",
+  "commit": "c27c7941b98c57195821e747b1110e13b3b5871b",
+  "record": "docs/proposal-b-plan.json",
+  "recordSha256": "fa28b22b3cb4a6bd4207ada34185052660fe06cc228054174b2b944971740402",
+  "chainId": 196,
+  "account": "0xa10Ee1fDCB412e5e5B65C79644A1FAA248E741e2",
+  "terms": "0x801c7ab001eb46740b5c07eab48c25f536131221ca3b20ea79618f4847f8901c",
+  "ceilingsWei": {"owner": "2240265450000000", "agent": "746599400000000", "approver": "3357550000000", "total": "2990222400000000"},
+  "maxTransactions": 13,
+  "maxFeePerGasWei": "50000000",
+  "agentSessionMaxGasOkb": "0.0008",
+  "agreementFundingMicroUsdc": 500000,
+  "expectedPaidMicroUsdc": 220000,
+  "expectedRetainedMicroUsdc": 280000,
+  "temporaryActivation": "settlement and hosted x402, Proposal B only",
+  "notApproved": "any other transaction or payment"
+}

@@ -200,8 +200,13 @@ export function SharedAgreement() {
       const {request}=await client.simulateContract({...tx,functionName:"revokeApproval",args:[digest]});
       transaction=await wallet.writeContract(request);
     }else{
+      // Exact, reviewable fee bounds: gas 1.2 x estimate (at most 67,151), max fee 0.05 gwei, priority 1 wei.
       const {request}=await client.simulateContract({...tx,functionName:"approve",args});
-      transaction=await wallet.writeContract(request);
+      const [estimate,head]=await Promise.all([client.estimateContractGas(request),client.getBlock()]);
+      const gas=(estimate*12n+9n)/10n<67151n?(estimate*12n+9n)/10n:67151n;
+      if(gas*10n<estimate*11n)throw Error("The approval needs more gas than its approved limit");
+      if((head.baseFeePerGas??0n)+1n>50_000_000n)throw Error("Network fees are above 0.05 gwei. Try again shortly");
+      transaction=await wallet.writeContract({address,abi,account:signer,chain,functionName:"approve",args,type:"eip1559",gas,maxFeePerGas:50_000_000n,maxPriorityFeePerGas:1n});
     }
     setNotice("Waiting for X Layer confirmation.");
     const receipt=await client.waitForTransactionReceipt({hash:transaction});

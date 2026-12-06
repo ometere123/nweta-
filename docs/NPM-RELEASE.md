@@ -23,7 +23,18 @@ npm's staged-publishing flow first showed a public `0.0.0-stage` placeholder for
 
 No provenance attestation: the packages were published from a local machine, not a CI OIDC publisher.
 
-## Proposed additive release: `@nweta/signer@0.1.0` (awaiting approval)
+## Published: `@nweta/signer@0.1.0` (2026-12-06, by the owner)
+
+Verified after publication:
+
+- **Tarball:** https://registry.npmjs.org/@nweta/signer/-/signer-0.1.0.tgz. Its SHA-256 `adfb1e678ffb40e44615e53920a1d2446c526796a2f5cbc0f26f28ff78a1c843` is identical to the reviewed archive.
+- **Registry metadata:** shasum `8bae4752707ae1cb679d1b8588aef6a4418cab17`. `latest` is 0.1.0.
+- **Clean install:** `npm i @nweta/signer@0.1.0` installs it. Its MCP `tools/list` returns exactly `signer_status`, `accept_agreement`, `pay_agreement_recipient`, `buy_x402_resource` and `resume_x402_purchase`.
+- **No session running:** every tool refuses with "No signer session is running".
+
+The four original packages are unchanged.
+
+### Release record as reviewed
 
 This is a new package. It does not change the published 0.1.0 packages.
 

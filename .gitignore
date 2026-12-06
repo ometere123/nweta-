@@ -21,3 +21,4 @@ frontend/public/protocol/
 /deweb/index.html
 .vercel
 .env*.local
+docs/proposal-b-submissions.log

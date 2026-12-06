@@ -327,3 +327,42 @@ Each fix was re-approved by the owner.
     - `cron.job` holds no literal token; the token is read from Vault at run time.
     - The queue holds the header only until pg_net sends it.
     - The token authorizes nothing but a leased, idempotent indexing run.
+
+## Proposal B approved (2026-12-06)
+
+The owner approved the exact reviewed record:
+
+- **Commit and record:** commit `c27c7941b98c57195821e747b1110e13b3b5871b`, record `docs/proposal-b-plan.json`.
+- **Hash check:** SHA-256 `fa28b22b3cb4a6bd4207ada34185052660fe06cc228054174b2b944971740402`, verified locally and at the commit.
+- **Network and parties:** chain 196, account `0xa10Ee1fDCB412e5e5B65C79644A1FAA248E741e2`, terms `0x801c7ab001eb46740b5c07eab48c25f536131221ca3b20ea79618f4847f8901c`.
+- **Gas ceilings:**
+
+  | Role | Ceiling (wei) |
+  | --- | --- |
+  | Owner | 2,240,265,450,000,000 |
+  | Agent | 746,599,400,000,000 |
+  | Approver | 3,357,550,000,000 |
+  | **Total** | **2,990,222,400,000,000** |
+
+- **Agent session:** the 0.0008 OKB session gas cap is kept, and the stricter role ceiling above is also enforced.
+- **Limits:** at most 13 transactions, max fee 0.05 gwei.
+- **USDC:** fund the agreement with 0.50. Pay out 0.22 and retain 0.28.
+- **Temporary activation:** settlement and hosted x402 are switched on for Proposal B only.
+- **Not approved:** any other transaction or payment.
+
+### Funding as observed on chain (pre-execution)
+
+| Participant | OKB (wei) | USDC (micro) | Nonce (latest = pending) | Requirement | Result |
+| --- | --- | --- | --- | --- | --- |
+| Owner `0x13f0…3710` | 2,759,721,410,202,069 | 586,132 | 17 | ≥ 2,240,265,450,000,000 and 500,000 | met |
+| Agent `0x3266…79E8` | 1,000,000,000,000,000 | 0 | 0 | ≥ 746,599,400,000,000 | met |
+| Approver `0xDd23…e641` | 1,000,000,000,000,000 | 0 | 0 | ≥ 3,357,550,000,000 | met |
+| Payout `0xFd69…9D09` | 35,577,462,717,404,762 | 0 | 32 | — | — |
+| Account `0xa10E…41e2` | 0 | 0 | — | — | — |
+
+Network conditions: base fee 0.02 gwei, chain time 1796595218, which is inside the terms window.
+
+### `@nweta/signer@0.1.0` publication (by the owner)
+
+- The registry tarball's SHA-256 is `adfb1e678ffb40e44615e53920a1d2446c526796a2f5cbc0f26f28ff78a1c843`, identical to the reviewed archive.
+- shasum `8bae4752707ae1cb679d1b8588aef6a4418cab17`; `latest` resolves to 0.1.0.

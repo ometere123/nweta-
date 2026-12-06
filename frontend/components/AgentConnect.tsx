@@ -13,8 +13,8 @@ const USDC="0xB6CEceAB302E2E4948951eE7843FC24E92933061";
 // Proposal A's predicted account (not deployed until Stage 3 is approved and verified).
 const PROPOSED_ACCOUNT="0xa10Ee1fDCB412e5e5B65C79644A1FAA248E741e2";
 const GAS={accept:46_629n,payment:6_200_000n};
-// @nweta/signer is built and fork-tested but not yet published to npm (awaiting owner approval).
-const SIGNER_PUBLISHED=false;
+// @nweta/signer 0.1.0 is published (registry tarball SHA-256 adfb1e67…c843, identical to the reviewed archive).
+const SIGNER_PUBLISHED=true;
 const isAddr=(a:string)=>/^0x[0-9a-fA-F]{40}$/.test(a.trim());
 type S={account:string;agent:string;terms:string;taskScope:string;agentRecipient:string;config:Record<string,string>;accepted:boolean;revoked:boolean;closed:boolean;agentSpent:string;agentBrake:string};
 const usdc=(m:string|bigint)=>(Number(m)/1e6).toLocaleString("en-US",{maximumFractionDigits:6});
