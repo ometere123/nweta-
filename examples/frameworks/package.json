@@ -1,0 +1,1 @@
+{"name":"nweta-framework-examples","private":true,"type":"module","engines":{"node":">=22"},"scripts":{"test":"node --test *.test.mjs"},"dependencies":{"@openai/agents":"0.23.1","@langchain/langgraph":"1.7.7","@langchain/core":"1.5.2","@modelcontextprotocol/sdk":"1.32.2","zod":"4.6.7"}}

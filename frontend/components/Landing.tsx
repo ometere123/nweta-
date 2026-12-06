@@ -4,6 +4,7 @@ import {SiteHeader} from "./site/SiteHeader";
 import {SiteFooter} from "./site/SiteFooter";
 import {Status} from "./site/Status";
 import {ScenarioPlayer} from "./ScenarioPlayer";
+import {RootDiagram} from "./RootDiagram";
 import {mainnetCircuits,explorerTx} from "../lib/mainnet-evidence";
 
 const market="https://images.unsplash.com/photo-1790523963876-f74d940872cf?auto=format&fit=crop&w=1200&q=70";
@@ -19,6 +20,7 @@ export function Landing(){
           <h1 id="hero-h">Set the terms once. <em>Every payment</em> keeps them.</h1>
           <p className="lede">Nweta turns spending rules into agreements that people, families and AI agents can rely on: who can be paid, how much, until when, and what stops everything. X Layer checks the terms before any money moves.</p>
           <div className="cta"><Link className="button" href="/demo">Try it, no wallet needed</Link><Link className="button secondary" href="/app">Open Nweta</Link></div>
+          <nav aria-label="Start as" className="entry-points"><Link href="/pay">I pay for myself or my family →</Link><Link href="/agents">I run an AI agent →</Link><Link href="/developers">I build payment products →</Link></nav>
           <p className="muted">Six policy circuits are live on X Layer mainnet. Payment settlement is not deployed yet.</p>
         </div>
         <figure className="photo">
@@ -50,6 +52,33 @@ export function Landing(){
 
       <section className="band" aria-labelledby="try-h">
         <div className="split"><div><h2 id="try-h">See a rule decide, live.</h2><p>Pick a situation. Nweta asks the agreement circuit registered on X Layer mainnet and shows you, in plain words, what passed and what didn’t. It’s read-only: nothing is paid.</p><Link className="quiet" href="/demo">All eight situations</Link></div><ScenarioPlayer compact/></div>
+      </section>
+
+      <section className="band split" aria-labelledby="agent-h">
+        <div><p className="kicker">For autonomous agents</p><h2 id="agent-h">An agent that asks before it pays.</h2>
+          <p>Agents connect without a login screen, through MCP or the SDK, with their own signer. Before signing, the agent checks its intent against the agreement it accepted. Out-of-terms requests never reach the signer, and if one is sent anyway, the account refuses it and latches the brake.</p>
+          <Link className="quiet" href="/agents">How agent agreements work</Link></div>
+        <figure className="terminal"><pre tabIndex={0} aria-label="Output of examples/agent-guarded-payment.mjs against the hosted MCP server"><code>{`$ node examples/agent-guarded-payment.mjs
+Policy root on mainnet: circuit 43 (Agreement root)
+
+Pay the agreed recipient 0.03 USDC
+  -> paid
+  Hand this intent to the agent's own signer.
+
+Pay 0.21 USDC (above the 0.20 cap)
+  -> refused: above the single-payment cap
+  Do not sign. The account would refuse and latch the brake.
+
+Pay a different recipient 0.03 USDC
+  -> refused: outside the agent's recipient, task or allowance`}</code></pre>
+          <figcaption>Real output from the hosted, read-only MCP server. These are policy predictions: no agreement account is deployed yet.</figcaption></figure>
+      </section>
+
+      <section className="band" aria-labelledby="dev-h">
+        <p className="kicker">For developers</p><h2 id="dev-h">Twenty-eight designs. One registered root you can call today.</h2>
+        <p className="lede">Every rule is a TapeOut circuit of NAND gates and LATCH memory. The agreement root reuses its parts by reference, so the whole agreement costs 312 gates on mainnet.</p>
+        <RootDiagram/>
+        <div className="cta"><Link className="button" href="/library">Browse the Library</Link><Link href="/studio">Write a policy in Studio</Link><Link href="/developers#mcp">Connect over MCP</Link></div>
       </section>
 
       <div className="dark-band"><section className="band" aria-labelledby="ev-h">

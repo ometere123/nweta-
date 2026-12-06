@@ -12,6 +12,7 @@ import { circuits, DEPLOYER, evaluateCircuit, PROCESSOR } from "./circuits";
 import type { Context, Env } from "./env";
 import { takeToken, type LimiterNamespace } from "./limiter";
 import { handleMcp } from "./mcp";
+import { OFFICIAL_ACCOUNTS } from "./decisions";
 export { RateLimiter } from "./limiter";
 import { createHostedSeller } from "../../protocol/x402-hosted.mjs";
 import { verifyMessage } from "viem";
@@ -538,6 +539,25 @@ app.post("/v1/circuits/:id/evaluate", async (c) => {
     if (error instanceof RangeError) throw new HttpError(400, error.message);
     throw new HttpError(503, "X Layer RPC is unavailable or the circuit could not be verified; try again");
   }
+});
+
+// Public Proof explorer. Lists only accounts with recorded, verified deployment provenance.
+app.get("/v1/proof/decisions", async (c) => {
+  await rateLimit(c, "proof", 60, 60_000);
+  const q = z.object({ account: z.string().regex(/^0x[0-9a-fA-F]{40}$/).optional(), tx: z.string().regex(/^0x[0-9a-fA-F]{64}$/).optional(), address: z.string().regex(/^0x[0-9a-fA-F]{40}$/).optional(), cursor: z.coerce.number().int().min(0).max(100000).optional() }).strict().safeParse(c.req.query());
+  if (!q.success) throw new HttpError(400, "Search by a 0x account or wallet address (40 hex) or a transaction hash (64 hex)");
+  c.header("Cache-Control", "public, max-age=30");
+  if (OFFICIAL_ACCOUNTS.length === 0)
+    return c.json({ accounts: [], items: [], next: null, status: "No Nweta agreement account is deployed yet. Payment decisions appear here once Stage 3 is deployed, verified and recorded." });
+  const db = c.env.SUPABASE_URL && c.env.SUPABASE_SERVICE_ROLE_KEY ? createClient(c.env.SUPABASE_URL, c.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { persistSession: false } }) : null;
+  if (!db) throw new HttpError(503, "The explorer database is not configured");
+  const from = q.data.cursor ?? 0;
+  let query = db.from("decision_index").select("record,block_number,log_index").eq("chain_id", 196).in("account", OFFICIAL_ACCOUNTS.map((a) => a.address.toLowerCase())).order("block_number", { ascending: false }).order("log_index", { ascending: false }).range(from, from + 19);
+  if (q.data.account) query = query.eq("account", q.data.account.toLowerCase());
+  if (q.data.tx) query = query.eq("tx_hash", q.data.tx.toLowerCase());
+  if (q.data.address) query = query.or(`actor.eq.${q.data.address.toLowerCase()},recipient.eq.${q.data.address.toLowerCase()}`);
+  const { data, error } = await query; if (error) throw new HttpError(503, "Explorer unavailable; try again");
+  return c.json({ accounts: OFFICIAL_ACCOUNTS, items: data.map((r) => r.record), next: data.length === 20 ? from + 20 : null });
 });
 
 // Remote MCP endpoint (Streamable HTTP, stateless). Read-only tools only.

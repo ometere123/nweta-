@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {Shell,PageIntro} from "../../components/site/Shell";
 import {Status} from "../../components/site/Status";
+import {ProofExplorer} from "../../components/ProofExplorer";
 import {mainnetCircuits,explorerTx,processor,verifiedAtBlock} from "../../lib/mainnet-evidence";
 
 export const metadata={title:"Proof",description:"How a Nweta payment decision is made, recorded and independently verified."};
@@ -8,6 +9,7 @@ export const metadata={title:"Proof",description:"How a Nweta payment decision i
 export default function ProofPage(){
   return <Shell>
     <PageIntro kicker="Nweta Proof" title="Don’t take our word for any decision." lede="Every Nweta decision is a pure function of facts you can see. Anyone can ask the same circuit the same question and get the same answer."/>
+    <section aria-labelledby="explore-h"><h2 id="explore-h">Payment explorer</h2><ProofExplorer/></section>
     <section className="split" aria-labelledby="anatomy-h">
       <div><h2 id="anatomy-h">The anatomy of a decision</h2><p>Here is what a deployed agreement records for each payment, and what you can check today.</p></div>
       <ol className="clauses">

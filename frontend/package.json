@@ -8,8 +8,8 @@
     "typecheck": "tsc --noEmit",
     "test": "playwright test",
     "test:unit": "tsx --test tests/*.unit.ts",
-    "prebuild": "node ../protocol/build-web.mjs",
-    "predev": "node ../protocol/build-web.mjs"
+    "prebuild": "node ../protocol/build-web.mjs && node ../protocol/build-library.mjs",
+    "predev": "node ../protocol/build-web.mjs && node ../protocol/build-library.mjs"
   },
   "dependencies": {
     "next": "^16.0.0",

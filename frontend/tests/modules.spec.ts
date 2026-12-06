@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 // Every module page: real heading, no horizontal overflow, no axe violations (WCAG 2.2 A/AA rules).
 const hosted=!!process.env.PLAYWRIGHT_BASE_URL;
-const modules:[string,RegExp][]=[["/pay",/Payments that keep/],["/agents",/An agent can spend/],["/agreements",/Human and agent agreement/],["/studio",/Write a rule/],["/library",/28 designs/],["/proof",/take our word/],["/developers",/Build on agreements/],["/protocol",/How the terms/],["/demo",/See an agreement decide/],["/app",/Your money|Hello/],["/app/agreements",/Agreements/],["/app/voice",/Say it, or type/],["/login",/Sign in to Nweta|signed in/]];
+const modules:[string,RegExp][]=[["/pay",/Payments that keep/],["/agents",/An agent can spend/],["/agreements",/Human and agent agreement/],["/studio",/Write a rule/],["/library",/28 designs/],["/proof",/take our word/],["/developers",/Build on agreements/],["/protocol",/How the terms/],["/demo",/See an agreement decide/],["/app",/Your money|Hello/],["/app/agreements",/Agreements/],["/app/voice",/Say it, or type/],["/login",/Sign in to Nweta|signed in/],["/library/C08",/Financial brake/i],["/library/R02",/Agent protection/i],["/library/A04",/./]];
 
 for(const [route,heading] of modules)test(`module ${route} is complete and accessible`,async ({page})=>{
   const errors:string[]=[];page.on("pageerror",e=>errors.push(e.message));
@@ -64,4 +64,22 @@ test("voice fallback interprets a typed instruction for review, never pays",asyn
   await page.getByRole("button",{name:"Review this payment"}).click();
   await expect(page.getByRole("heading",{name:"Is everything correct?"})).toBeVisible();
   await expect(page.getByText("This is a practice payment",{exact:false})).toBeVisible();
+});
+
+test("library detail simulates exactly and exports the netlist",async ({page})=>{
+  await page.goto("/library/C07");
+  await page.getByLabel(/seen/).fill("1");
+  await page.getByRole("button",{name:"Run locally"}).click();
+  await expect(page.locator("dd.mono").first()).toHaveText("0x00");
+  await expect(page.getByRole("table",{name:/Complete truth table/})).toBeVisible();
+  const dl=page.waitForEvent("download");await page.getByRole("button",{name:"Export netlist"}).click();
+  expect((await dl).suggestedFilename()).toBe("C07.netlist.hex");
+});
+
+test("proof explorer shows an honest empty state and validates searches",async ({page})=>{
+  await page.route("**/v1/proof/decisions**",r=>r.fulfill({json:{accounts:[],items:[],next:null,status:"No Nweta agreement account is deployed yet."}}));
+  await page.goto("/proof");
+  await expect(page.getByText("No Nweta agreement account is deployed yet.")).toBeVisible();
+  await page.getByLabel("Search payments").fill("hello");await page.getByRole("button",{name:"Search"}).click();
+  await expect(page.locator(".error-box")).toContainText("0x + 40 hex");
 });

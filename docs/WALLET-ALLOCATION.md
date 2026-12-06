@@ -27,9 +27,9 @@ Derived from `contracts/src/NwetaPolicyAccount.sol` and `contracts/src/GuardianR
 
 | Role | Purpose | Reuse existing? | Distinct? | Privy? | Local signer? | OKB | USDC | Needed before submission |
 |---|---|---|---|---|---|---|---|---|
-| Deployer / owner | Deploys the descriptors and account, funds the account, makes human payments, resets the brake, configures guardians | **Yes**: the existing deployer (required by the constructor) | Yes | No | Yes (existing encrypted keystore) | Already holds 0.0026; Stage 3 maximum is 0.00101, so about 0.0016 remains for about 8 more transactions | **0.50** must be sent to it before funding | Yes |
-| Approver | Human sign-off for payments above the threshold | New | Yes | **Recommended**: the owner's Privy embedded wallet shows human approval | No | 0.001 | 0 | Yes |
-| Agent signer | Accepts the terms and makes agent and x402 payments | New | Yes | **No**: headless agent | **Yes**: a dedicated keystore on the agent's machine | 0.001 | 0 | Yes |
+| Deployer / owner | Deploys the descriptors and account, funds the account, makes human payments, resets the brake, configures guardians | **Yes**: the existing deployer (required by the constructor) | Yes | No | Yes (existing encrypted keystore) | Holds 0.0026; the rehearsed full-sequence ceiling is 0.00325, so **top up 0.001** | **0.50** must be sent to it before funding | Yes |
+| Approver | Human sign-off for payments above the threshold | New | Yes | **Recommended**: the owner's Privy embedded wallet shows human approval | No | 0.0002 | 0 | Yes |
+| Agent signer | Accepts the terms and makes agent and x402 payments | New | Yes | **No**: headless agent | **Yes**: a dedicated keystore on the agent's machine | 0.0015 | 0 | Yes |
 | Payout recipient / x402 seller | The only address the agent may pay; the seller verifies receipts against it | New receive-only address (any wallet the owner controls) | Yes (avoid reusing the approver, for clarity) | Optional | No | 0 | 0 | Yes |
 | Guardian 1 and Guardian 2 | Recovery votes | New | Yes | Optional | Yes | 0 on mainnet (fork only) | 0 | No: fork rehearsal |
 | Recovery owner and recovery approver | Replacement authority | New | Yes | Optional | Yes | 0 on mainnet (fork only) | 0 | No: fork rehearsal |
@@ -58,7 +58,7 @@ O = owner, A = agent, G = approver, P = payout recipient, T = task hash.
 | 2 | A | `accept(terms)` | Accepted event | 0 | — |
 | 3 | O | `execute(P, 20000)` | Paid | 0.02 | O off |
 | 4 | A | `execute(P, 30000, T)` | Paid | 0.03 | A off |
-| 5 | A | x402: `execute(P, 10000, T')` for the seller's challenge | Paid; seller verifies the receipt | 0.01 | A off |
+| 5 | A | x402: `execute(P, 10000, T)`: the **same agreed taskScope T** (any other task hash fails delegation and latches the agent brake). The seller's challenge and resource are bound off-chain by the receipt-attribution and Supabase redemption record keyed to this transaction hash, not by the task hash | Paid; seller verifies the receipt | 0.01 | A off |
 | 6 | A | repeat of #4 within 1 hour | **Refused (repeat)**: the event is recorded, the nonce is consumed, no brake | 0 | A off |
 | 7 | O | `execute(P, 150000)` with no approval | **Refused (needs approval)**: no brake | 0 | O off |
 | 8 | G | `approve(intent at O's next nonce, O)` | Approved event | 0 | — |
@@ -74,9 +74,22 @@ Refused requests at #6, #7, #10 and #11 are **mined transactions that emit `Deci
 
 Totals: **0.22 USDC paid**, 0.28 USDC left for `close()` after the term ends. Lowest balance before the 0.15 payment is 0.44, above amount + reserve (0.25).
 
+## Rehearsed gas (fresh mainnet fork at block 77,785,365, 21 transactions, all postconditions asserted)
+
+Run: `anvil --fork-url https://rpc.xlayer.tech --fork-block-number <block> --port 8547`, then `node protocol/rehearse-demo.mjs 8547 <block> [agent approver payout]`. Results are in [fork-demo-rehearsal.json](fork-demo-rehearsal.json). This is fork evidence, not mainnet evidence.
+
+| Participant | Transactions | Gas used | Expected at base fee 0.02 gwei | Ceiling (gas limit ×1.2, max fee 0.05 gwei) | Fund |
+|---|---|---|---|---|---|
+| Owner / deployer | 15: 7 deployments, funding, 6 executes, resetBrake | 53,676,487 | 0.00107353 OKB | **0.00324832 OKB** | Holds 0.00259555. **Top up 0.001 OKB** so the full ceiling is covered (shortfall at ceiling 0.00065277) |
+| Agent | 5: accept, 3 executes, revoke | 18,429,997 | 0.00036860 OKB | 0.00111828 OKB | **0.0015 OKB** |
+| Approver | 1: approve | 55,731 | 0.0000011 OKB | 0.0000033 OKB | **0.0002 OKB** |
+| Payout recipient | 0 | — | — | — | none |
+| External USDC funder → owner | 1 USDC transfer of 0.50 (paid by whoever sends it) | ~57,000 | negligible | — | separate funding step |
+
+Each `execute` costs about 6.1M gas, because five circuit runs and the descriptor closure are verified inside the transaction. Refused executes cost the same as paid ones. Results: **0.22 USDC paid** to the payout recipient, **0.28 USDC** left in the account, and an `eth_call` after revocation confirmed the revoked agent's execute reverts (not broadcast). The x402 step uses the agreed taskScope.
 ## Owner actions needed for Phase B
 
 1. Send me the **public addresses only** of the approver (the Privy embedded wallet, after signing in at nweta.vercel.app once Privy is configured), the agent signer and the payout recipient.
 2. Create the agent signer locally, never in chat: `cast wallet new` and then `cast wallet import nweta-agent --private-key …` typed by you in your own terminal (or `cast wallet import nweta-agent --interactive`). Keep the keystore on the agent's machine; the hosted API and MCP never hold it.
-3. Acquire 0.50 USDC on X Layer into the deployer, and 0.001 OKB each for the agent and approver. **Do not fund before Stage 3 is approved.**
+3. Acquire 0.50 USDC on X Layer into the deployer, 0.001 OKB top-up for the deployer, 0.0015 OKB for the agent and 0.0002 OKB for the approver (rehearsed figures above). **Do not fund before Stage 3 is approved.**
 4. Approve the regenerated exact proposal (`protocol/prepare-stage-three.mjs` with the real roles), which still requires its own fork rehearsal and ceiling.

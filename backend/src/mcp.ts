@@ -70,7 +70,7 @@ async function call(env: Env, name: string, args: unknown) {
       return evaluateCircuit(env, a.id, a.inputs, a.state);
     }
     case "check_payment_intent":
-      return { ...decide(decisionInput.parse(args)), note: "Prediction from the contract's own rules. Only the deployed account's execute() decides; nothing was signed or sent." };
+      return { kind: "policy prediction (from the terms and state you supplied; not authenticated account state, not a payment, not on-chain authorization)", ...decide(decisionInput.parse(args)), note: "Prediction from the contract's own rules. Only the deployed account's execute() decides; nothing was signed or sent." };
     case "inspect_agreement":
       z.object({ address: addr }).strict().parse(args);
       return { official: false, message: "No official Nweta agreement account is deployed on X Layer yet (Stage 3 awaits owner approval). Addresses are only treated as Nweta accounts once their deployment is recorded in the mainnet manifest." };

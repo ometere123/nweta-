@@ -236,3 +236,13 @@ a.row:hover,button.row:hover{color:var(--brand);background:none}
   .trace li{grid-template-columns:24px minmax(0,1fr)}.trace li>:last-child{grid-column:2}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+/* Audience entry points, agent terminal and root diagram */
+.entry-points{display:flex;flex-direction:column;gap:.25rem;margin-top:1.25rem;border-top:1px solid var(--rule);padding-top:1rem}
+.entry-points a{color:var(--ink);text-decoration:none;font-weight:600;padding:.35rem 0;min-height:44px;display:flex;align-items:center}
+.entry-points a:hover{color:var(--brand);text-decoration:underline}
+.terminal{margin:0}
+.terminal pre{background:var(--ink);color:var(--paper);padding:1.25rem;overflow-x:auto;font-size:.875rem;line-height:1.55;margin:0}
+.terminal figcaption,.diagram figcaption{color:var(--muted);font-size:.9rem;margin-top:.5rem}
+.diagram{margin:2rem 0 1rem;background:var(--sheet);border:1px solid var(--rule);padding:1rem}
+@media (max-width:640px){.diagram{overflow-x:auto}.diagram svg{min-width:640px}}

@@ -2,6 +2,20 @@
 
 ## Current checkpoint
 
+### Final-completion pass, part 2 (2026-12-06)
+
+- **Full demo fork rehearsal:** `protocol/rehearse-demo.mjs` ran on a fresh fork at block 77,785,365 (21 transactions, all postconditions asserted).
+  - Deploys the frozen descriptors and account from nonce 10, funds 0.50 USDC, has the agent accept, then runs the 0.02/0.03/0.01 x402 payments under the **same taskScope**, then the repeat, the approval-needed refusal, the exact approval and the 0.15 payment, the over-cap refusal with brake latch, the refusal while latched, resetBrake, the 0.01 post-reset payment, and revoke. A revoked agent's `execute` reverts (eth_call).
+  - Exactly **0.22 USDC** was paid and 0.28 remains.
+  - Gas per role is recorded in [WALLET-ALLOCATION.md](WALLET-ALLOCATION.md). The owner's worst case (0.00325 OKB) exceeds the deployer balance (0.0026), so the plan asks for a 0.001 OKB top-up. Each `execute` uses about 6.1M gas.
+- **Independent replay:** all 9 fork root decisions were replayed on **mainnet circuit 43** through the public API and matched exactly ([fork-demo-mainnet-replay.json](fork-demo-mainnet-replay.json)).
+- **Proof indexer:** `backend/src/decisions.ts` decodes the account's real events. It checks deployment provenance, keeps finality, ≤100-block ranges, checkpoints and reorg rollback, and dedupes on tx:logIndex. Its tests run on the rehearsal's real logs (7 tests). Storage is migration `0006_decision_index.sql`, with atomic commit and rollback functions. `GET /v1/proof/decisions` returns an honest empty state until an official account is recorded in `OFFICIAL_ACCOUNTS`. `/proof` has search and shows the fork replay, labelled as fork evidence.
+- **Library:** 28 static detail pages at `/library/[id]`. They run on the vendored engine (`protocol/build-library.mjs`) and offer simulation, full truth tables for ≤4 inputs, netlist SHA-256, provenance, comparison with alternatives, and configuration and netlist export. C07 and C08 can also be checked live against circuits 38 and 39 (byte-identical netlists).
+- **Frameworks:** `examples/frameworks` has the OpenAI Agents SDK 0.23.1 (with `ScriptedPolicyModel`), LangGraph 1.7.7 and the official MCP client 1.32.2. 4/4 deterministic framework integration tests pass against the hosted MCP.
+- **MCP interoperability:** the official MCP Inspector CLI 2.18.0 ran tools/list and tools/call successfully. A client burst received HTTP 429 from the MCP limiter.
+- **Landing:** three entry points in the hero, an agent section with real example output, and a developer section with the code-drawn root diagram (eight REFs).
+- **Hosted tests:** Playwright modules spec on production: 43 passed, 1 skipped. Backend 29/29.
+
 ### Final-completion pass, part 1 (2026-12-06)
 
 - **Read-only checks:** the deployer nonce is still 10, its balance is 0.002595550766993536 OKB and it holds 0 USDC. Production `/health` still reports authentication, database, transcription, settlement and x402 as false. Owner Supabase and Privy configuration has not reached production.
