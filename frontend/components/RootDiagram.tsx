@@ -4,7 +4,7 @@ const refs:[string,string,string][]=[["39","Brake","1 LATCH · 9 NAND"],["40","S
 export function RootDiagram(){
   const w=880,top=40,box=92,gap=(w-40-8*box)/7;
   return <figure className="diagram">
-    <svg viewBox={`0 0 ${w} 360`} role="img" aria-labelledby="rd-t rd-d" style={{width:"100%",height:"auto"}}>
+    <div className="diagram-scroll" tabIndex={0} role="group" aria-label="Circuit 43 diagram (scrolls sideways on small screens)"><svg viewBox={`0 0 ${w} 360`} role="img" aria-labelledby="rd-t rd-d" style={{width:"100%",height:"auto"}}>
       <title id="rd-t">Circuit 43, the agreement root, and its eight REF references</title>
       <desc id="rd-d">Root circuit 43 has 19 local NAND gates, 197 input bits, 2 outputs and 1 state bit. It references circuit 39 (brake) once, circuit 40 (8-bit sum block) four times, circuit 42 (comparator) twice and circuit 38 (duplicate guard) once. Circuit 41, a wrapper that references circuit 40 four times, is called separately by the account. In total: 312 local NAND gates and one LATCH across six registrations.</desc>
       <rect x={w/2-170} y={top} width={340} height={72} fill="var(--sheet,#fffbf5)" stroke="var(--ink,#1f1a17)" strokeWidth="1.5"/>
@@ -19,7 +19,7 @@ export function RootDiagram(){
         <text x={x+box/2} y={y+60} textAnchor="middle" fontSize="11" fill="var(--muted,#675c54)">{cost}</text></g>})}
       <text x={20} y={330} fontSize="12" fill="var(--muted,#675c54)">Circuit 41 (sum-limit wrapper, 5 NAND, 4 × REF 40) is evaluated separately by the account for the budget and reserve checks.</text>
       <text x={20} y={350} fontSize="12" fill="var(--muted,#675c54)">Six registrations: 116 + 5 + 157 + 6 + 9 + 19 = 312 local NAND, plus 1 LATCH.</text>
-    </svg>
+    </svg></div>
     <figcaption>The registered agreement root on X Layer mainnet: one decision, eight reused circuits, no duplicated gates.</figcaption>
   </figure>;
 }

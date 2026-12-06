@@ -245,4 +245,7 @@ a.row:hover,button.row:hover{color:var(--brand);background:none}
 .terminal pre{background:var(--ink);color:var(--paper);padding:1.25rem;overflow-x:auto;font-size:.875rem;line-height:1.55;margin:0}
 .terminal figcaption,.diagram figcaption{color:var(--muted);font-size:.9rem;margin-top:.5rem}
 .diagram{margin:2rem 0 1rem;background:var(--sheet);border:1px solid var(--rule);padding:1rem}
-@media (max-width:640px){.diagram{overflow-x:auto}.diagram svg{min-width:640px}}
+.split>*,.terminal,.diagram{min-width:0;max-width:100%}
+.terminal pre{white-space:pre;max-width:100%}
+.diagram-scroll{overflow-x:auto}
+@media (max-width:640px){.diagram-scroll svg{min-width:640px}}
