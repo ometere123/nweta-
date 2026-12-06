@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-06 — activation closeout
+
+- Applied Supabase migrations 0001–0006 to production, and added 0007 to grant `service_role` explicit DML, because newer projects grant nothing by default.
+- Verified live Privy sign-in and persistence. Fixed a truncated `PRIVY_VERIFICATION_KEY` secret. Added a two-user isolation test (17/17).
+- Added the agent acceptance page `/agents/accept`, CLI `inspect` and `accept-tx`, and `acceptAgreement` in the agreement module; `sdk.mjs` was restored to its frozen bytes.
+- Verified hosted x402 against production purchase storage (12/12, chain fixture).
+- Added the hardened Stage 3 executor, verifier and fork test (8/8).
+- Onboarding now finishes into the app instead of looping back to preferences.
+
 ## Unreleased — shared policy protocol
 
 - Added guardian-initiated delayed recovery to both account types and isolated human and agent nonces and brake states.

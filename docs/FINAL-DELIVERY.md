@@ -1,6 +1,8 @@
 # Nweta final delivery
 
-**Latest.** The [independent optimization review](OPTIMIZATION-REVIEW.md) selected a 312-NAND exact 32-bit graph. Its settlement ceiling is 0.04340518125 OKB, against 0.07397570655 OKB for the 632-NAND flat release, which remains the fallback. The release freeze and Stage 1 approval gate are unchanged.
+**Current (2026-12-06, `c34c918`).** The complete d8 agreement graph is registered on mainnet as circuits 38–43. The production app is live with Privy sign-in and Supabase (migrations 0001–0007): the owner's live login persisted, and two-user isolation passed 17/17. The hosted read-only MCP is live. The agent acceptance page and the headless CLI and SDK path are fork-verified. Hosted x402 passed 12/12 against production storage with a chain fixture, and the route remains disabled. The Stage 3 executor passed 8/8 on a fork and awaits owner approval and roles. The authoritative table is [submission evidence](SUBMISSION-EVIDENCE.md). Earlier sections below are historical.
+
+**Earlier.** The [independent optimization review](OPTIMIZATION-REVIEW.md) selected a 312-NAND exact 32-bit graph. Its settlement ceiling is 0.04340518125 OKB, against 0.07397570655 OKB for the 632-NAND flat release, which remains the fallback. The release freeze and Stage 1 approval gate are unchanged.
 
 The verified consolidation and flagship rehearsal below are historical milestones. The [pre-mainnet release freeze](RELEASE-CANDIDATE.md) tracks current contract hardening, the corrected budget and release blockers.
 

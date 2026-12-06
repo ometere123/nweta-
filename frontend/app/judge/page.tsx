@@ -6,7 +6,7 @@ const repo="https://github.com/ometere123/nweta-/blob/main";
 const modules=[
   {name:"Protocol",path:"/protocol",action:"Read how terms are enforced",detail:"See how exact integer inputs reach NAND, LATCH and native REF circuits."},
   {name:"Pay",path:"/app",action:"Practise a payment",detail:"Review a demo recipient and amount before sending. The demo moves no USDC."},
-  {name:"Agents",path:"/agents",action:"Read an agent mandate",detail:"Review the recipient, task, allowance and expiry an agent may act within."},
+  {name:"Agents",path:"/agents",action:"Read an agent mandate",detail:"Review the recipient, task, allowance and expiry an agent may act within, then see how the agent’s own signer accepts them at /agents/accept."},
   {name:"Agreements",path:"/app/agreements",action:"Prepare and test an agreement",detail:"Draft fixed-term terms, save them, and test a payment against live circuit 43. Deployment is not yet open."},
   {name:"Studio",path:"/studio",action:"Author and simulate a rule",detail:"Change exact inputs and inspect a candidate circuit’s output and next state locally."},
   {name:"Library",path:"/library",action:"Search the 28 designs",detail:"Browse 24 primitive designs and four native compositions, including the shared agreement variant."},
@@ -15,9 +15,10 @@ const modules=[
 ];
 const evidence=[
   ["Live on mainnet","Six registered circuits, evaluated by read-only calls on the Proof page."],
+  ["Live in production","Sign-in, saved preferences, contacts and drafts, with each person’s data isolated, plus a read-only MCP server for agents."],
   ["Local simulation","The policy lab and Studio evaluate circuits in your browser."],
-  ["Fork-rehearsed","Protected settlement, recovery, x402 and DeWEB ran on local X Layer forks."],
-  ["Not yet live","Settlement contracts and the policy account are not deployed. No payment here is real."],
+  ["Fork-rehearsed","The full agreement, agent acceptance, Stage 3 deployment, recovery and DeWEB ran on local X Layer forks."],
+  ["Not yet live","The policy account is not deployed and settlement is switched off. No payment here is real."],
 ];
 
 export default function JudgePage(){

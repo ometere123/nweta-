@@ -1,5 +1,17 @@
 # Implementation status and limits
 
+## Current (2026-12-06, commit `c34c918`)
+
+- **Live on mainnet:** TapeOut circuits 38–43 (the complete agreement graph) on processor `0x57F3…a355`, evaluated read-only by the API and the Proof page.
+- **Live in production:** frontend, API, Privy authentication, Supabase (migrations 0001–0007), hosted read-only MCP and rate limiting. Owner sign-in and saved preferences were verified end to end, and two-user isolation passed 17/17.
+- **Implemented, disabled:** hosted x402 (12/12 against production storage with a chain fixture) and settlement (`LIVE_ENABLED=false`).
+- **Ready, awaiting approval:** Stage 3 descriptors and policy account. The executor is fork-tested 8/8, and the account row needs the owner's roles.
+- **Not done:** real payments, npm publication, DeWEB refresh, TapeSend, audit and native-speaker language review.
+
+All evidence with labels: [submission evidence](SUBMISSION-EVIDENCE.md). Everything below this heading is the historical baseline from the original Pay implementation.
+
+## Historical baseline (2026-12-05)
+
 The protocol expansion is consolidated on `main`. [Final delivery](FINAL-DELIVERY.md) contains current scope, test results, fork evidence and the confirmed OrderGuard NAND mint. The baseline below is a historical milestone from the original Pay implementation.
 Source implementation: React interface, demo payment ledger, currency selection, contact entry, typed and microphone intent workflow, QR deposit address, local receipts, protected-vault client, Worker API for auth/profile/contacts/rates/quotes/payments/requests/receipts/safety/recovery/notifications/support/speech/circuit reads, durable Supabase lifecycle migrations, deterministic provider adapters, scheduled bounded indexer, Solidity policy adapter/vault/recovery path, tests and CI. Camera QR scanning with chain/token validation and manual fallback; public-asset-only service worker and offline payment guard; two original SVG editorial illustrations on landing/welcome; scoped guardian/recovery/approval UI; no third-party imagery bundled.
 

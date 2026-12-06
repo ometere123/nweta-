@@ -41,14 +41,14 @@ The original accessibility-first application and the shared policy protocol are 
 
 | Dimension | Contribution | Evidence / status |
 | --- | --- | --- |
-| User value | Human financial protection and restricted agent authority | Consumer demo; new account tested |
-| Innovation | Numerical policies, LATCH, native REF and exact state replay | [Catalog](protocol/catalog.mjs), [account](contracts/src/NwetaPolicyAccount.sol) |
-| Ecosystem | TapeOut computation and X Layer execution | Local tests; live v2 registration pending |
-| Developer adoption | SDK, CLI, read-only MCP and reusable policies | [Toolkit](protocol/) |
-| Experience | Guided payment demo and no-wallet policy laboratory | Local frontend |
+| User value | Human financial protection and restricted agent authority | Live sign-in and saved preferences on production; fork-rehearsed agreement |
+| Innovation | Numerical policies, LATCH, native REF and exact state replay | Circuits 38–43 live on mainnet; fork decisions replay exactly on circuit 43 |
+| Ecosystem | TapeOut computation and X Layer execution | Mainnet registration verified; Stage 3 account deployment awaits approval |
+| Developer adoption | SDK, CLI, hosted read-only MCP, framework examples | Hosted MCP live; packages not yet published |
+| Experience | Guided payment demo, agent acceptance and no-wallet policy laboratory | https://nweta.vercel.app/judge |
 | Commercial potential | Financial policy infrastructure and future optional designer royalties | Hypothesis; no claimed revenue |
 
-Try `/protocol/index.html` for searchable circuit simulations and historical replay, `/agreements` to inspect the configured shared account, and `/` for the consumer demonstration. Local simulations need no wallet or funds. See the [fork results and remaining release gates](docs/RELEASE-CANDIDATE.md) and the [protected API example](docs/X402.md). Public judge URL, video and mainnet settlement receipts remain pending.
+Start at https://nweta.vercel.app/judge. Every claim and how it was evidenced (mainnet, production, fork or deterministic) is in [submission evidence](docs/SUBMISSION-EVIDENCE.md). No real payment has been made; settlement and x402 are disabled until Stage 3 is approved.
 
 ## Product modules
 
@@ -215,14 +215,17 @@ The [RPC client](protocol/rpc.mjs) verifies circuit metadata and exact bytes at 
 
 | Check | Result |
 | --- | --- |
-| Protocol tests | 31 passed |
-| Additional primitive evaluations | 1,536 matched mathematical/state references |
-| Distinct primitive netlists | 24 |
-| REF recipes | Four tested using local fixture references |
-| Solidity | 18 passed (11 baseline + seven mock-processor account tests) |
-| Application CI | Frontend, backend and contracts passed |
+| Protocol tests | 44 passed |
+| Backend | 29 passed |
+| Solidity | 30 passed |
+| Frontend unit / hosted Playwright | 4 passed / 50 passed, 2 local-only skipped |
+| Framework examples | 4 passed (deterministic scripted model, not a live model run) |
+| Two-user isolation on production database | 17/17 |
+| x402 against production purchase storage | 12/12 (deterministic chain fixture) |
+| Stage 3 executor on an X Layer fork | 8/8 |
+| CI | Nweta CI and Protocol v2 green on `c34c918` |
 
-Verified snapshot: [2327c20](https://github.com/ometere123/nweta-/commit/2327c202795fb11c0b2aa7f1325ff7598d0a4026). Both [protocol CI](https://github.com/ometere123/nweta-/actions/runs/47502374334) and [application CI](https://github.com/ometere123/nweta-/actions/runs/47502374302) completed successfully. [Earlier detailed test run](https://github.com/ometere123/nweta-/actions/runs/47500561402).
+Details and labels for each row: [submission evidence](docs/SUBMISSION-EVIDENCE.md).
 
 ```bash
 node --test protocol/*.test.mjs
@@ -239,12 +242,13 @@ These tests do not establish mainnet execution, independent audit or full SDK/MC
 
 | Ecosystem component | Current state |
 | --- | --- |
-| X Layer | Target chain 196; v2 settlement unverified |
-| TapeOut NAND/LATCH | Generated and locally tested |
-| TapeOut REF | Tested recipes; live registration pending |
-| DeWEB | Build and publication/read-back tooling |
-| TapeKit | Access after publication |
-| TapeSend, FabX, TapeCode, x402 | Not implemented |
+| X Layer | Chain 196; circuits 38–43 registered and verified; policy account not yet deployed |
+| TapeOut NAND/LATCH/REF | Live on mainnet: 312 NAND, 1 LATCH, root with eight direct REFs |
+| Stage 3 (descriptors and account) | Hardened executor and verifier, fork-tested 8/8; awaiting owner approval |
+| Supabase / Privy | Live in production; migrations 0001–0007 applied |
+| x402 | Implemented and verified against production storage; route disabled |
+| DeWEB | Build and publication/read-back tooling; refresh pending |
+| TapeSend, FabX, TapeCode | Not implemented |
 
 Generate netlists, check actual processor implementations, fee denomination and supply, and rehearse registration on a fork using [the fee planner](scripts/plan-policy-registration.sh). Register children before generating final REF bytes from confirmed receipt IDs. Verify metadata, byte hashes and outputs. Dry-run [DeployPolicy.s.sol](contracts/script/DeployPolicy.s.sol) with verified descriptor and token configuration; use keccak256 netlist hashes, not SHA-256 artifact hashes.
 
@@ -256,7 +260,7 @@ See [protocol runbook](docs/PROTOCOL-V2.md) and [baseline deployment guide](docs
 
 Unaudited contracts: controlled demonstration funds only after explicit approval. Processor implementations are upgradeable; pinning netlists and checking results reduces but does not remove execution or availability risk. Exact evidence is public; never include personal transcripts or unnecessary financial information. The fixed-term account is not generalized agreement/recovery infrastructure. No gas sponsorship, fiat banking, validated revenue, audited custody or published SDK packages are claimed.
 
-Remaining engineering: integrated agent/agreement/Studio interfaces, optimized circuits and gas benchmarks, dedicated SDK/MCP/browser tests, broader fuzz/invariant coverage, general policy activation, TapeSend, x402, FabX/TapeCode and optional designer royalties. Mainnet fork verification of the expanded path and subsequent authorized deployment remain separate gates.
+Remaining engineering: broader fuzz/invariant coverage, general policy activation, TapeSend, FabX/TapeCode, npm publication and optional designer royalties. Stage 3 deployment, enabling x402 and any real settlement each need separate owner approval.
 
 ## Repository
 

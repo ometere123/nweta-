@@ -24,7 +24,7 @@ The accepted baseline is `0a9fd3021843d3a2583d7e67437d94e4c5b92119`. Both workfl
 
 The Chromium fork run used injected EIP-1193 test wallets to create and fund an agreement, accept delegation, settle human and agent payments, approve one exact intent, revoke delegation, rotate guardians' replacement authorities and close. Physical microphone input and third-party wallet extensions remain unverified. Local automation covers the existing financial model, output mutations and protection tests. This is unaudited demonstration infrastructure.
 
-Hosted x402 verifies EIP-191 attribution by the scoped actor and checks exact settled USDC, finality, the quote's inclusion deadline and atomic replay binding. Apply migrations 0003 and 0004, supply the scoped production configuration and secret, and validate hosted rate limits and the RPC's historical and finalized reads before enabling the route. The buyer attribution signature is separate from payment and cannot authorize a transfer. [Hosted x402 configuration](X402.md)
+Hosted x402 verifies EIP-191 attribution by the scoped actor and checks exact settled USDC, finality, the quote's inclusion deadline and atomic replay binding. Migrations 0003 and 0004 are applied in production, and the seller passed 12/12 against the production purchase store (deterministic chain fixture). To enable it: deploy and verify Stage 3, supply the scoped production configuration and secret, and validate hosted rate limits and the RPC's historical and finalized reads before enabling the route. The buyer attribution signature is separate from payment and cannot authorize a transfer. [Hosted x402 configuration](X402.md)
 
 ### Deployment sequence and expenditure
 

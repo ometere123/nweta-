@@ -19,6 +19,8 @@ Individual Vercel deployment URLs sit behind Vercel Authentication. Only the pro
 - `GET /health` returns 200, with HSTS, `Referrer-Policy: no-referrer`, `X-Frame-Options: DENY` and nosniff.
 - CORS allows only `https://nweta.vercel.app`. Other origins, for example `evil.example`, get no allow header.
 - Authenticated routes return 401 without a Privy token. The x402 routes return 404 because `X402_ENABLED=false`.
+- `POST /mcp` serves the read-only hosted MCP (six tools, 60 requests per minute).
+- `/health` capabilities: authentication, database, transcription, mainnetReadOnly and strictRateLimit are true; settlement and x402 are false.
 - `GET /v1/circuits` lists circuits 38–43, the processor, the owner and `settlement: "not deployed"`.
 - `POST /v1/circuits/:id/evaluate` runs a read-only `eth_call` on X Layer mainnet. Before answering, it verifies the chain ID, `circuitInfo`, the netlist keccak and the owner. Malformed bit strings are rejected with 400 before any RPC call. If the RPC fails it returns 503 with a retry message, and the frontend recovers.
   - 42(5,9) returns `0x01`.
@@ -38,9 +40,9 @@ Individual Vercel deployment URLs sit behind Vercel Authentication. Only the pro
 | Integration | Status | Owner action |
 |---|---|---|
 | X Layer RPC | Configured (public `rpc.xlayer.tech`, with fallbacks) | None |
-| Supabase | **Not configured** | Create a free project at supabase.com. Apply `supabase/migrations/0001–0004` in the SQL editor. Then, in `backend/`, run `npx wrangler secret put SUPABASE_URL --env production` and `npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY --env production` (Project Settings → API). After that, re-enable the indexer cron in `wrangler.jsonc`. |
-| Privy auth and wallet | **Not configured** | Create an app at dashboard.privy.io and add `https://nweta.vercel.app` to its allowed origins. Set the Worker secrets `PRIVY_APP_ID` and `PRIVY_VERIFICATION_KEY` (Configuration → App settings). Set `NEXT_PUBLIC_PRIVY_APP_ID` in Vercel (`vercel env add NEXT_PUBLIC_PRIVY_APP_ID production`), then redeploy. |
-| Voice transcription | **Not configured, metered** | `OPENAI_API_KEY` is paid per use and needs explicit owner approval before it is set. Until then, transcription returns its "not configured" state. |
+| Supabase | **Live.** Project `nweta` (eu-west-1); migrations 0001–0007 applied with `supabase db push --remote` after dry runs | Future migrations: `npx supabase db push --remote --dry-run`, then apply. Do not reset or repair history. The indexer cron stays off until Stage 3 lists an official account. |
+| Privy auth and wallet | **Live.** Owner sign-in and saved preferences verified on production | `PRIVY_VERIFICATION_KEY` must be the complete multi-line PEM; a truncated key makes every session "Invalid session". |
+| Voice transcription | **Configured, metered** (`OPENAI_API_KEY` set at the owner's instruction) | Usage is billed per request; remove the secret to disable. |
 | Hosted x402 | Code and tests present, **disabled** | Keep `X402_ENABLED=false`. Enabling it needs the deployed account (Stage 3) and separate approval. |
 | Settlement | **Disabled** | `LIVE_ENABLED=false` everywhere. |
 
@@ -48,7 +50,7 @@ Secrets never go in `wrangler.jsonc`, Git, or `NEXT_PUBLIC_*` variables.
 
 ## Checks only the owner can perform
 - Microphone permission and real transcription on a phone, once a key is approved.
-- Privy login and connecting a wallet extension.
+- Connecting a wallet extension (Privy email login was verified by the owner on 2026-12-06).
 - Prompting a switch to network 196.
 - Any signing. The AI never signs, and the backend holds no keys.
 

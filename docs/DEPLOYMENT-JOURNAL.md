@@ -177,7 +177,7 @@ Keep Vercel and Workers financial execution disabled pending relevant on-chain v
 | --- | --- |
 | Vercel preview | Approve project and domain access. Set NEXT_PUBLIC_API_URL, NEXT_PUBLIC_PRIVY_APP_ID, NEXT_PUBLIC_XLAYER_RPC_URL, chain ID 196 and verified USDC and account/descriptor addresses when applicable. Keep NEXT_PUBLIC_LIVE_ENABLED=false during preview. |
 | Workers API | Approve project access and set canonical ALLOWED_ORIGIN, verified X Layer RPC and chain settings, and server-only Privy and Supabase service credentials. Keep LIVE_ENABLED=false pending review. |
-| Supabase | Approve the database target and application of migrations 0001–0004. Keep the service-role key in Workers secrets. Verify role restrictions and replay binding after migration. |
+| Supabase | **Done 2026-12-06** (owner-authorized): migrations 0001–0007 applied to project `nweta`; role restrictions verified (0 of 25 tables exposed to client roles) and replay binding verified (4 challenges, 1 bound). The service-role key stays in Workers secrets. |
 | Voice and wallet | Approve the Privy application and intended origins. Verify microphone permission, recognizable speech, reviewed recipient/amount and the intended wallet extension. OPENAI_API_KEY is required for the configured hosted transcription path. Review provider usage charges before enabling it. |
 | Hosted x402 | Approve the production seller route and its exact URL, account, actor, recipient, price, bearer secret and confirmation policy. Confirm historical and finalized RPC support and production rate limits. Keep X402_ENABLED=false until verified. |
 | Submission | Approve the public judge URL, final receipts, final screenshot set and video. Clearly label all fork and simulation footage. |
