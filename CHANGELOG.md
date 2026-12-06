@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-06 — execution gate corrections
+
+- The Stage 3 script now requires an explicit `-Record` and refuses the template. The docs name `docs/xlayer-stage-three-account.json`.
+- `@nweta/signer` (unpublished):
+  - The fee ceiling includes the oracle L1 and operator fee bounds, and the signer refuses when they cannot be read.
+  - Receipt cost includes every fee component. The signed transaction's type and priority fee are verified.
+  - Receipts are checked against a canonical block.
+  - The journal is hash-chained.
+  - Session files are created exclusively and their ACL is verified.
+  - Operator-only routes (`stop`, `revoke`, `reconcile`) use their own token.
+  - Restarts reconcile from chain state.
+  - x402 purchases are durable, with `resume` and an MCP `resume_x402_purchase` tool. They are fork-tested at six interruption points with no second payment.
+  - Stopping while busy lets the request in progress finish first.
+- Added `docs/proposal-b-plan.json`, the exact Proposal B execution record. The duplicate evidence is now a read-only repeat simulation, with the session limit shown separately.
+
 ## 2026-12-06 — final proposals and restricted signer
 
 - Added `@nweta/signer` (unpublished), a restricted local signing session for agents, with an MCP server, a client, a `policyGatedSigner` adapter, revocation and the x402 purchase flow. Fork acceptance 38/38.

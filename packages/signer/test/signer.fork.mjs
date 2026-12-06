@@ -3,14 +3,14 @@
 //   node packages/signer/test/signer.fork.mjs [port]     (run from the repository root)
 import assert from 'node:assert/strict';
 import {spawn,execFileSync} from 'node:child_process';
-import {mkdtempSync,rmSync,existsSync,writeFileSync} from 'node:fs';
+import {mkdtempSync,rmSync,existsSync,writeFileSync,readFileSync,copyFileSync,mkdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createServer} from 'node:http';
 import {setTimeout as delay} from 'node:timers/promises';
 import {generatePrivateKey,privateKeyToAccount} from 'viem/accounts';
 import {verifyMessage} from 'viem';
-import {startSigner,sessionLimits,resolveJournal} from '../daemon.mjs';
+import {startSigner,sessionLimits,resolveJournal,protect,FEE_ORACLE} from '../daemon.mjs';
 import {connectSigner,sessionSigner} from '../client.mjs';
 import {handler} from '../mcp.mjs';
 import {receiptSeller,verifiedPurchase,discoverOffer,redeemPurchase} from '@nweta/policy-sdk/x402';
@@ -73,15 +73,30 @@ try{
   const resource='https://seller.example/report';
   const quotes=new Map(),uses=new Map(),bindings=new Map();
   const store={issue:(id,q)=>quotes.set(id,q),get:id=>quotes.get(id),bind(id,tx){if((uses.has(tx)&&uses.get(tx)!==id)||(bindings.has(id)&&bindings.get(id)!==tx))return false;uses.set(tx,id);bindings.set(id,tx);return true;}};
-  const seller=receiptSeller({resource,account,actor:agent,recipient:PAYOUT,price:'0.01',store,pin:()=>new TapeRpc(url).pin(),
+  const makeSeller=price=>receiptSeller({resource,account,actor:agent,recipient:PAYOUT,price,store,claimGraceMs:24*60*60*1000,pin:()=>new TapeRpc(url).pin(),
     authorize:()=>true,verify:verifiedPurchase(new TapeRpc(url),{confirmations:1}),serve:()=>JSON.stringify({report:'fork protected resource'}),
     verifyAttribution:({actor,message,signature})=>verifyMessage({address:actor,message,signature})});
+  let seller=makeSeller('0.01');
   const sellerFetch=async(u,init={})=>{if(u!==resource)throw Error('unexpected seller');return seller(new Request(resource,{method:init.method??'GET',headers:init.headers}));};
   const miner=setInterval(()=>rpc('anvil_mine',['0x1']).catch(()=>{}),400);
 
-  session=await startSigner(agentKey,{account,terms,rpcUrl:url,limits,dir,x402:{resource,fetcher:sellerFetch,confirmations:1}});
+  const x402={resource,fetcher:sellerFetch,confirmations:1,maxAmount:'0.02'};
+  session=await startSigner(agentKey,{account,terms,rpcUrl:url,limits,dir,x402});
   const client=connectSigner({file:session.sessionFile});
   check('session file is created and the client connects',existsSync(session.sessionFile)&&(await client.status()).active===true);
+  // Security hardening: exclusive session, verified file protection, operator-only operations.
+  await refuses('a second session in the same state directory is refused while the first is live',()=>startSigner(agentKey,{account,terms,rpcUrl:url,limits,dir}),/Another signer session/);
+  await refuses('file protection fails closed on a file it cannot restrict',async()=>protect(join(dir,'missing-file.json')),/Cannot protect/);
+  let aclOk=true;
+  if(process.platform==='win32'){const out=execFileSync('icacls',[session.operatorFile],{encoding:'utf8'});
+    const aces=out.split(/\r?\n/).map(l=>l.replace(session.operatorFile,'').trim()).filter(l=>/:\(/.test(l));
+    aclOk=aces.length===1&&aces[0].toLowerCase().endsWith('\\'+process.env.USERNAME.toLowerCase()+':(r,w,d)');}
+  check('session and operator files are restricted to the current user (ACL verified)',aclOk&&existsSync(session.operatorFile));
+  const agentOnly=connectSigner({file:session.sessionFile,operatorFile:join(dir,'not-given.json')});
+  await refuses('the agent credentials cannot stop the session',()=>agentOnly.stop(),/Operator credentials/);
+  {const s0=JSON.parse(readFileSync(session.sessionFile,'utf8'));
+   const r0=await fetch(`http://127.0.0.1:${s0.port}/revoke`,{method:'POST',headers:{Authorization:'Bearer '+s0.token},body:JSON.stringify({id:'revoke-by-agent'})});
+   check('the agent token is refused on operator-only routes (revoke)',r0.status===403);}
 
   await refuses('payment before acceptance is refused',()=>client.pay({amount:'0.03',id:'pay-before-accept'}),/not accepted/);
   const acc=await client.accept({id:'accept-0001'});
@@ -91,6 +106,13 @@ try{
   check('allowed payment 0.03 settles to the fixed payout with 4 decision proofs',p1.paid===true&&usdcOf(PAYOUT)-before===30000n&&p1.proofs===4&&p1.recipient.toLowerCase()===PAYOUT.toLowerCase(),JSON.stringify(p1));
   const again=await client.pay({amount:'0.03',id:'pay-0001-allowed'});
   check('duplicate request with the same idempotency key returns the first result, no second payment',again.transaction===p1.transaction&&usdcOf(PAYOUT)-before===30000n);
+  const signed=await rpc('eth_getTransactionByHash',[p1.transaction]);
+  check('signed transaction is type 2 with priority fee 1 wei, value 0, no access list',signed.type==='0x2'&&BigInt(signed.maxPriorityFeePerGas)===1n&&BigInt(signed.value)===0n&&(signed.accessList??[]).length===0);
+  const sub=readFileSync(session.journalFile,'utf8').trim().split('\n').map(l=>JSON.parse(l)).find(e=>e.event==='submitted'&&e.hash===p1.transaction);
+  const rc=await rpc('eth_getTransactionReceipt',[p1.transaction]);
+  const actual=BigInt(rc.gasUsed)*BigInt(rc.effectiveGasPrice)+BigInt(rc.l1Fee??0);
+  check('fee ceiling includes the oracle L1 and operator bounds, and the receipt cost is within it',sub.l1FeeBoundWei!==undefined&&sub.operatorFeeBoundWei!==undefined&&
+    BigInt(sub.maxCostWei)===BigInt(sub.gas)*BigInt(sub.maxFeePerGas)+BigInt(sub.l1FeeBoundWei)+BigInt(sub.operatorFeeBoundWei)&&BigInt(p1.gasCostWei)===actual&&actual<=BigInt(sub.maxCostWei),JSON.stringify(sub));
 
   // Raw HTTP attempts at arbitrary fields and operations.
   const s=JSON.parse((await import('node:fs')).readFileSync(session.sessionFile,'utf8'));
@@ -150,6 +172,8 @@ try{
   // Ambiguous broadcast: a proxy that forwards the raw transaction but loses the response, then one that drops it.
   const mode={value:'lose-response'};
   proxy=createServer(async(req,res)=>{let body='';for await(const c of req)body+=c;const m=JSON.parse(body);
+    if(mode.value==='oracle-fail'&&m.method==='eth_call'&&m.params[0]?.to?.toLowerCase()===FEE_ORACLE){
+      res.writeHead(200,{'content-type':'application/json'}).end(JSON.stringify({jsonrpc:'2.0',id:m.id,error:{code:-32000,message:'oracle unavailable'}}));return;}
     if(m.method==='eth_sendRawTransaction'){
       if(mode.value==='lose-response'){await rpc('eth_sendRawTransaction',m.params);}
       res.writeHead(502).end('bad gateway');return;}
@@ -162,15 +186,60 @@ try{
   const c2=connectSigner({file:session.sessionFile});
   const lost=await c2.pay({amount:'0.012',id:'pay-lost-response'});
   check('lost broadcast response: found by hash, receipt verified, not resent',lost.paid===true);
+  mode.value='oracle-fail';
+  const nOracle=await rpc('eth_getTransactionCount',[agent,'latest']);
+  await refuses('unbounded L1/operator fee (oracle unreadable): refused before signing',()=>c2.pay({amount:'0.0121',id:'pay-oracle-fail'}),/Cannot bound/);
+  check('nothing was broadcast when the fee could not be bounded',await rpc('eth_getTransactionCount',[agent,'latest'])===nOracle);
   mode.value='drop';
   await refuses('dropped broadcast: outcome unknown, session locks instead of retrying',()=>c2.pay({amount:'0.013',id:'pay-dropped-001'}),/unknown|locked/);
   await refuses('locked session refuses further payments',()=>c2.pay({amount:'0.01',id:'pay-after-lock'}),/locked/);
-  const jr=(await import('node:fs')).readFileSync(session.journalFile,'utf8').trim().split('\n').map(l=>JSON.parse(l));
+  const jr=readFileSync(session.journalFile,'utf8').trim().split('\n').map(l=>JSON.parse(l));
   const unknown=jr.findLast(e=>e.event==='unknown');
-  const res1=await resolveJournal({account,hash:unknown.hash,rpcUrl:url,dir,reason:'fork test: hash absent from node, nonce unchanged'});
-  check('operator resolution records that the dropped transaction was never mined',res1.mined===false);
-  session.resolve('operator checked');mode.value='lose-response';
-  session.stop('end proxy phase');
+  check('ambiguous payment is counted against the session at its full amount and gas ceiling',BigInt((await c2.status()).spentMicroUsdc)===12000n+13000n);
+  await refuses('offline resolution is refused while a session is live',()=>resolveJournal({account,hash:unknown.hash,rpcUrl:url,dir,reason:'fork test: should be refused'}),/Stop the running session/);
+  mode.value='lose-response';
+  const rec=await c2.reconcile();
+  check('operator reconcile verifies from chain state that the dropped transaction was never included, and unlocks',rec.locked===null&&rec.notes.some(n=>/never included/.test(n)),JSON.stringify(rec));
+  await c2.stop();await delay(200);
+  // Journal integrity: a tampered copy is refused at start.
+  const tdir=join(dir,'tampered');mkdirSync(tdir);
+  const lines=readFileSync(session.journalFile,'utf8').split('\n');lines[2]=lines[2].replace('"event":"','"event":"x');
+  writeFileSync(join(tdir,session.journalFile.split(/[\\/]/).pop()),lines.join('\n'));
+  await refuses('a tampered journal (hash chain broken) stops the session from starting',()=>startSigner(agentKey,{account,terms,rpcUrl:url,limits:limits2,dir:tdir}),/integrity/);
+
+  // ---- Durable x402: interruption at each point, restart, recover; never a second payment ----
+  const minerC=setInterval(()=>rpc('anvil_mine',['0x1']).catch(()=>{}),1000);
+  const points=['before-broadcast','after-broadcast','after-receipt','before-attribution','before-redemption','after-delivery'];
+  for(const [i,point] of points.entries()){
+    const price='0.0'+(101+i)+'0';seller=makeSeller(price);const micro=BigInt(Math.round(Number(price)*1e6));
+    let armed=true;
+    const crashing=await startSigner(agentKey,{account,terms,rpcUrl:url,limits:limits2,dir,x402,
+      _fault:async p=>{if(armed&&p===point){armed=false;throw Object.assign(Error('CRASH at '+p),{fault:true});}}});
+    const before=usdcOf(PAYOUT),n0=BigInt(cast('call',account,'agentNonce()(uint64)','--rpc-url',url));
+    const id='x402-crash-'+point;
+    let crashed=false;try{await connectSigner({file:crashing.sessionFile}).purchase({id});}catch(e){crashed=/CRASH/.test(e.message);}
+    crashing._crash(); // process "dies": no stop entry, session files left behind
+    const restarted=await startSigner(agentKey,{account,terms,rpcUrl:url,limits:limits2,dir,x402});
+    const rc2=connectSigner({file:restarted.sessionFile});
+    const done=await rc2.purchase({id});
+    const again2=await rc2.resume({id});
+    const paidOnce=usdcOf(PAYOUT)-before===micro&&BigInt(cast('call',account,'agentNonce()(uint64)','--rpc-url',url))-n0===1n;
+    check(`x402 interrupted ${point}: restart reconciles, redeems, delivers; exactly one payment`,crashed&&done.purchased&&/fork protected resource/.test(done.content)&&
+      again2.payment.transaction===done.payment.transaction&&paidOnce,JSON.stringify({crashed,startup:restarted.startup,paid:String(usdcOf(PAYOUT)-before)}));
+    if(i===points.length-1){
+      // Stop while a request is signing: the request finishes and journals, then the key is dropped.
+      const inflight=rc2.pay({amount:'0.0137',id:'pay-during-stop'});await delay(60);
+      const st=await rc2.stop();const done3=await inflight.then(v=>v,e=>({error:e.message}));
+      check('stop during an in-flight payment lets it finish and journal, then ends the session',st.stopped===true&&done3.paid===true&&!existsSync(restarted.sessionFile),JSON.stringify({st,done3}));
+    }else restarted.stop('next scenario');
+    await delay(150);
+  }
+  clearInterval(minerC);
+  {const s9=await startSigner(agentKey,{account,terms,rpcUrl:url,limits:limits2,dir,x402});
+   await refuses('resume never pays for a key that was never paid',()=>connectSigner({file:s9.sessionFile}).resume({id:'x402-never-started'}),/nothing to resume/);
+   const j9=readFileSync(s9.journalFile,'utf8');
+   check('journal holds no buyer token, attribution signature or key material',!/Bearer|signature|privateKey|0x[0-9a-f]{130}/i.test(j9));
+   s9.stop('end x402 phase');}
 
   // Expiry of the agreement window and revocation.
   session=await startSigner(agentKey,{account,terms,rpcUrl:url,limits:limits2,dir});
@@ -187,7 +256,7 @@ try{
   const h=handler(c3);
   const list=await h({jsonrpc:'2.0',id:1,method:'tools/list'});
   const names=list.result.tools.map(t=>t.name);
-  check('MCP exposes only status, accept, pay and the allowed x402 purchase',JSON.stringify(names)===JSON.stringify(['signer_status','accept_agreement','pay_agreement_recipient','buy_x402_resource']));
+  check('MCP exposes only status, accept, pay, the allowed x402 purchase and its resume (no stop, revoke or reconcile)',JSON.stringify(names)===JSON.stringify(['signer_status','accept_agreement','pay_agreement_recipient','buy_x402_resource','resume_x402_purchase']));
   const bad=await h({jsonrpc:'2.0',id:2,method:'tools/call',params:{name:'pay_agreement_recipient',arguments:{amount:'0.01',idempotencyKey:'mcp-extra-arg',recipient:PAYOUT}}});
   check('MCP refuses extra arguments such as recipient',bad.result.isError===true&&/unexpected arguments/.test(bad.result.content[0].text));
   const nosign=await h({jsonrpc:'2.0',id:3,method:'tools/call',params:{name:'sign_transaction',arguments:{}}});

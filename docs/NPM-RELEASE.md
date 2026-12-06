@@ -29,7 +29,9 @@ This is a new package. It does not change the published 0.1.0 packages.
 
 | Archive | Files | Size | SHA-256 |
 | --- | --- | --- | --- |
-| `nweta-signer-0.1.0.tgz` | 9 | 14,122 B | `0726129f5ebcab76efafeaf40c12910f16d426d82c8a5fd898a0be6ac37b5491` |
+| `nweta-signer-0.1.0.tgz` | 9 | 20,590 B | `adfb1e678ffb40e44615e53920a1d2446c526796a2f5cbc0f26f28ff78a1c843` |
+
+The earlier hash `0726129f…5491` is withdrawn and is no longer a basis for approval. The sources changed in the execution-gate corrections.
 
 - **Contents:** `index.mjs`, `daemon.mjs`, `client.mjs`, `mcp.mjs`, `cli.mjs` (bin `nweta-signer`), `types/index.d.mts`, README, LICENSE and package.json. Tests are excluded.
 - **Dependencies:** `@nweta/policy-sdk` 0.1.0 (published) and `viem` ^2.38.0.
@@ -40,16 +42,19 @@ This is a new package. It does not change the published 0.1.0 packages.
   - Before every signature it re-reads on-chain state and simulates the transaction. It enforces the agreement and session limits, then decodes its own signed transaction.
   - It journals every request. It serialises requests and supports idempotency keys. An ambiguous broadcast locks the session.
 - **Acceptance:**
-  - Fork test 38/38 (`docs/signer-fork-test.json`).
-  - Clean install from the tarball together with the published SDK: imports, bin, MCP `initialize` / `tools/list` / `tools/call`, and a strict NodeNext type-check all pass.
+  - Fork test 59/59 (`docs/signer-fork-test.json`). It covers fee bounds, signed-type checks, exclusive sessions, verified ACLs, operator-only routes, journal tampering, x402 interruption at six points with no repayment, and stop while busy.
+  - Clean install of the rebuilt tarball with the published SDK: 19 exports import, and the `mcp` bin lists exactly 5 tools.
   - Claude Code `claude mcp list` reports Connected.
 - **Publish after approval:**
 
   ```powershell
-  npm publish "$env:TEMP\nweta-pack3\nweta-signer-0.1.0.tgz" --access public
+  node scripts/build-packages.mjs
+cd packages/signer; npm pack --pack-destination "$env:TEMP\nweta-pack4"; cd ../..
+(Get-FileHash "$env:TEMP\nweta-pack4\nweta-signer-0.1.0.tgz").Hash   # must equal ADFB1E67…C843
+npm publish "$env:TEMP\nweta-pack4\nweta-signer-0.1.0.tgz" --access public
   ```
 
-  Rebuild first and compare the hash.
+  Publish only if the hash matches. After publication: `npm view @nweta/signer@0.1.0 dist`, then a clean `npm install @nweta/signer@0.1.0` and its MCP `tools/list`.
 
 Original approval note follows. Publication required the owner's explicit approval. Publisher: npm account `converts`, owner of the `@nweta` organisation (checked with
 `npm whoami` and `npm org ls nweta` on 2026-12-06). All four names returned 404, so they are available.

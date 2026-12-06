@@ -15,9 +15,15 @@
 #    descriptor verify(), and for the account its roles, terms and d8 binding;
 #  - the account row is a template and is refused until regenerated with owner roles.
 # The keystore password is typed by the owner at cast's own prompt.
-param([string]$Account = 'nweta-xlayer-mainnet', [string]$Record = 'docs/xlayer-stage-three.json')
+#
+# The record must be named explicitly, for example:
+#   powershell -File scripts/execute-stage-three.ps1 -Record docs/xlayer-stage-three-account.json
+# The template docs/xlayer-stage-three.json is refused.
+param([string]$Account = 'nweta-xlayer-mainnet', [Parameter(Mandatory = $true)][string]$Record)
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
+if ((Split-Path $Record -Leaf) -eq 'xlayer-stage-three.json') { throw 'Refusing the template record. Pass -Record docs/xlayer-stage-three-account.json' }
+if (-not (Test-Path $Record)) { throw "Record not found: $Record" }
 if ($env:NWETA_STAGE_RPC) { throw 'Unset NWETA_STAGE_RPC for mainnet execution' }
 node protocol/stage-three.mjs execute --record $Record --account $Account
 if ($LASTEXITCODE -ne 0) { throw 'Stage 3 stopped. Run: node protocol/stage-three.mjs reconcile' }

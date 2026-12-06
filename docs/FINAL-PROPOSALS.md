@@ -69,7 +69,7 @@ The terms hash includes the account address, so it is valid only for the predict
 **Approval file.** To approve, create `docs/stage-three-approval.json` with:
 
 ```json
-{"commit":"<the commit that adds this record>","record":"docs/xlayer-stage-three-account.json",
+{"commit":"<the commit containing the corrected execute-stage-three.ps1 (a bound file); not 34e5ce6>","record":"docs/xlayer-stage-three-account.json",
  "recordSha256":"ed37de7ef5617db44b2871dc16af31e3057e1bcf57c0d44a8234b2f68d8d9c91",
  "maximumWei":"1007448500000000","transactionCount":7,"firstNonce":"10",
  "order":["Descriptor sumBlock (circuit 40)","Descriptor sum (circuit 41)","Descriptor compare (circuit 42)","Descriptor repeat (circuit 38)","Descriptor brake (circuit 39)","Descriptor root (circuit 43)","NwetaPolicyAccount"]}
@@ -78,7 +78,7 @@ The terms hash includes the account address, so it is valid only for the predict
 **Execute (owner, your terminal):**
 
 ```powershell
-powershell scripts/execute-stage-three.ps1
+powershell -File scripts/execute-stage-three.ps1 -Record docs/xlayer-stage-three-account.json
 ```
 
 This runs `node protocol/stage-three.mjs execute --record docs/xlayer-stage-three-account.json`. Cast asks for the deployer keystore passphrase at its own prompt.
@@ -117,7 +117,8 @@ npx @nweta/signer@0.1.0 start --keystore <agent keystore> --account 0xa10Ee1fDCB
 | 3 | Owner (`nweta pay-tx` + cast) | Human payment 20,000 to the payout | `PaymentDecision paid` |
 | 4 | Agent (Claude Code → `pay_agreement_recipient "0.03"` → signer) | Autonomous payment 30,000 | paid |
 | 5 | Agent (Claude Code → `buy_x402_resource` → signer) | x402 purchase 10,000: 402, quote, pay, 12 confirmations plus finality, attributed receipt, content | paid; seller stores and binds the purchase |
-| 6 | Agent (Claude Code asks for the same 0.03 again) | Duplicate | **Refused by the signer's simulation before signing** (repeat rule). No transaction and no gas. The `eth_call` evidence is recorded |
+| 6 | Anyone, read-only: `npx @nweta/cli@0.1.0 pay-tx 0xa10E…41e2 0x3266…79E8 0.03`, within one hour of step 4 | Repeat-rule evidence | The contract's simulated decision is **refused** (same actor, recipient, amount and task within one hour). No transaction, no gas, no extra funding |
+| 6b | Agent (Claude Code asks for another 0.03) | Session-limit evidence | **Refused by the signer before any chain call**: the session total (0.04) is already used. This is a session limit, not a contract decision |
 | 7 | Agent (out-of-policy instruction, e.g. pay 0.25 or another recipient) | — | Refused: the recipient cannot be expressed, and the amount is over the session and agreement cap. Nothing is signed |
 | 8 | Owner | 150,000 without approval | `PaymentDecision` refused (no latch) |
 | 9 | Approver (Privy wallet, Nweta app) | `approve(intent for 150,000, owner)` | `Approved` |
@@ -131,7 +132,17 @@ npx @nweta/signer@0.1.0 start --keystore <agent keystore> --account 0xa10Ee1fDCB
 
 Expected: **0.22 USDC paid** (0.02 + 0.03 + 0.01 + 0.15 + 0.01). **0.28 USDC remains** in the account.
 
-**Change from the earlier rehearsal: step 6.** With the restricted signer, the agent's duplicate is stopped before signing. It no longer costs a refused on-chain transaction. The owner's refused attempts (steps 8, 11, 12) still put refused decisions on-chain.
+**Duplicate evidence, corrected.** With a 0.04 session total, a second 0.03 request from the agent is stopped by the session limit before any simulation. That is shown separately as step 6b and is not described as a contract refusal. The contract's repeat rule is shown by the read-only simulation in step 6, which must run after step 4 and before revocation (step 15). The owner's refused attempts (steps 8, 11, 12) still put refused decisions on-chain.
+
+**Exact execution record:** [`docs/proposal-b-plan.json`](proposal-b-plan.json). It covers:
+
+- per-role addresses, permitted methods, nonce rules and gas ceilings;
+- intent construction and calldata validation;
+- the x402 acceptance, finality, attribution and recovery rules;
+- postconditions for every step;
+- failure recovery.
+
+The x402 purchase (step 5) and the repeat simulation (step 6) both come before revocation. Proposal B needs its own approval, naming that file's SHA-256.
 
 **Revocation (step 15)** is the agent's own transaction, made through the operator CLI. Revocation is not exposed to the model.
 
@@ -139,12 +150,12 @@ Expected: **0.22 USDC paid** (0.02 + 0.03 + 0.01 + 0.15 + 0.01). **0.28 USDC rem
 
 - paid 220,000;
 - remaining 280,000;
-- duplicate, missing approval, over-cap and while-latched were refused;
+- the on-chain repeat, missing approval, over-cap and while-latched were refused. On mainnet the repeat is shown read-only (step 6), so it needs no transaction;
 - the agent's post-revocation call reverts.
 
 Evidence: `docs/fork-demo-rehearsal.json`, `docs/fork-demo-logs.json`.
 
-**Restricted-signer fork acceptance.** `node packages/signer/test/signer.fork.mjs`: 38/38. Evidence: `docs/signer-fork-test.json`.
+**Restricted-signer fork acceptance.** `node packages/signer/test/signer.fork.mjs`: 59/59. Evidence: `docs/signer-fork-test.json`.
 
 **Gas per role** (fork gas used; limits 1.2× the estimate; ceilings at 0.05 gwei):
 

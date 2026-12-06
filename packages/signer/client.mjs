@@ -1,15 +1,26 @@
 // Client for a running Nweta signer session. It can only ask; the session decides.
+// Agent operations use the agent token in signer-session.json. Operator operations (stop, revoke,
+// reconcile) need the operator token in signer-operator.json, which agent tools are never given.
 import {readFileSync,existsSync} from 'node:fs';
+import {dirname,join} from 'node:path';
 import {randomUUID} from 'node:crypto';
+import {request} from 'node:http';
 import {sessionPath} from './daemon.mjs';
 
-export function connectSigner({file=sessionPath()}={}){
-  async function call(method,path,body){
-    if(!existsSync(file))throw Error('No signer session is running. The operator starts one with: npx @nweta/signer start …');
-    const s=JSON.parse(readFileSync(file,'utf8'));
-    const r=await fetch(`http://127.0.0.1:${s.port}${path}`,{method,headers:{Authorization:'Bearer '+s.token,'Content-Type':'application/json'},
-      body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(15*60*1000)});
-    const j=await r.json();if(!r.ok)throw Error(j.error??('Signer refused ('+r.status+')'));return j;
+export function connectSigner({file=sessionPath(),operatorFile=join(dirname(file),'signer-operator.json')}={}){
+  async function call(method,path,body,which=file){
+    if(!existsSync(which))throw Error(which===file?'No signer session is running. The operator starts one with: npx @nweta/signer start …':'Operator credentials are not available to this process');
+    const s=JSON.parse(readFileSync(which,'utf8'));
+    // node:http rather than fetch: a purchase waits for finality, which can exceed fetch's 300 s header timeout.
+    const data=body?JSON.stringify(body):undefined;
+    const {status,text}=await new Promise((resolve,reject)=>{
+      const req=request({host:'127.0.0.1',port:s.port,path,method,timeout:15*60*1000,
+        headers:{Authorization:'Bearer '+s.token,'Content-Type':'application/json',...(data?{'Content-Length':Buffer.byteLength(data)}:{})}},res=>{
+        let t='';res.setEncoding('utf8');res.on('data',c=>t+=c);res.on('end',()=>resolve({status:res.statusCode,text:t}));});
+      req.on('timeout',()=>req.destroy(Error('Signer request timed out')));req.on('error',reject);
+      if(data)req.write(data);req.end();
+    });
+    const j=JSON.parse(text);if(status<200||status>=300)throw Error(j.error??('Signer refused ('+status+')'));return j;
   }
   const key=id=>id??('req-'+randomUUID());
   return {
@@ -18,9 +29,14 @@ export function connectSigner({file=sessionPath()}={}){
     pay:({amount,id})=>call('POST','/pay',{amount:String(amount),id:key(id)}),
     accept:({id}={})=>call('POST','/accept',{id:key(id)}),
     purchase:({id}={})=>call('POST','/x402',{id:key(id)}),
-    /** Operator use: revoke the agent's authority on the pinned agreement. */
-    revoke:({id}={})=>call('POST','/revoke',{id:key(id)}),
-    stop:()=>call('POST','/stop'),
+    /** Redeem an already-paid x402 purchase again. Never pays. */
+    resume:({id})=>call('POST','/x402/resume',{id}),
+    /** Operator: revoke the agent's authority on the pinned agreement. */
+    revoke:({id}={})=>call('POST','/revoke',{id:key(id)},operatorFile),
+    /** Operator: reconcile unresolved broadcasts from chain state. */
+    reconcile:()=>call('POST','/reconcile',undefined,operatorFile),
+    /** Operator: stop the session. A request in progress finishes first. */
+    stop:()=>call('POST','/stop',undefined,operatorFile),
   };
 }
 

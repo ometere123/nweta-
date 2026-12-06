@@ -1,7 +1,7 @@
 {
   "evidence": "isolated Anvil fork of X Layer; disposable agent key; impersonated deployer and owner",
-  "at": "2026-12-06T17:18:01.795Z",
-  "passed": 38,
+  "at": "2026-12-06T18:55:33.135Z",
+  "passed": 59,
   "failed": 0,
   "results": [
     {
@@ -29,6 +29,26 @@
       "ok": true
     },
     {
+      "name": "a second session in the same state directory is refused while the first is live",
+      "ok": true
+    },
+    {
+      "name": "file protection fails closed on a file it cannot restrict",
+      "ok": true
+    },
+    {
+      "name": "session and operator files are restricted to the current user (ACL verified)",
+      "ok": true
+    },
+    {
+      "name": "the agent credentials cannot stop the session",
+      "ok": true
+    },
+    {
+      "name": "the agent token is refused on operator-only routes (revoke)",
+      "ok": true
+    },
+    {
       "name": "payment before acceptance is refused",
       "ok": true
     },
@@ -42,6 +62,14 @@
     },
     {
       "name": "duplicate request with the same idempotency key returns the first result, no second payment",
+      "ok": true
+    },
+    {
+      "name": "signed transaction is type 2 with priority fee 1 wei, value 0, no access list",
+      "ok": true
+    },
+    {
+      "name": "fee ceiling includes the oracle L1 and operator bounds, and the receipt cost is within it",
       "ok": true
     },
     {
@@ -109,6 +137,14 @@
       "ok": true
     },
     {
+      "name": "unbounded L1/operator fee (oracle unreadable): refused before signing",
+      "ok": true
+    },
+    {
+      "name": "nothing was broadcast when the fee could not be bounded",
+      "ok": true
+    },
+    {
       "name": "dropped broadcast: outcome unknown, session locks instead of retrying",
       "ok": true
     },
@@ -117,7 +153,55 @@
       "ok": true
     },
     {
-      "name": "operator resolution records that the dropped transaction was never mined",
+      "name": "ambiguous payment is counted against the session at its full amount and gas ceiling",
+      "ok": true
+    },
+    {
+      "name": "offline resolution is refused while a session is live",
+      "ok": true
+    },
+    {
+      "name": "operator reconcile verifies from chain state that the dropped transaction was never included, and unlocks",
+      "ok": true
+    },
+    {
+      "name": "a tampered journal (hash chain broken) stops the session from starting",
+      "ok": true
+    },
+    {
+      "name": "x402 interrupted before-broadcast: restart reconciles, redeems, delivers; exactly one payment",
+      "ok": true
+    },
+    {
+      "name": "x402 interrupted after-broadcast: restart reconciles, redeems, delivers; exactly one payment",
+      "ok": true
+    },
+    {
+      "name": "x402 interrupted after-receipt: restart reconciles, redeems, delivers; exactly one payment",
+      "ok": true
+    },
+    {
+      "name": "x402 interrupted before-attribution: restart reconciles, redeems, delivers; exactly one payment",
+      "ok": true
+    },
+    {
+      "name": "x402 interrupted before-redemption: restart reconciles, redeems, delivers; exactly one payment",
+      "ok": true
+    },
+    {
+      "name": "x402 interrupted after-delivery: restart reconciles, redeems, delivers; exactly one payment",
+      "ok": true
+    },
+    {
+      "name": "stop during an in-flight payment lets it finish and journal, then ends the session",
+      "ok": true
+    },
+    {
+      "name": "resume never pays for a key that was never paid",
+      "ok": true
+    },
+    {
+      "name": "journal holds no buyer token, attribution signature or key material",
       "ok": true
     },
     {
@@ -133,7 +217,7 @@
       "ok": true
     },
     {
-      "name": "MCP exposes only status, accept, pay and the allowed x402 purchase",
+      "name": "MCP exposes only status, accept, pay, the allowed x402 purchase and its resume (no stop, revoke or reconcile)",
       "ok": true
     },
     {

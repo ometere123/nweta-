@@ -2,6 +2,29 @@
 
 ## Current checkpoint
 
+### Execution gate corrections (2026-12-06)
+
+- **Proposal A command:** `powershell -File scripts/execute-stage-three.ps1 -Record docs/xlayer-stage-three-account.json`. The script now requires `-Record` and refuses the template. The script is a bound file, so the approval must name the commit that contains this change, not 34e5ce6.
+- **Proposal A read-only mainnet preflight:** passed.
+  - Record SHA-256 is `ed37de7e…9c91`, unchanged.
+  - Deployer nonce latest and pending are both 10.
+  - Balance is 0.002595550766993536 OKB.
+  - Base fee is 0.02 gwei.
+  - The first step's estimate is 1,918,016.
+  - Remaining maximum is 0.0010074485 OKB.
+  - Oracle fees, attestation, circuits and creation data were all checked by `preflight`.
+- **Signer hardening:**
+  - fee bounds from the oracle (fail closed), and receipt cost that includes L1 and operator fees;
+  - a type and priority-fee check on the signed transaction;
+  - canonical-receipt checks;
+  - a hash-chained journal;
+  - exclusive session files with a verified ACL;
+  - separate agent and operator tokens;
+  - verified reconciliation on restart;
+  - durable x402 with `resume`;
+  - safe stop while busy.
+- **Proposal B exact record:** `docs/proposal-b-plan.json`. Duplicate evidence is corrected: a read-only repeat simulation, with the session limit shown separately.
+
 ### Final proposals, restricted signer and agent connection (2026-12-06)
 
 - **Participants are final** (checked read-only):

@@ -15,7 +15,7 @@ demonstration uses builder-controlled wallets and funds only. The legacy vault s
 
 ## 1. Stage 3 deployment (approval A)
 
-`powershell scripts/execute-stage-three.ps1` with the approved record: six descriptors (nonces
+`powershell -File scripts/execute-stage-three.ps1 -Record docs/xlayer-stage-three-account.json` with the approved record: six descriptors (nonces
 10–15) and the account (nonce 16) from deployer `0x13f0a2d6D9f5fE9beC60CedF53D2a020Da3A3710`.
 The executor checks the frozen bytecode, circuits 38–43, attestations, zero value, gas and fee
 ceilings, predicted versus actual addresses, `verify()`, account roles, USDC asset, descriptor

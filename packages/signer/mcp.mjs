@@ -15,9 +15,12 @@ const tools=[
     inputSchema:{type:'object',properties:{amount:{type:'string',pattern:'^[0-9]+(\\.[0-9]{1,6})?$'},idempotencyKey:{type:'string',minLength:8,maxLength:80}},required:['amount','idempotencyKey'],additionalProperties:false}},
   {name:'buy_x402_resource',description:'Buy the one x402 resource the operator allowed for this session: discover the 402 offer, check its exact price and recipient, pay through the agreement, wait for finality, sign only the matching receipt attribution, and return the protected content.',
     inputSchema:{type:'object',properties:{idempotencyKey:{type:'string',minLength:8,maxLength:80}},required:['idempotencyKey'],additionalProperties:false}},
+  {name:'resume_x402_purchase',description:'Resume an x402 purchase that was already paid with this idempotencyKey (for example after an interruption): redeem the existing payment and return the content. It never pays.',
+    inputSchema:{type:'object',properties:{idempotencyKey:{type:'string',minLength:8,maxLength:80}},required:['idempotencyKey'],additionalProperties:false}},
 ];
 
-export function handler(client=connectSigner()){
+// The MCP client is given no operator credentials: stop, revoke and reconcile stay with the operator.
+export function handler(client=connectSigner({operatorFile:''})){
   return async function handle(msg){
     const {id,method,params}=msg;
     if(method==='initialize'){
@@ -44,6 +47,7 @@ export function handler(client=connectSigner()){
           return text(await client.pay({amount:a.amount,id:a.idempotencyKey}));
         }
         if(name==='buy_x402_resource')return text(await client.purchase({id:a.idempotencyKey}));
+        if(name==='resume_x402_purchase')return text(await client.resume({id:a.idempotencyKey}));
       }catch(e){return {jsonrpc:'2.0',id,result:{isError:true,content:[{type:'text',text:'Refused: '+e.message}]}};}
     }
     return {jsonrpc:'2.0',id,error:{code:-32601,message:'Method not found'}};

@@ -136,7 +136,7 @@ export function AgentConnect(){
       <input id="tx" value={tx} onChange={e=>setTx(e.target.value)} placeholder="0x…" className="mono" autoComplete="off" spellCheck={false}/>
       {/^0x[0-9a-fA-F]{64}$/.test(tx)&&<pre tabIndex={0}><code>{`npx @nweta/cli@0.1.0 verify ${tx} ${isAddr(account)?account:"<account>"}`}</code></pre>}
       <p><a href="/proof">Open Nweta Proof</a> to see indexed decisions for official accounts.</p>
-      <p><small>x402: start the session with <code>--x402-resource {X402}</code> and a protected buyer-token file; the agent then calls <code>buy_x402_resource</code>.</small></p>
+      <p><small>x402: start the session with <code>--x402-resource {X402}</code> and a protected buyer-token file; the agent then calls <code>buy_x402_resource</code>. After an interruption, <code>resume_x402_purchase</code> with the same key redeems the existing payment and never pays again.</small></p>
     </section>
   </div>;
 }
