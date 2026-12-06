@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-06 — Proposal B on mainnet
+
+- **The controlled demonstration ran in full:**
+  - the owner funded the agreement;
+  - the agent, driven by Claude Code, accepted it, paid 0.03 and bought one x402 resource, redeemed after finality;
+  - the session refused requests outside its limits;
+  - on chain, a payment without approval was refused, the approver approved one exact payment through Privy, and it was then paid;
+  - an over-cap payment latched the brake, a payment was refused while latched, the brake was reset and a payment followed;
+  - the agent revoked its authority.
+- **Results:** 0.22 USDC paid, 0.28 retained. All 8 decisions replay correctly.
+- **Shutdown:** spending capabilities are switched off again.
+- **Fix:** the hosted x402 storage fetch now works on Workers (`redirect: 'manual'`).
+- **Release:** `@nweta/signer@0.1.0` is published and its integrity verified.
+
 ## 2026-12-06 — Proposal A on mainnet; Supabase Cron indexer
 
 - **Proposal A:** all 7 transactions are confirmed. The NwetaPolicyAccount is at `0xa10E…41e2`, block 77819788. Gas spent: 0.000335829356791467 OKB.

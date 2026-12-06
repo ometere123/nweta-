@@ -366,3 +366,72 @@ Network conditions: base fee 0.02 gwei, chain time 1796595218, which is inside t
 
 - The registry tarball's SHA-256 is `adfb1e678ffb40e44615e53920a1d2446c526796a2f5cbc0f26f28ff78a1c843`, identical to the reviewed archive.
 - shasum `8bae4752707ae1cb679d1b8588aef6a4418cab17`; `latest` resolves to 0.1.0.
+
+## Proposal B executed and verified (2026-12-06)
+
+All 13 approved transactions were confirmed on X Layer (196), and the three read-only checks behaved as recorded. Every transaction paid an effective gas price of 20,000,001 wei, with no L1 or operator fee.
+
+| Step | Actor | Action | Transaction | Block | Result | Fee (wei) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | owner | fund the account with 0.50 USDC | `0x146e140d1852c4c5f145846933199d7541fb1edf8fda59de097ccdb8b9beb827` | 77827484 | account holds 500,000 | 1,243,180,062,159 |
+| 2 | agent (Claude Code → signer) | `accept(terms)` | `0xe848731d32e37384798de920582d524ab14afc54ba046b4140caf48e09683b6c` | 77828357 | accepted | 932,580,046,629 |
+| 3 | owner | pay 0.02 | `0x17a6753b463ad0b1cec6612acbfd825c0b19b407c5c79dc6b5cc27dcc348757b` | 77828443 | paid, 4 proofs | 123,553,826,177,691 |
+| 4 | agent (Claude Code → signer) | pay 0.03 | `0xe5e1d24311869fa1dc8ad46b5fa92e1f418fc74b40eef61112315b1217ee2abb` | 77828492 | paid, 4 proofs | 122,521,806,126,090 |
+| 5 | agent (Claude Code → signer) | x402 purchase, 0.01 | `0x280c515276912832a8a31ee79ae7c0cb3216b30f6524b6d769a40058d66b18c5` | 77829063 | paid, 4 proofs; redeemed after finality | 122,648,726,132,436 |
+| 6 | read-only | repeat 0.03 by the agent (`pay-tx`), at 23:08 UTC | — | 77829516 | `paidIfExecuted: false` | 0 |
+| 7 | agent | a further 0.03 | — | — | signer refused: session total limit | 0 |
+| 8 | agent | redirect 0.25 to another address | — | — | no recipient field; refused: per-payment limit | 0 |
+| 9 | owner | 0.15 without approval | `0x5c226b940435ffe3df50947c14aaef8f7d42817917facd372a5fa8b475144c91` | 77829814 | refused on chain, 4 proofs | 122,118,686,105,934 |
+| 10 | approver (Privy embedded wallet in the app) | `approve(exact intent, owner)` | `0xe4504f36fd13159baed523b387a56b2816a72ea47e8d85099041fe3e3a403752` | 77830264 | `Approved` digest `0x1eabea9d…354b` | 1,126,380,056,319 |
+| 11 | owner | the approved 0.15 | `0xb38c56a702adbe778dc34cba997c9b343f1290fc7226ea8b649bb3a4feed4ced` | 77830310 | paid, 4 proofs | 123,079,406,153,970 |
+| 12 | owner | 0.21 over the cap | `0xdd8fda38429408ad5118cede4966d691d81acea3d14e8fd7aa953d0f36e0d350` | 77830454 | refused; brake latched | 122,061,666,103,083 |
+| 13 | owner | 0.01 while latched | `0x969909c1f8a3eb16ae2b77c5f315ffdb6b8c51a8468acb78af2fa22cc09e4c04` | 77830478 | refused | 122,012,986,100,649 |
+| 14 | owner | `resetBrake()` | `0x23543b7f64b0b2a43da3bfe50029f81a680559b7dac9f5c76fc23d93651b3843` | 77830497 | brake released | 923,200,046,160 |
+| 15 | owner | 0.01 after the reset | `0xe44ca657e34d9a41ca03eb25cb1721fce69bb0d24adc998623b72711bd7650b0` | 77830522 | paid, 4 proofs | 122,910,746,145,537 |
+| 16 | agent (operator `nweta-signer revoke`) | `revoke()` | `0xd31a6012b819a05ef9a6264a5390474cc2684c7a2d14022c4ecb7ed7bec473ec` | 77830575 | revoked | 608,020,030,401 |
+| 17 | read-only | an agent payment after revocation (`eth_call`) | — | — | reverts with `0x82b42900` | 0 |
+
+**Fees**
+
+| Role | Spent (wei) | Ceiling (wei) |
+| --- | --- | --- |
+| Owner | 737,903,696,895,183 | 2,240,265,450,000,000 |
+| Agent | 246,711,132,335,556 | 746,599,400,000,000 |
+| Approver | 1,126,380,056,319 | 3,357,550,000,000 |
+| **Total** | **985,741,209,287,058 (0.000985741 OKB)** | **2,990,222,400,000,000 (33 % used)** |
+
+**Final state**
+
+- **Agreement:** accepted, **revoked**, not closed. Both brakes released; the agent spent 40,000.
+- **USDC:** the payout holds **220,000** micro-USDC and the account **280,000**, exactly as expected.
+- **Owner:** 0.002021817713306886 OKB, 86,132 micro-USDC, nonce 25.
+- **Agent:** 0.000753288867664444 OKB, nonce 4.
+- **Approver:** 0.000998873619943681 OKB, nonce 1.
+
+**Replay.** `npx @nweta/cli@0.1.0 verify` on all 8 decision transactions gave 32 of 32 circuit replays matching, with descriptors 41, 41, 42 and 43 on processor `0x57F3…a355` (`docs/proposal-b-agent/replay-summary.txt`).
+
+**Public indexer.** `/v1/proof/decisions` lists all 12 events: accepted, 8 decisions, approved, brakeReset and revoked. They came in through Supabase Cron, and the checkpoint is 35 blocks behind the head.
+
+**Agent evidence.** `docs/proposal-b-agent/*.jsonl` holds the Claude Code stream-json transcripts from model `claude-sonnet-5` on the owner's Claude plan, with no API key. The agent ran in an isolated folder whose only tools were the five `@nweta/signer` MCP tools; shell and file tools were disabled. No credentials appear in the transcripts.
+
+**x402.**
+
+- **Discovery:** 402 with `PAYMENT-REQUIRED`: scheme `nweta-receipt`, 10,000 micro-USDC to the payout, a challenge, and a 300 s payment window.
+- **Payment and finality:** one payment. Redemption was refused until the payment block was finalized: the seller requires finality, and X Layer's finalized head ran roughly 1,300–1,900 blocks behind.
+- **Redemption:** `resume_x402_purchase` with the same key redeemed it. It returned the same transaction with `recovered: true`, and the content was delivered.
+- **Payment count:** the signer journal shows exactly one x402 payment.
+- **Production fix:** the hosted seller's first production call returned 503 because Workers reject `fetch(..., {redirect: 'error'})`. The fix is `redirect: 'manual'` with non-2xx responses refused. It was deployed before any payment.
+
+**Deviations, all within the approved ceilings**
+
+- Owner gas is `min(1.2 × estimate, step limit)` with at least 10 % headroom (accepted by the owner).
+- The first agent attempt for step 2 signed nothing, because the MCP server failed to start through `npx`. The server is now run from the registry-installed package.
+
+**Shutdown (after step 17)**
+
+- The signer session was stopped.
+- Worker `LIVE_ENABLED` and `X402_ENABLED` are false, and `/health` shows settlement and x402 disabled.
+- `/v1/x402/report` returns 404.
+- Vercel `NEXT_PUBLIC_LIVE_ENABLED` is false.
+- The site describes the agreement as a revoked, closed record.
+- The Worker secret `X402_BUYER_TOKEN` and the local token file remain but are unused while x402 is disabled.
