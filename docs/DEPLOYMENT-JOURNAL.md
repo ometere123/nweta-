@@ -228,3 +228,11 @@ The owner approved Proposal A in chat.
 - **Approval file:** `docs/stage-three-approval.json`. `checkApproval` passes against it.
 - **Command, run by the owner:** `powershell -File scripts/execute-stage-three.ps1 -Record docs/xlayer-stage-three-account.json`. The owner types the passphrase at cast's prompt.
 - **Not authorized by this approval:** Proposal B, wallet funding, USDC transfers, npm publication, paid model usage, DeWEB and submission.
+
+### Proposal A attempt 1 stopped before signing (2026-12-06)
+
+- **What happened:** cast 1.7.1 rejected `--account` after `--create`, because `--create` treats every later argument as constructor input. cast exited during argument parsing and never opened the keystore. Nothing was signed or broadcast.
+- **Chain check:** deployer nonce 10 on both latest and pending at rpc.xlayer.tech, so nothing is waiting in the mempool either.
+- **Journal:** the executor journaled the attempt as `unknown` and stopped. It was resolved with `stage-three.mjs resolve --nonce 10` after the chain check.
+- **Fix:** `protocol/stage-three.mjs` `sign()` now puts every option before `--create <bytecode>`. A dry parse with a nonexistent keystore gets past argument parsing.
+- **Approval:** `stage-three.mjs` is a bound file, so the approval for `decb9c1` no longer matches. Execution needs the owner's approval of the commit that contains this fix. Every other value is unchanged.

@@ -239,9 +239,10 @@ async function waitReceipt(chain,hash,local){
 }
 async function sign(chain,u,{local,account}){
   if(local)return chain.r('eth_sendTransaction',[{from:OWNER,data:u.data,value:u.value,nonce:u.nonce,gas:u.gas,maxFeePerGas:u.maxFeePerGas,maxPriorityFeePerGas:u.maxPriorityFeePerGas}]);
-  const out=spawnSync('cast',['send','--create',u.data,'--account',account,'--from',OWNER,'--chain','196','--rpc-url',chain.rpc.url,
+  // cast's --create takes trailing constructor arguments, so every option must come before it.
+  const out=spawnSync('cast',['send','--account',account,'--from',OWNER,'--chain','196','--rpc-url',chain.rpc.url,
     '--nonce',String(BigInt(u.nonce)),'--gas-limit',String(BigInt(u.gas)),'--gas-price',String(BigInt(u.maxFeePerGas)),
-    '--priority-gas-price',String(BigInt(u.maxPriorityFeePerGas)),'--async'],{stdio:['inherit','pipe','inherit'],encoding:'utf8'});
+    '--priority-gas-price',String(BigInt(u.maxPriorityFeePerGas)),'--async','--create',u.data],{stdio:['inherit','pipe','inherit'],encoding:'utf8'});
   const found=[...new Set(String(out.stdout??'').match(/0x[0-9a-fA-F]{64}/g)??[])];
   return found.length===1?found[0]:{unknown:true,status:out.status};
 }
