@@ -40,8 +40,11 @@ await nweta.verifyDecision({descriptor, input, prior, next, output, blockNumber}
 node protocol/cli.mjs simulate C12 '{"used":90,"amount":10,"allowance":100,"delegated":1}'
 node protocol/cli.mjs compile R02 manifest.json   # composition from verified child IDs`}</code></pre>
 
-    <h2 id="mcp">MCP server for agents <Status kind="simulation">Local</Status></h2>
-    <p>A stdio MCP server lets an agent list policies and simulate them. It can’t authorise or send payments. Add it to any MCP client:</p>
+    <h2 id="mcp">MCP server for agents <Status kind="live">Hosted</Status></h2>
+    <p>A hosted, read-only MCP server (Streamable HTTP) lets any agent discover policies, evaluate the registered circuits on mainnet, and check a payment intent against an agreement’s exact rules before its own signer acts. It holds no keys and can’t move funds. Connect from Claude Code:</p>
+    <pre tabIndex={0}><code>{`claude mcp add --transport http nweta https://nweta-api.delealufejoel.workers.dev/mcp`}</code></pre>
+    <p>Tools: <code>list_policies</code>, <code>list_registered_circuits</code>, <code>simulate_policy</code>, <code>evaluate_registered_circuit</code>, <code>check_payment_intent</code>, <code>inspect_agreement</code>. A runnable headless agent is in <code>examples/agent-guarded-payment.mjs</code>.</p>
+    <p>A local stdio server lets an agent list policies and simulate them. It can’t authorise or send payments. Add it to any MCP client:</p>
     <pre tabIndex={0}><code>{`{
   "mcpServers": {
     "nweta": { "command": "node", "args": ["/path/to/nweta/protocol/mcp.mjs"] }

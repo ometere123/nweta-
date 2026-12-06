@@ -11,6 +11,7 @@ import { runIndexer } from "./indexer";
 import { circuits, DEPLOYER, evaluateCircuit, PROCESSOR } from "./circuits";
 import type { Context, Env } from "./env";
 import { takeToken, type LimiterNamespace } from "./limiter";
+import { handleMcp } from "./mcp";
 export { RateLimiter } from "./limiter";
 import { createHostedSeller } from "../../protocol/x402-hosted.mjs";
 import { verifyMessage } from "viem";
@@ -539,7 +540,16 @@ app.post("/v1/circuits/:id/evaluate", async (c) => {
   }
 });
 
-app.post("/v1/tapeout/evaluate", auth, async (c) => {
+// Remote MCP endpoint (Streamable HTTP, stateless). Read-only tools only.
+app.post("/mcp", async (c) => {
+  await rateLimit(c, "mcp", 60, 60_000);
+  const r = await handleMcp(c.env, await c.req.text(), c.req.header("MCP-Protocol-Version"));
+  if (r.status === 202) return c.body(null, 202);
+  return c.json(r.body as object, r.status as 200);
+});
+app.on(["GET", "DELETE"], "/mcp", (c) => c.json({ error: "This MCP server is stateless: POST JSON-RPC only" }, 405, { Allow: "POST" }));
+
+app.post("/v1/tapeout/evaluate", auth,async (c) => {
   const payload = await json(c, z.object({ bits: z.array(z.boolean()).length(4) }).strict());
   return c.json(await evaluate(c.env, payload.bits));
 });

@@ -2,6 +2,17 @@
 
 ## Current checkpoint
 
+### Final-completion pass, part 1 (2026-12-06)
+
+- **Read-only checks:** the deployer nonce is still 10, its balance is 0.002595550766993536 OKB and it holds 0 USDC. Production `/health` still reports authentication, database, transcription, settlement and x402 as false. Owner Supabase and Privy configuration has not reached production.
+- **Local secret files:** `backend/.dev.vars` and `frontend/.env.local` exist. Per owner policy their contents were not read, and production does not inherit them.
+- **Hosted MCP:** live at `POST https://nweta-api.delealufejoel.workers.dev/mcp` (Streamable HTTP, stateless, read-only, rate limited). It has six tools, including mainnet evaluation and `check_payment_intent`, which mirrors `NwetaPolicyAccount.execute`. Verified with real JSON-RPC calls: circuit 39 at block 77,784,086 returned output 0x00 with next state 0x01. Tests are in `backend/test/mcp.test.ts`; the backend passes 22/22.
+- **Agent example:** `examples/agent-guarded-payment.mjs` is a headless agent with no keys. It passed against production with 1 paid and 2 refused intents.
+- **SDK:** `nweta-policy-sdk` and `nweta-mcp` are both available on npm. A pack copy was installed into a clean project and the CLI, catalog, SDK and x402 exports loaded. Publishing needs an owner npm login and approval. `"private": true` stays as the gate until then.
+- **Wallet allocation and minimal budget:** [WALLET-ALLOCATION.md](WALLET-ALLOCATION.md), derived from the constructor and guardian rules. It needs three new addresses (approver via Privy, agent signer, payout recipient), 0.50 USDC, and 0.001 OKB each for the agent and approver. The recovery lifecycle runs on a fork only.
+- **Imagery:** there is no authorized generator here, so [IMAGE-BRIEF.md](IMAGE-BRIEF.md) holds the brief. The Unsplash images and their credits remain.
+- **Still open:** Library detail pages; the Proof indexer, which needs Stage 3 contracts to index; Privy and Supabase verification (owner); OpenAI Agents and LangGraph examples (need a metered model key); Stage 3 calldata with real roles; landing rebalancing once the originals exist; DeWEB (last).
+
 ### Hosting and public delivery (2026-12-06)
 
 - The frontend is live at https://nweta.vercel.app and the API at https://nweta-api.delealufejoel.workers.dev, both on free plans with settlement disabled. See [HOSTING.md](HOSTING.md).
