@@ -1,0 +1,60 @@
+{
+  "transactionHash": "0xe44ca657e34d9a41ca03eb25cb1721fce69bb0d24adc998623b72711bd7650b0",
+  "account": "0xa10ee1fdcb412e5e5b65c79644a1faa248e741e2",
+  "actor": "0x13f0a2d6d9f5fe9bec60cedf53d2a020da3a3710",
+  "recipient": "0xfd69a5d0b8330dc86e266304b3d1abe3f57b9d09",
+  "block": "0x4a3997a",
+  "blockHash": "0x093ef3eee4ab05ea6436753367ad79d6393901bacdf62475f24167169bb44045",
+  "terms": "0x801c7ab001eb46740b5c07eab48c25f536131221ca3b20ea79618f4847f8901c",
+  "digest": "0x876b8e99c4686a56327bacbc127ae552b3aac0d5daccaa7660568af8d0e9dfa7",
+  "amountBaseUnits": "10000",
+  "paid": true,
+  "circuits": [
+    {
+      "descriptor": "0x5a714d909521555e2ee5def06f047419bcba032a",
+      "processor": "0x57f319cf056f72f48cf1dbb670f2a3db007aa355",
+      "circuitId": "41",
+      "netlistFingerprint": "0x2d2e25a7835cfd13987267c89310cad244b4aa86280cd245bddd610bf6a62d2c",
+      "input": "0x503403001027000040420f00",
+      "prior": "0x",
+      "next": "0x",
+      "output": "0x01",
+      "matches": true
+    },
+    {
+      "descriptor": "0x5a714d909521555e2ee5def06f047419bcba032a",
+      "processor": "0x57f319cf056f72f48cf1dbb670f2a3db007aa355",
+      "circuitId": "41",
+      "netlistFingerprint": "0x2d2e25a7835cfd13987267c89310cad244b4aa86280cd245bddd610bf6a62d2c",
+      "input": "0xa086010010270000d06c0400",
+      "prior": "0x",
+      "next": "0x",
+      "output": "0x01",
+      "matches": true
+    },
+    {
+      "descriptor": "0x3a8dd616d98fa39b178703b6201c3bfff264057f",
+      "processor": "0x57f319cf056f72f48cf1dbb670f2a3db007aa355",
+      "circuitId": "42",
+      "netlistFingerprint": "0x695e451bb4772c21e419fb999bd772c2d4dfdcdc1ab0e9cea014e0b11b421f6a",
+      "input": "0x10270000a0860100",
+      "prior": "0x",
+      "next": "0x",
+      "output": "0x01",
+      "matches": true
+    },
+    {
+      "descriptor": "0x27493d5ccb8de2151e8ae6b4d1233f691d633127",
+      "processor": "0x57f319cf056f72f48cf1dbb670f2a3db007aa355",
+      "circuitId": "43",
+      "netlistFingerprint": "0x0d06cca8a274e112e1da506752a5a390fc9d00886a241b7ed751a2b052d4c5e6",
+      "input": "0x0000000010270000ffffffff0dde2bd600000000feffffff01",
+      "prior": "0x00",
+      "next": "0x00",
+      "output": "0x03",
+      "matches": true
+    }
+  ],
+  "allMatch": true,
+  "scope": "Block-end RPC replay. Exact intra-block implementation and independent token settlement are separate checks."
+}

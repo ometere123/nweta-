@@ -39,7 +39,7 @@ export default function ProofPage(){
     </section>
     <section className="band" style={{paddingInline:0}} aria-labelledby="not-h">
       <h2 id="not-h">What a live evaluation is not</h2>
-      <p>A read-only evaluation shows what a circuit decides. It is not a payment and not a settlement receipt. The official demonstration agreement made real USDC decisions on mainnet: 0.22 USDC paid and three payments refused on-chain, each with its own transaction and DecisionProof events listed in the explorer above. The agent has since revoked its authority, so this agreement is a closed record, not a spendable agreement.</p>
+      <p>A read-only evaluation shows what a circuit decides. It is not a payment and not a settlement receipt. The official demonstration agreement made real USDC decisions on mainnet: 0.22 USDC paid and three payments refused on-chain, each with its own transaction and DecisionProof events listed in the explorer above. The agent has since revoked its own authority, so the agent can no longer spend. The agreement is not closed: 0.28 USDC remains in the account under the owner’s policy, and the owner can call close() after the term ends (2026-12-20 16:00 UTC) to return it.</p>
     </section>
   </Shell>;
 }

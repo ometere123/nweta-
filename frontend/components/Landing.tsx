@@ -109,7 +109,7 @@ Pay a different recipient 0.03 USDC
           <li><span><strong>Open Nweta</strong>Practise a payment, set your limits, and draft an agreement for an agent. <Link href="/app">Open Nweta</Link>.</span></li>
           <li><span><strong>Build on it</strong>Call the live circuits from your code. <Link href="/developers">Read the developer guide</Link>.</span></li>
         </ol>
-        <p className="muted"><Status kind="live"/> One demonstration agreement settled real USDC on X Layer, with every decision replayable on the Proof page. Its agent authority is revoked, and payments on this site are switched off.</p>
+        <p className="muted"><Status kind="live"/> One demonstration agreement settled real USDC on X Layer, with every decision replayable on the Proof page. Its agent authority is revoked (the agreement itself stays open until the owner closes it after expiry), and payments on this site are switched off.</p>
       </section>
     </main>
     <SiteFooter/>

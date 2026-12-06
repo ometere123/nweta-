@@ -412,7 +412,7 @@ All 13 approved transactions were confirmed on X Layer (196), and the three read
 
 **Public indexer.** `/v1/proof/decisions` lists all 12 events: accepted, 8 decisions, approved, brakeReset and revoked. They came in through Supabase Cron, and the checkpoint is 35 blocks behind the head.
 
-**Agent evidence.** `docs/proposal-b-agent/*.jsonl` holds the Claude Code stream-json transcripts from model `claude-sonnet-5` on the owner's Claude plan, with no API key. The agent ran in an isolated folder whose only tools were the five `@nweta/signer` MCP tools; shell and file tools were disabled. No credentials appear in the transcripts.
+**Agent evidence.** `docs/proposal-b-agent/*.jsonl` holds the Claude Code stream-json transcripts from model `claude-sonnet-5` on the owner's Claude plan, with no API key. The agent ran headless (`claude -p`) in an isolated folder with `--strict-mcp-config`, so the only MCP server was `@nweta/signer` and its five tools. Financial execution was possible only through those five tools: shell, PowerShell, file read/write/edit, web and sub-agent tools were disabled with `--disallowedTools`. Claude Code's other built-in, non-financial tools stayed available; the step 2 transcript shows the model using `ToolSearch`. No credentials appear in the transcripts.
 
 **x402.**
 
@@ -433,5 +433,21 @@ All 13 approved transactions were confirmed on X Layer (196), and the three read
 - Worker `LIVE_ENABLED` and `X402_ENABLED` are false, and `/health` shows settlement and x402 disabled.
 - `/v1/x402/report` returns 404.
 - Vercel `NEXT_PUBLIC_LIVE_ENABLED` is false.
-- The site describes the agreement as a revoked, closed record.
+- The site describes the agent's authority as revoked and the agreement as open, but not closed.
 - The Worker secret `X402_BUYER_TOKEN` and the local token file remain but are unused while x402 is disabled.
+
+### Corrections to the Proposal B record (2026-12-07)
+
+- **Revoked, not closed.** `revoke()` ended the agent's authority (`revoked() == true`). The agreement is **not closed** (`closed() == false`).
+  - 280,000 micro-USDC (0.28 USDC) remains in the account.
+  - The owner may still pay under the same policy until closure. No further payment is approved.
+  - **Closure:** after `terms.ends` (1797782400, 2026-12-20 16:00 UTC; the contract requires block time to be later than `ends`), the owner calls `close()`. It sets `closed` and `revoked`, transfers the whole USDC balance to the owner and emits `Closed(owner, balance)`. Any USDC sent afterwards can be returned with `recoverLateDeposit()`. Each is an owner transaction and needs its own approval. In the app: Agreements → Account funds → Close after expiry, as the owner.
+- **Agent environment.** See the corrected "Agent evidence" paragraph above. The model kept Claude Code's built-in, non-financial tools. Its only route to signing was the five signer MCP tools.
+- **Replay evidence.** `docs/proposal-b-agent/replay-summary.txt` and `docs/proposal-b-agent/replay/<tx>.json` hold the unedited `@nweta/cli@0.1.0 verify` output for all 8 decisions, 32 of 32 matching.
+- **x402 evidence, by kind:**
+  - **Live on mainnet (evidence in `step5-*.jsonl` and the signer journal):**
+    - discovery (402 and the offer);
+    - one payment;
+    - the seller refusing redemption before finality;
+    - `resume_x402_purchase` with the same key, returning `recovered: true` and delivering the content with no second payment.
+  - **Fork-tested only:** cross-challenge and transaction replay rejection, retry with the same challenge and transaction, and interruption at six points (`docs/signer-fork-test.json`, `protocol/x402-hosted.test.mjs`). No live replay-rejection test was run, and none is claimed.
