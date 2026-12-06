@@ -26,11 +26,19 @@ curl -s -X POST ${api}/v1/circuits/42/evaluate \\
 # → {"circuitId":"42","block":"…","output":"0x01","source":"X Layer mainnet eth_call"}`}</code></pre>
     <p>Pack inputs in field order, least-significant bit first: bit <var>i</var> goes in byte <var>i</var> ÷ 8 at position <var>i</var> mod 8. <code>packFields</code> in <a href={`${repo}/blob/main/frontend/lib/circuit-io.ts`}>circuit-io.ts</a> is a 15-line reference implementation.</p>
 
-    <h2 id="sdk">SDK <Status kind="simulation">From source</Status></h2>
-    <p>Four packages make up the developer kit: <code>@nweta/policy-sdk</code>, <code>@nweta/cli</code> (the <code>nweta</code> command), <code>@nweta/mcp</code> (a local stdio MCP server) and <code>@nweta/tools</code> (OpenAI Agents SDK and LangGraph). They are built and tested from the repository’s <code>packages/</code> folder. npm publication is awaiting owner approval, so install from the repository until registry links appear here. The SDK takes your own signer and holds no keys.</p>
-    <pre tabIndex={0}><code>{`git clone ${repo}.git nweta && cd nweta/protocol
-node --test *.test.mjs`}</code></pre>
-    <pre tabIndex={0}><code>{`import {Nweta, amountUnits, originals} from "./protocol/sdk.mjs";
+    <h2 id="sdk">SDK <Status kind="live">On npm</Status></h2>
+    <p>Four packages make up the developer kit, all published at version 0.1.0:</p>
+    <ul>
+      <li><a href="https://www.npmjs.com/package/@nweta/policy-sdk"><code>@nweta/policy-sdk</code></a>: the library, with type declarations.</li>
+      <li><a href="https://www.npmjs.com/package/@nweta/cli"><code>@nweta/cli</code></a>: the <code>nweta</code> command.</li>
+      <li><a href="https://www.npmjs.com/package/@nweta/mcp"><code>@nweta/mcp</code></a>: a local stdio MCP server.</li>
+      <li><a href="https://www.npmjs.com/package/@nweta/tools"><code>@nweta/tools</code></a>: integrations for the OpenAI Agents SDK and LangGraph.</li>
+    </ul>
+    <p>The SDK uses your own signer and holds no keys. The OpenAI integration inherits a <code>tar</code> advisory from <code>@openai/agents</code>, which has no upstream fix yet. The default install and LangGraph are unaffected. See the <a href={`${repo}/blob/main/docs/NPM-RELEASE.md`}>release notes</a>.</p>
+    <pre tabIndex={0}><code>{`npx @nweta/cli circuits                       # registered mainnet circuits
+npx @nweta/cli simulate C02 '{\"amount\":40000000,\"cap\":50000000}'   # local simulation
+npm install @nweta/policy-sdk`}</code></pre>
+    <pre tabIndex={0}><code>{`import {Nweta, amountUnits, originals} from "@nweta/policy-sdk";
 const nweta = new Nweta({publicClient, walletClient, chainId: 196});
 amountUnits("0.25");              // 250000 exact micro-USDC, throws if inexact
 await nweta.verifyDecision({descriptor, input, prior, next, output, blockNumber});`}</code></pre>

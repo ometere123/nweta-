@@ -74,20 +74,57 @@ time; deployer transactions before Stage 3 would invalidate the predicted Stage 
 
 ---
 
-## Owner-assisted Privy approval-signing check
+## Owner-assisted Privy checks (three separate levels)
 
-Proves that your Privy wallet can sign the d8 agreement's `approve(Intent, actor)` on chain 196,
-without sending anything and without funds.
+| Level | Proves | How | Expenditure |
+| --- | --- | --- | --- |
+| 1. Wallet ownership | You control the address Privy shows | Sign in. The Wallets panel lists the embedded wallet's full address and balances | none |
+| 2. Sign-only support | The wallet can produce a signed `approve(Intent, actor)` transaction for chain 196 | **Check approval signing** (below) | none; nothing is broadcast |
+| 3. Actual d8 approval compatibility | A real `approve` sent through the wallet's own send interface is accepted by a d8 account | After Stage 3, inside the approved demonstration (Proposal B, the "exact human approval" step) | only within Proposal B |
+
+Level 2 is not level 3. A pass at level 2 shows the wallet signs the right bytes. A level 2 failure caused by the wallet not offering `eth_signTransaction` does **not** show that it cannot approve. Privy's normal path, `eth_sendTransaction`, signs and sends in one step. In that case level 3 decides, and it runs inside the approved demonstration.
+
+The send-based flow has already been rehearsed with a browser wallet on a local fork (`frontend/tests/agreement-fork.spec.ts`, passed). Privy's embedded wallet cannot be pointed at a local fork from production, because `NEXT_PUBLIC_ENABLE_FORK_TESTING=false`.
+
+### Level 2: Check approval signing
 
 1. Open https://nweta.vercel.app/login and sign in with the account whose wallet will be the approver.
-2. Open the account menu (your initial, top right) → **Wallets**.
-3. Under **Balances and signing**, find **Nweta account wallet (Privy embedded)** and choose
-   **Check approval signing**.
-4. Privy shows a signature request. Check that it is for X Layer (196) and approve it.
-5. The row should show: *Passed: 0x… signed approve(Intent, actor) for chain 196. Not broadcast.*
+2. Open the account menu (your initial, top right) and choose **Wallets**.
+3. Under **Balances and signing**, find **Nweta account wallet (Privy embedded)** and choose **Check approval signing**.
+4. Privy shows a signature request. Check that it says X Layer (196) and value 0, then approve.
+5. You should see: *Passed: 0x… produced a valid sign-only approve(Intent, actor) payload for chain 196. Not broadcast.*
 
-What it signs: an `approve` call with a transaction nonce of 4,000,000,000, so it can never be
-included on-chain even if someone broadcast it. The page verifies the signed bytes locally (chain,
-target, calldata and recovered signer) and never sends them. If it reports that the wallet does not
-offer sign-only transactions, report that message: it is a finding about the wallet, not a pass.
-Send the address and the result line. That address is the human approver for Proposal A.
+What is signed, and why it is harmless:
+
+- **Target:** your own wallet address. The page first confirms that address has no contract code, so no contract is called.
+- **Value and fees:** value 0; EIP-1559 transaction; gas 200,000; max fee 0.05 gwei; priority fee 1 wei; no access list.
+- **Calldata:** `approve((recipient, 10000, 0, 0, 0x00…), you)`, the d8 account interface.
+- **Nonce 4,000,000,000:** inclusion would first require about 4 billion earlier transactions from your wallet. That makes it impractical, not cryptographically impossible.
+- **Never broadcast:** the page never sends it. Even if someone broadcast it and it were mined, it would be a zero-value call to your own code-free address.
+- **Checked before a pass:** the page parses the signed bytes and checks type, chain, target, value, calldata, nonce, every gas field and the recovered signer.
+
+Send me the address and the result line. That address becomes the human approver for Proposal A.
+
+## Agent signer commands (you run these; the passphrase never leaves your terminal)
+
+These use the published CLI (`@nweta/cli` 0.1.0 through `npx`). From the repository, `node protocol/cli.mjs …` does the same.
+
+```powershell
+npx @nweta/cli wallet create --out $env:USERPROFILE\nweta-agent   # hidden passphrase prompt; prints the public address only
+npx @nweta/cli wallet address <keystore-file>                      # public address recorded in the keystore
+npx @nweta/cli balance <agent-address>                             # OKB (gas) and USDC on X Layer
+npx @nweta/cli gas-plan <agent-address> --payments 3               # OKB needed for acceptance and 3 payments
+npx @nweta/cli inspect <agreement-account>                         # after Stage 3: exact terms at a pinned block
+npx @nweta/cli accept-tx <agreement-account> <agent-address>       # unsigned acceptance transaction
+npx @nweta/cli pay-tx <agreement-account> <agent-address> 0.01 --task 0x…   # unsigned exact payment plus simulation
+npx @nweta/cli verify <tx-hash> <agreement-account>                # replay a decision from its receipt
+```
+
+Sign the transaction that `accept-tx` prints with your own tool, for example `cast send <to> <data> --keystore <keystore-file> --rpc-url https://rpc.xlayer.tech`. Only do this after Stage 3, during the approved stage.
+
+**SDK and framework integrations:**
+
+- **Payments:** `preparePayment` (`@nweta/policy-sdk/intent`) builds the exact unsigned payment and simulates it with `eth_call`. `decryptKeystore` (`@nweta/policy-sdk/wallet`) opens your keystore locally.
+- **Agent frameworks:** in `@nweta/tools`, `policyGatedSigner` passes a transaction to your signer only after the hosted policy check permits it. Integrations: `@nweta/tools/openai` (OpenAI Agents SDK) and `@nweta/tools/langgraph`.
+- **Where the key lives:** only in the keystore on your machine. Never put the key or its passphrase in Cloudflare, Vercel or an MCP configuration.
+

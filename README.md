@@ -44,7 +44,7 @@ The original accessibility-first application and the shared policy protocol are 
 | User value | Human financial protection and restricted agent authority | Live sign-in and saved preferences on production; fork-rehearsed agreement |
 | Innovation | Numerical policies, LATCH, native REF and exact state replay | Circuits 38–43 live on mainnet; fork decisions replay exactly on circuit 43 |
 | Ecosystem | TapeOut computation and X Layer execution | Mainnet registration verified; Stage 3 account deployment awaits approval |
-| Developer adoption | SDK, CLI, hosted read-only MCP, framework examples | Hosted MCP live; packages not yet published |
+| Developer adoption | SDK, CLI, hosted read-only MCP, framework examples | Hosted MCP live; [`@nweta/policy-sdk`](https://www.npmjs.com/package/@nweta/policy-sdk), [`@nweta/cli`](https://www.npmjs.com/package/@nweta/cli), [`@nweta/mcp`](https://www.npmjs.com/package/@nweta/mcp) and [`@nweta/tools`](https://www.npmjs.com/package/@nweta/tools) 0.1.0 on npm |
 | Experience | Guided payment demo, agent acceptance and no-wallet policy laboratory | https://nweta.vercel.app/judge |
 | Commercial potential | Financial policy infrastructure and future optional designer royalties | Hypothesis; no claimed revenue |
 

@@ -2,6 +2,19 @@
 
 ## Current checkpoint
 
+### Release published and production deployed (2026-12-06)
+
+- **Production:**
+  - The Worker `nweta-api` is at version e9ce24ea-296c-48ad-bc92-dd80338a22e7.
+  - Vercel `nweta` was deployed from the repo root, which is linked to the `nweta` project.
+  - `/health` reports `configValid: true` with no problems. Auth, database, transcription, exchange rates and read-only mainnet show as configured; the agreement account as awaiting deployment; settlement, x402, the indexer, the legacy vault and account abstraction as disabled.
+  - Checked on the live site: rate limiting (429 after the limit), circuit 39 evaluated on mainnet at block 77802668, the signed-out header with `?next=`, the account-menu bundle and the mobile layout.
+  - Still to check: the signed-in header, account menu and wallet panel need the owner signed in. The one approved transcription test needs a signed-in session too, because `/v1/voice/transcribe` requires auth.
+- **npm:** all four packages are published at 0.1.0. Registry SHA-1 and SHA-512 match the reviewed archives. Links and the advisory analysis are in [NPM-RELEASE.md](NPM-RELEASE.md).
+- **Signing check:** the target is now the signer's own code-free address. The check verifies type, value, gas fields, nonce, calldata and signer. The three Privy check levels (ownership, sign-only, real d8 approval) and the agent-wallet commands are in [MAINNET-ACTIVATION.md](MAINNET-ACTIVATION.md).
+- **x402 buyer token:** use `scripts/x402-buyer-token.ps1` (`create` / `run`). It refuses to overwrite an existing token. The token goes to a file only the current user can read, and is passed to one process, not the user environment. It has not been run; it belongs to x402 activation.
+- **DeWEB:** the artifact was rebuilt (34,414 bytes, 2 chunks, sha256 `0x7a91a516…99027`), with the processor prefilled, circuits 38–43 listed and links to main and npm. The measured 3-chunk ceiling of 0.08051762075 OKB is an upper bound. Re-quote fees before execution. Nothing is published or funded, and TapeSend stays gated.
+
 ### Final release gate: wallets, packages, indexer wiring (2026-12-06)
 
 - **Agent wallet security:** `protocol/wallet.mjs` now bounds keystore KDF parameters and rejects malformed or corrupted keystores (5/5 tests). Foundry interop was verified in both directions: a CLI keystore opens with `cast`, and a `cast wallet new` keystore opens with `decryptKeystore`; both give the same address. The wrong passphrase is refused. This is internal testing, not an audit.

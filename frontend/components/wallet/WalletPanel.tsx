@@ -9,7 +9,9 @@ import {useSigners,type SignerOption} from "./Wallets";
 const USDC=(process.env.NEXT_PUBLIC_USDC_ADDRESS||"0xB6CEceAB302E2E4948951eE7843FC24E92933061") as Address;
 const erc20=parseAbi(["function balanceOf(address) view returns (uint256)"]);
 const approveAbi=parseAbi(["function approve((address recipient,uint32 amount,uint64 nonce,uint64 deadline,bytes32 task) p,address actor)"]);
-// Unreachable transaction nonce: a signed check can never be included, even if someone broadcast it.
+// Far-future transaction nonce: inclusion would need the wallet to send ~4 billion transactions first.
+// That makes it impractical, not cryptographically impossible, so the check also never broadcasts,
+// sends zero value, and targets the signer's own code-free address rather than any contract.
 export const CHECK_NONCE=4_000_000_000;
 const explorer=(a:string)=>"https://www.okx.com/web3/explorer/xlayer/address/"+a;
 const kindLabel:Record<SignerOption["kind"],string>={embedded:"Nweta account wallet (Privy embedded)",external:"Linked external wallet",injected:"Browser wallet"};
@@ -22,7 +24,7 @@ export function signingCheckRequest(from:Address,to:Address){
   return {from,to,data,chainId:"0xc4",nonce:"0x"+CHECK_NONCE.toString(16),gas:"0x30d40",maxFeePerGas:"0x2faf080",maxPriorityFeePerGas:"0x1",value:"0x0",type:"0x2"};
 }
 
-/** Verify a signed check without broadcasting: exact chain, target, calldata, nonce and signer. */
+/** Verify a signed check without broadcasting: type, chain, target, zero value, calldata, nonce, gas and signer. */
 export async function verifySignedCheck(raw:Hex,from:Address,to:Address){
   const tx=parseTransaction(raw);
   const signer=await recoverTransactionAddress({serializedTransaction:raw as never});
@@ -31,6 +33,10 @@ export async function verifySignedCheck(raw:Hex,from:Address,to:Address){
   if(tx.to?.toLowerCase()!==to.toLowerCase())throw Error("Signed for a different contract");
   if(tx.data!==expected)throw Error("Signed calldata differs from approve(Intent, actor)");
   if(tx.nonce!==CHECK_NONCE)throw Error("Unexpected nonce in the signed check");
+  if(tx.type!=="eip1559")throw Error("Unexpected transaction type "+tx.type);
+  if((tx.value??0n)!==0n)throw Error("Signed check carries value");
+  if(tx.gas!==200000n||tx.maxFeePerGas!==50000000n||tx.maxPriorityFeePerGas!==1n)throw Error("Gas parameters differ from the request");
+  if(tx.accessList&&tx.accessList.length)throw Error("Unexpected access list");
   if(signer.toLowerCase()!==from.toLowerCase())throw Error("Recovered signer "+signer+" is not the selected wallet");
   return {signer,chainId:tx.chainId,selector:expected.slice(0,10)};
 }
@@ -52,13 +58,16 @@ export function WalletList({selected,onSelect}:{selected?:Address;onSelect?:(a:A
     setCheck(c=>({...c,[s.address]:"Waiting for your wallet. This signs only; nothing is sent."}));
     try{
       const provider=await s.provider();
-      const target=(process.env.NEXT_PUBLIC_SHARED_POLICY_ACCOUNT||"0x2749000000000000000000000000000000000000") as Address;
+      // Harmless target: the signer's own address, confirmed to have no contract code.
+      const target=s.address;
+      const code=await client.getCode({address:target});
+      if(code&&code!=="0x")throw Error("This wallet address has contract code; the check only runs for plain accounts");
       const raw=await provider.request({method:"eth_signTransaction" as never,params:[signingCheckRequest(s.address,target)] as never}) as Hex;
       const r=await verifySignedCheck(raw,s.address,target);
-      setCheck(c=>({...c,[s.address]:`Passed: ${r.signer} signed approve(Intent, actor) for chain ${r.chainId}. Not broadcast.`}));
+      setCheck(c=>({...c,[s.address]:`Passed: ${r.signer} produced a valid sign-only approve(Intent, actor) payload for chain ${r.chainId}. Not broadcast.`}));
     }catch(e){
       const m=e instanceof Error?e.message.split("\n")[0]:"Signing check failed";
-      setCheck(c=>({...c,[s.address]:/not supported|unsupported|does not exist|-32601/i.test(m)?"This wallet does not offer sign-only transactions. It can still approve by sending the transaction itself.":"Failed: "+m}));
+      setCheck(c=>({...c,[s.address]:/not supported|unsupported|does not exist|-32601/i.test(m)?"This wallet does not offer sign-only transactions (eth_signTransaction). That alone does not show it cannot send an approval; see the owner instructions for the send-based check on a test network.":"Failed: "+m}));
     }
   }
   if(!ready)return <p role="status">Loading wallets…</p>;

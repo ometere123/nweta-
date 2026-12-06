@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-06 — release published
+
+- Published `@nweta/policy-sdk`, `@nweta/cli`, `@nweta/mcp` and `@nweta/tools` 0.1.0 to npm. The owner approved and ran the publication; registry checksums match the reviewed archives.
+- Deployed the Worker (version e9ce24ea) and the Vercel frontend with the root auth, account menu and health statuses.
+- The Privy approval-signing check now signs to the user's own code-free address. It verifies type, value, gas, calldata, nonce and signer, and its instructions describe the far-future nonce as impractical to include, not impossible.
+- Documented the OpenAI Agents `tar` advisories and the tested override. Added a protected x402 buyer-token script and the agent-wallet commands. Refreshed the DeWEB artifact.
+
 ## 2026-12-06 — release gate
 
 - Added four npm packages, built and verified but not published: `@nweta/policy-sdk`, `@nweta/cli`, `@nweta/mcp` and `@nweta/tools`. They include TypeScript declarations and a clean-install acceptance test (`scripts/test-packages.mjs`).
