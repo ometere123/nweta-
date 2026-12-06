@@ -3,6 +3,7 @@ import {encodeInputs,evaluate,hex,bytes} from './netlist.mjs';
 import {originals,alternatives,composite} from './catalog.mjs';
 export {originals,alternatives,composite,encodeInputs,evaluate};
 export {numericProfiles,encodeExactAmount} from './numeric-profiles.mjs';
+export {inspectAgreement,acceptTransaction} from './agreement.mjs';
 export const descriptorAbi=[
  {type:'function',name:'verify',stateMutability:'view',inputs:[],outputs:[]},
  {type:'function',name:'run',stateMutability:'view',inputs:[{name:'input',type:'bytes'},{name:'state',type:'bytes'}],outputs:[{name:'next',type:'bytes'},{name:'out',type:'bytes'}]}
@@ -44,6 +45,15 @@ export class Nweta{
   const p={recipient,amount:amountUnits(amount),nonce,deadline:block.timestamp+BigInt(validFor),task};
   const simulation=await this.public.simulateContract({address:account,abi:accountAbi,functionName:'execute',args:[p],account:actor});
   return {intent:p,simulation,actor,account,preparedAt:block.number,paidIfExecuted:simulation.result};
+ }
+ /** Agent acceptance of the exact deployed terms, from the agent's own wallet client. */
+ async accept(account,{confirm}){
+  await this.network();if(!this.wallet)throw Error('Agent wallet client required');
+  const [agent]=await this.wallet.getAddresses();
+  const terms=await this.public.readContract({address:account,abi:accountAbi,functionName:'terms'});
+  const sim=await this.public.simulateContract({address:account,abi:accountAbi,functionName:'accept',args:[terms],account:agent});
+  if(typeof confirm!=='function'||!await confirm({account,agent,terms}))throw Error('Not approved');
+  return this.wallet.writeContract(sim.request);
  }
  // Caller must explicitly approve. Re-simulate instead of accepting a stale request.
  async submit(prepared,{confirm}){

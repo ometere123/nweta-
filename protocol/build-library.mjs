@@ -2,7 +2,7 @@
 // Vendor the tested circuit engine into the frontend so Library simulation and netlist
 // export run the exact same code as the SDK. Byte-identical copies; checked by `--check`.
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
-const files=['netlist.mjs','catalog.mjs'];
+const files=['netlist.mjs','catalog.mjs','agreement.mjs'];
 const out=new URL('../frontend/lib/engine/',import.meta.url);mkdirSync(out,{recursive:true});
 const check=process.argv.includes('--check');
 for(const f of files){

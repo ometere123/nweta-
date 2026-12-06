@@ -54,7 +54,7 @@ async function send(actor,role,label,to,data,expectStatus='0x1'){
 }
 
 const snapshot=await fork.r('evm_snapshot');
-let result;
+let result,keep=false;
 try{
   // ---- Deployment: six descriptors at nonces 10-15, account at 16 ----
   const descriptorCode=code('PolicyCircuit'),accountCode=code('NwetaPolicyAccount');
@@ -94,6 +94,7 @@ try{
   const Z='0x'+'00'.repeat(32);
 
   await send(OWNER,'owner','Fund the account with 0.50 USDC',usdc,cast('calldata','transfer(address,uint256)',A,500000));
+  if(process.env.NWETA_KEEP_BEFORE_ACCEPT){keep=true;console.log(JSON.stringify({kept:'deployed and funded, agent has not accepted',account:A,agent:AGENT,terms:termsHash}));process.exit(0);}
   await send(AGENT,'agent','Agent accepts the exact terms',A,cast('calldata','accept(bytes32)',termsHash));
   await exec(OWNER,'owner','Human payment 0.02',PAYOUT,20000,Z,true);
   await exec(AGENT,'agent','Agent payment 0.03',PAYOUT,30000,T,true);

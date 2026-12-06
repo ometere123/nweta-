@@ -7,7 +7,7 @@ export const metadata={title:"Agents",description:"Give an AI agent scoped spend
 export default function AgentsPage(){
   return <Shell>
     <PageIntro kicker="Nweta Agents" title="An agent can spend for you. Only on your terms." lede="Agents are fast and tireless, and they can be talked into things. Nweta gives an agent a written mandate it cannot exceed. The limit is enforced on X Layer, outside the agent’s reach.">
-      <div className="cta"><Link className="button" href="/app/agreements">Write an agent mandate</Link><Link className="button secondary" href="/demo">Watch an agent get refused</Link></div>
+      <div className="cta"><Link className="button" href="/app/agreements">Write an agent mandate</Link><Link className="button secondary" href="/agents/accept">Accept an agreement as an agent</Link><Link href="/demo">Watch an agent get refused</Link></div>
     </PageIntro>
     <section className="split" aria-labelledby="mandate-h">
       <div><h2 id="mandate-h">What a mandate says</h2><p>Every agent agreement answers the questions you would ask before handing someone your card.</p></div>

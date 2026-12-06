@@ -9,9 +9,10 @@
     ".": "./sdk.mjs",
     "./catalog": "./catalog.mjs",
     "./x402": "./x402.mjs",
-    "./netlist": "./netlist.mjs"
+    "./netlist": "./netlist.mjs",
+    "./agreement": "./agreement.mjs"
   },
-  "files": ["sdk.mjs", "catalog.mjs", "netlist.mjs", "x402.mjs", "x402.d.mts", "cli.mjs", "mcp.mjs", "rpc.mjs", "numeric-profiles.mjs", "README.md"],
+  "files": ["sdk.mjs", "catalog.mjs", "netlist.mjs", "x402.mjs", "x402.d.mts", "cli.mjs", "mcp.mjs", "rpc.mjs", "numeric-profiles.mjs", "agreement.mjs", "README.md"],
   "repository": {"type": "git", "url": "git+https://github.com/ometere123/nweta-.git", "directory": "protocol"},
   "bin": {
     "nweta-cli": "./cli.mjs"
