@@ -7,8 +7,9 @@ export function postgresPurchases({url,key,fetcher=fetch}){
   const headers={apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'};
   async function request(path,body){
     const response=await fetcher(new URL(path,endpoint),{headers,method:body?'POST':'GET',
-      body:body&&JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(8000)});
-    if(!response.ok)throw Error('Purchase storage unavailable');
+      body:body&&JSON.stringify(body),redirect:'manual',signal:AbortSignal.timeout(8000)});
+    // Workers reject redirect:'error'; with 'manual' any redirect is a non-2xx response and is refused here.
+    if(!response.ok||response.status>=300)throw Error('Purchase storage unavailable');
     return response.status===201||response.status===204?undefined:response.json();
   }
   return {

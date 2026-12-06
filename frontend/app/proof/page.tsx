@@ -17,7 +17,7 @@ export default function ProofPage(){
         <li><span><strong>The rule</strong>Circuit 43 on the TapeOut processor, whose netlist bytes, owner and shape are checked before every evaluation. <Status kind="live"/></span></li>
         <li><span><strong>The answer</strong>Two output bits (payment allowed, brake allows) and the brake’s next state. <Status kind="live"/></span></li>
         <li><span><strong>The second opinion</strong>The account recomputes the answer in Solidity and refuses on any mismatch. <Status kind="fork"/></span></li>
-        <li><span><strong>The receipt</strong>A DecisionProof event holds the inputs, prior state, next state and output, ready to replay. <Status kind="draft">No mainnet event yet</Status></span></li>
+        <li><span><strong>The receipt</strong>A DecisionProof event holds the inputs, prior state, next state and output, ready to replay. <Status kind="live"/></span></li>
       </ol>
     </section>
     <section className="band" style={{paddingInline:0}} aria-labelledby="verify-h">
@@ -39,7 +39,7 @@ export default function ProofPage(){
     </section>
     <section className="band" style={{paddingInline:0}} aria-labelledby="not-h">
       <h2 id="not-h">What a live evaluation is not</h2>
-      <p>A read-only evaluation shows what a circuit decides. It is not a payment and not a settlement receipt. The official agreement account is deployed and verified, but it holds no USDC yet, so no payment has been made under these rules. Each payment will have its own transaction and DecisionProof, and the explorer above will list it.</p>
+      <p>A read-only evaluation shows what a circuit decides. It is not a payment and not a settlement receipt. The official demonstration agreement made real USDC decisions on mainnet: 0.22 USDC paid and three payments refused on-chain, each with its own transaction and DecisionProof events listed in the explorer above. The agent has since revoked its authority, so this agreement is a closed record, not a spendable agreement.</p>
     </section>
   </Shell>;
 }

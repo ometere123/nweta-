@@ -10,6 +10,6 @@ export function SiteFooter(){
       <nav aria-label="Build"><h2>Build</h2><Link href="/developers">Developers</Link><Link href="/protocol">Protocol</Link><a href={repo}>Source on GitHub</a><a href="/protocol/index.html">Policy lab</a></nav>
       <nav aria-label="Trust"><h2>Trust</h2><Link href="/accessibility">Accessibility</Link><Link href="/safety">Safety</Link><Link href="/privacy">Privacy</Link><Link href="/fees">Fees</Link></nav>
     </div>
-    <p className="footer-note">Pre-release. Six policy circuits are live on X Layer mainnet; payment settlement is not yet deployed, so no payment on this site moves real money. Photographs: Unsplash, credited where shown.</p>
+    <p className="footer-note">Pre-release. Six policy circuits are live on X Layer mainnet. One controlled demonstration agreement settled real USDC and is now revoked; payments on this site are switched off. Photographs: Unsplash, credited where shown.</p>
   </footer>;
 }

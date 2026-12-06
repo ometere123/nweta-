@@ -22,7 +22,7 @@
         "XLAYER_RPC_URL": "https://rpc.xlayer.tech",
         "TAPEOUT_PROCESSOR_ADDRESS": "0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355",
         // USDC_ADDRESS is already a Worker secret (same reviewed value); it is not duplicated here.
-        "LIVE_ENABLED": "true",
+        "LIVE_ENABLED": "false",
         "MAX_BODY_BYTES": "1000000",
         "INDEXER_CONFIRMATIONS": "12",
         "INDEXER_BATCH_SIZE": "100",
@@ -31,7 +31,7 @@
         "INDEXER_START_BLOCK": "77819788",
         "DECISION_INDEXER_ENABLED": "true",
         "LEGACY_TRANSFER_INDEXER": "false",
-        "X402_ENABLED": "true",
+        "X402_ENABLED": "false",
         "X402_ACCOUNT": "0xa10Ee1fDCB412e5e5B65C79644A1FAA248E741e2",
         "X402_ACTOR": "0x3266f707D20C30869EB705844dE4AF02408f79E8",
         "X402_RECIPIENT": "0xFd69A5D0b8330dC86e266304B3D1ABE3F57b9D09",

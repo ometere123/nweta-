@@ -1,0 +1,10 @@
+{
+  "recipient": "0xFd69A5D0b8330dC86e266304B3D1ABE3F57b9D09",
+  "amount": 150000,
+  "task": "0xf563560055f148f8b9d673148890ac89c0d0b44640c7df30efb400ace1d84dcc",
+  "nonce": "2",
+  "deadline": "1796599557",
+  "account": "0xa10Ee1fDCB412e5e5B65C79644A1FAA248E741e2",
+  "terms": "0x801c7ab001eb46740b5c07eab48c25f536131221ca3b20ea79618f4847f8901c",
+  "actor": "0x13f0a2d6D9f5fE9beC60CedF53D2a020Da3A3710"
+}
