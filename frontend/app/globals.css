@@ -258,3 +258,12 @@ a.row:hover,button.row:hover{color:var(--brand);background:none}
 .account-pop .account-id{margin:0;padding:8px 10px;font-size:.85rem;color:var(--muted,#5b5550);overflow-wrap:anywhere}
 .account-pop button{all:unset;cursor:pointer;padding:10px;border-radius:6px;min-height:24px;font-weight:600;color:var(--ink,#1d1a17)}
 .account-pop button:hover,.account-pop button:focus-visible{background:var(--wash,#f3eee7);outline:2px solid var(--brand);outline-offset:-2px}
+
+/* Connect your agent: client tabs */
+.connect .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.connect .tabs button{margin:0}
+.connect{min-width:0;overflow-wrap:anywhere}
+.connect pre{max-width:100%;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+.connect input{max-width:100%}
+.connect .notice{border:1px solid currentColor;padding:12px 14px}
+

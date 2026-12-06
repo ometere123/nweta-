@@ -2,6 +2,30 @@
 
 ## Current checkpoint
 
+### Final proposals, restricted signer and agent connection (2026-12-06)
+
+- **Participants are final** (checked read-only):
+  - Agent `0x3266…79E8`.
+  - Approver (Privy, level-2 check passed) `0xDd23…e641`.
+  - Payout `0xFd69…9D09`.
+  - Deployer nonce still 10.
+- **Proposal A:** `docs/xlayer-stage-three-account.json` (SHA-256 `ed37de7e…9c91`).
+  - Account `0xa10Ee1fDCB412e5e5B65C79644A1FAA248E741e2`. Terms hash `0x801c7ab0…901c`.
+  - Window 2026-12-06 16:00 to 2026-12-20 16:00 UTC. Regenerate if Stage 3 has not run by 2026-12-16.
+  - Ceiling 0.0010074485 OKB. Fork-executed and verified complete.
+- **Proposal B and funding:** [FINAL-PROPOSALS.md](FINAL-PROPOSALS.md).
+  - Fresh fork rehearsal with the real addresses passed 21/21 (paid 0.22, remaining 0.28).
+  - Funding: owner +0.0010 OKB and 0.50 USDC; agent 0.0010 OKB; approver 0.0001 OKB; payout none.
+- **`@nweta/signer` 0.1.0** (new package, unpublished, awaiting approval):
+  - An operator-unlocked, bounded local session that signs only acceptance, agreement payments to the fixed payout, operator revocation and the exact x402 attribution.
+  - Fork acceptance 38/38. Clean install passed. Claude Code Connected.
+- **Website:** `/agents/connect` adds the dedicated signer, live readiness and gas plan, the session command, configs for six clients (copy and download) and decision verification. It states plainly that `@nweta/signer` is not yet on npm.
+- **Not done:**
+  - A model-driven Claude Code run, which needs `claude auth login`.
+  - OpenAI and LangGraph runs with a real model, which need a metered key and approval.
+  - Claude Desktop and Cursor client runs, which aren't installed here.
+  - All mainnet execution.
+
 ### Release published and production deployed (2026-12-06)
 
 - **Production:**

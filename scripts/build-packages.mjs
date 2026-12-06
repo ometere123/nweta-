@@ -27,7 +27,7 @@ const lf=file=>readFileSync(file,'utf8').replace(/\r\n/g,'\n');
 for(const m of SDK_MODULES)put(p('packages','policy-sdk',m+'.mjs'),lf(p('protocol',m+'.mjs')));
 put(p('packages','cli','cli.mjs'),rewrite(lf(p('protocol','cli.mjs'))));
 put(p('packages','mcp','mcp.mjs'),rewrite(lf(p('protocol','mcp.mjs'))));
-for(const dir of ['policy-sdk','cli','mcp','tools'])put(p('packages',dir,'LICENSE'),lf(p('LICENSE')));
+for(const dir of ['policy-sdk','cli','mcp','tools','signer'])put(p('packages',dir,'LICENSE'),lf(p('LICENSE')));
 
 // The frozen modules must stay byte-identical to the release-freeze record.
 const freeze=JSON.parse(readFileSync(p('docs','release-freeze.json'),'utf8'));

@@ -1,0 +1,160 @@
+{
+  "evidence": "isolated Anvil fork of X Layer; disposable agent key; impersonated deployer and owner",
+  "at": "2026-12-06T17:18:01.795Z",
+  "passed": 38,
+  "failed": 0,
+  "results": [
+    {
+      "name": "start refuses a keystore that is not the agreement agent",
+      "ok": true
+    },
+    {
+      "name": "start refuses a different terms hash",
+      "ok": true
+    },
+    {
+      "name": "start refuses an incorrect account (Proposal-style account with another agent)",
+      "ok": true
+    },
+    {
+      "name": "start refuses an incorrect chain (31337)",
+      "ok": true
+    },
+    {
+      "name": "session limits reject a per-payment limit above the total",
+      "ok": true
+    },
+    {
+      "name": "session file is created and the client connects",
+      "ok": true
+    },
+    {
+      "name": "payment before acceptance is refused",
+      "ok": true
+    },
+    {
+      "name": "accept(pinnedTerms) signed and mined",
+      "ok": true
+    },
+    {
+      "name": "allowed payment 0.03 settles to the fixed payout with 4 decision proofs",
+      "ok": true
+    },
+    {
+      "name": "duplicate request with the same idempotency key returns the first result, no second payment",
+      "ok": true
+    },
+    {
+      "name": "wrong recipient cannot even be expressed (field refused)",
+      "ok": true
+    },
+    {
+      "name": "wrong task cannot be expressed (field refused)",
+      "ok": true
+    },
+    {
+      "name": "arbitrary transaction signing endpoint does not exist",
+      "ok": true
+    },
+    {
+      "name": "arbitrary to/data/value fields refused",
+      "ok": true
+    },
+    {
+      "name": "wrong session token refused",
+      "ok": true
+    },
+    {
+      "name": "browser-origin requests refused",
+      "ok": true
+    },
+    {
+      "name": "amount above the session single-payment limit is refused",
+      "ok": true
+    },
+    {
+      "name": "amount with more than 6 decimals is refused",
+      "ok": true
+    },
+    {
+      "name": "after an out-of-band nonce change the session uses the fresh agent nonce",
+      "ok": true
+    },
+    {
+      "name": "a pending transaction from the agent blocks signing (no nonce conflict)",
+      "ok": true
+    },
+    {
+      "name": "concurrent requests: one signs, the other is refused as in progress",
+      "ok": true
+    },
+    {
+      "name": "x402: 402 discovery, exact 0.01 payment, finality, attributed receipt, protected content",
+      "ok": true
+    },
+    {
+      "name": "x402: retry with the same key returns the same purchase without paying again",
+      "ok": true
+    },
+    {
+      "name": "x402: replaying a paid transaction for a new challenge is rejected by the seller",
+      "ok": true
+    },
+    {
+      "name": "session total limit is enforced",
+      "ok": true
+    },
+    {
+      "name": "lost broadcast response: found by hash, receipt verified, not resent",
+      "ok": true
+    },
+    {
+      "name": "dropped broadcast: outcome unknown, session locks instead of retrying",
+      "ok": true
+    },
+    {
+      "name": "locked session refuses further payments",
+      "ok": true
+    },
+    {
+      "name": "operator resolution records that the dropped transaction was never mined",
+      "ok": true
+    },
+    {
+      "name": "expired agreement: payment refused before signing",
+      "ok": true
+    },
+    {
+      "name": "operator revoke: the agent revokes its own authority through the session",
+      "ok": true
+    },
+    {
+      "name": "revoked agreement: payment refused before signing",
+      "ok": true
+    },
+    {
+      "name": "MCP exposes only status, accept, pay and the allowed x402 purchase",
+      "ok": true
+    },
+    {
+      "name": "MCP refuses extra arguments such as recipient",
+      "ok": true
+    },
+    {
+      "name": "MCP has no generic signing tool",
+      "ok": true
+    },
+    {
+      "name": "policyGatedSigner adapter forwards only the amount and is refused after revocation",
+      "ok": true
+    },
+    {
+      "name": "stop ends the session and removes the session file",
+      "ok": true
+    },
+    {
+      "name": "client calls after stop fail",
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@nweta/signer",
+  "version": "0.1.0",
+  "description": "Restricted local signer for a Nweta agent: an operator-unlocked, time- and budget-bounded session that signs only acceptance, agreement payments to the fixed payout and matching x402 receipt attribution for one pinned X Layer agreement account.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {"nweta-signer": "cli.mjs"},
+  "exports": {
+    ".": {"types": "./types/index.d.mts", "default": "./index.mjs"},
+    "./client": {"types": "./types/index.d.mts", "default": "./client.mjs"},
+    "./package.json": "./package.json"
+  },
+  "files": ["index.mjs", "daemon.mjs", "client.mjs", "mcp.mjs", "cli.mjs", "types/", "README.md", "LICENSE"],
+  "engines": {"node": ">=20"},
+  "dependencies": {"@nweta/policy-sdk": "0.1.0", "viem": "^2.38.0"},
+  "keywords": ["nweta", "x-layer", "agent", "signer", "mcp", "usdc", "x402"],
+  "repository": {"type": "git", "url": "git+https://github.com/ometere123/nweta-.git", "directory": "packages/signer"},
+  "homepage": "https://nweta.vercel.app/agents/connect",
+  "publishConfig": {"access": "public"}
+}

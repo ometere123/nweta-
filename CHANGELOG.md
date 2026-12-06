@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-06 — final proposals and restricted signer
+
+- Added `@nweta/signer` (unpublished), a restricted local signing session for agents, with an MCP server, a client, a `policyGatedSigner` adapter, revocation and the x402 purchase flow. Fork acceptance 38/38.
+- Added `/agents/connect`: dedicated signer, readiness, gas plan, and configs for Claude Code, Claude Desktop, Cursor, OpenAI Agents SDK, LangGraph and custom SDKs.
+- Generated Proposal A with the real participants. It was fork-executed and verified. The Proposal B rehearsal passed with the real addresses. Added the final funding table and the x402 activation steps.
+
 ## 2026-12-06 — release published
 
 - Published `@nweta/policy-sdk`, `@nweta/cli`, `@nweta/mcp` and `@nweta/tools` 0.1.0 to npm. The owner approved and ran the publication; registry checksums match the reviewed archives.

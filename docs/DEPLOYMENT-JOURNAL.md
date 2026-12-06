@@ -204,3 +204,9 @@ Source: `node protocol/prepare-stage-three.mjs 8593 77756398` ([xlayer-stage-thr
 - **Account row (template):** it binds `[wrapper, wrapper, comparator, 0x0, root]`, and the fork confirmed it accepted the d8 graph (`modularSum() == true`). Its agent, approver, payout, task hash and the seven uint32 policy terms are owner-supplied, so its calldata must be regenerated and reviewed before approval. Its gas comes from placeholders.
 - **Ordering:** any deployer transaction before nonce 10 or out of order invalidates every predicted address, and the proposal must then be regenerated.
 - **Not covered:** the USDC float, guardian enrollment, role-address gas and drills remain separate approvals.
+## Final Proposals A and B (2026-12-06, unsigned, unapproved)
+
+- Proposal A record: `docs/xlayer-stage-three-account.json`, SHA-256 `ed37de7ef5617db44b2871dc16af31e3057e1bcf57c0d44a8234b2f68d8d9c91`. Seven creations at nonces 10-16. Ceiling 1,007,448,500,000,000 wei (0.0010074485 OKB). Predicted account `0xa10Ee1fDCB412e5e5B65C79644A1FAA248E741e2`, terms hash `0x801c7ab001eb46740b5c07eab48c25f536131221ca3b20ea79618f4847f8901c`.
+- Next deployer nonce: 10 (latest = pending at block 77,805,673). Deployer balance 0.002595550767 OKB.
+- Fork evidence only: executor and verifier complete on a fork at block 77,805,711; demo rehearsal 21/21 with the real addresses; signer 38/38.
+- Proposal B, funding table and ceilings: [FINAL-PROPOSALS.md](FINAL-PROPOSALS.md). No transaction hashes yet: nothing was signed or broadcast.
