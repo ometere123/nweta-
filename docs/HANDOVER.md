@@ -105,3 +105,13 @@ The shared-arithmetic account and paid API rehearsal were committed on main at `
 The recovery and final-sprint checkpoints above supersede earlier incomplete browser, replay-store and economics notes. Use [release gates](RELEASE-CANDIDATE.md) for current status.
 
 No mainnet spending, signing or publication is approved. The original C01 bytes and six reserved NAND are unchanged. Keep the release on hold and use only PAPITO for Git authorship.
+
+## Supabase activation (2026-12-06)
+
+- Project `nweta` (ref mohyapmqyavevcvugnmz, eu-west-1), linked with Supabase CLI 3.5.0; matches the Worker's configured SUPABASE_URL.
+- Remote history was empty. A dry run, then `supabase db push --remote`, applied 0001-0006 in order.
+- The new project grants nothing to `service_role` by default, so every Worker query returned 503. Forward migration `0007_service_role_grants.sql` grants explicit DML on the public tables to `service_role` (x402_purchases keeps its 0003 grants) and execute on the three security-definer functions. Applied after a dry run. Remote history now 0001-0007; no reset, no repair.
+- Verified read-only: 25 public tables, all with RLS enabled and 0 policies (deny-by-default by design). anon/authenticated have no table privileges (0 of 25 exposed); service_role has DML on 25 of 25. 51 indexes, 109 constraints. `rls_auto_enable` is Supabase's platform function, not ours.
+- `backend/scripts/isolation-test.mjs` runs the real Worker code locally against the production database. It uses a throwaway ES256 key generated in-process to authenticate two synthetic subjects: **17/17 pass**. Covered: profile, contact and draft persistence, cross-user reads, overwrites and deletes refused, Proof storage reachable, cleanup. The leftover test profile row was deleted afterwards; all user tables are back to 0 rows.
+- Production health reports `database:true`; protected routes return 401 without a session.
+- Not yet evidenced: a live Privy browser login against production (needs the owner to sign in) and real x402 receipt rows (x402 stays disabled).
