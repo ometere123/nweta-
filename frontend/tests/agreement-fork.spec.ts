@@ -49,7 +49,7 @@ async function openAgreement(page:Page,address:string){
   await page.getByLabel("Agreement account address").fill(address);
   await page.getByRole("button",{name:"Read account",exact:true}).click();
   await expect(page.getByRole("heading",{name:"Fixed-term agreement"})).toBeVisible();
-  await page.getByRole("button",{name:"Connect wallet"}).click();
+  await page.getByRole("button",{name:/Browser wallet|Connect a browser wallet/}).first().click();
 }
 
 test("connected browser wallets create, fund, consent, approve, recover and close",async ({browser},info)=>{
@@ -58,7 +58,7 @@ test("connected browser wallets create, fund, consent, approve, recover and clos
   expect(await rpc("web3_clientVersion")).toMatch(/^anvil\//i);
   expect(await rpc("eth_chainId")).toBe("0xc4");
   const payer=await withWallet(browser,owner);
-  await payer.getByRole("button",{name:"Connect wallet"}).click();
+  await payer.getByRole("button",{name:/Browser wallet|Connect a browser wallet/}).first().click();
   for(const [label,value] of [
     ["Agent wallet",agent],["Trusted approver wallet",approver],["Agent payout recipient",recipient],
     ["Task label","Fork browser test"],["Term in days","1"],["Daily budget in USDC","1"],["Payment cap in USDC","0.5"],

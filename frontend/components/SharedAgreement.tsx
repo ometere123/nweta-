@@ -8,6 +8,7 @@ import {
 import {chain, client} from "../lib/chain";
 import {CreateSharedAgreement,amountUnits,isSharedAccountRuntime,matchesSharedDescriptors,sharedCreationConfigured} from "./CreateSharedAgreement";
 import {SharedRecovery} from "./SharedRecovery";
+import {SignerPicker} from "./wallet/Wallets";
 
 const abi = parseAbi([
   "function sharedArithmetic() view returns (bool)",
@@ -117,10 +118,8 @@ export function SharedAgreement() {
     catch (error) { setNotice(error instanceof Error ? error.message.split("\n")[0] : "The request failed"); }
     finally { setBusy(false); }
   }
-  async function connect() {
-    const wallet = (window as Window & {ethereum?: EIP1193Provider}).ethereum;
-    if (!wallet) throw Error("Open this page with an Ethereum browser wallet");
-    const [account] = await wallet.request({method:"eth_requestAccounts"});
+  // Privy embedded or linked wallet, or an injected wallet; the picker returns a provider on chain 196.
+  function connect(account: Address, wallet: EIP1193Provider) {
     if (!account || !isAddress(account)) throw Error("The wallet did not return an account");
     setProvider(wallet);
     setSigner(account);
@@ -262,7 +261,7 @@ export function SharedAgreement() {
       <label>Agreement account address<input value={lookup} onChange={event=>setLookup(event.target.value)} required/></label>
       <button disabled={busy}>Read account</button>
     </form>}
-    {enabled && !signer && (agreement||sharedCreationConfigured) && <button disabled={busy} onClick={()=>void action(connect)}>Connect wallet</button>}
+    {enabled && !signer && (agreement||sharedCreationConfigured) && <SignerPicker role="participant" busy={busy} onPick={(a,p)=>connect(a,p)}/>}
     {enabled&&signer&&provider&&<CreateSharedAgreement signer={signer} provider={provider} onCreated={open}/>}
     {agreement && <>
       <h2>Fixed-term agreement</h2>

@@ -6,16 +6,13 @@ import {Screen} from "./experience/Screen";
 import {demo,disabled,type Session,type WalletInfo} from "./experience/model";
 import {chain,client,factory,factoryAbi,vaultAbi} from "../lib/chain";
 import {capabilities,privyAppId} from "../lib/capabilities";
+import {privyConfig} from "./wallet/Wallets";
 
 // Sign-in is wrapped whenever Privy is configured. Settlement is a separate capability:
 // nothing here deploys a contract, funds a wallet or sends a transaction on sign-in.
 export function Experience({route}:{route:string}){
   if(!capabilities.authentication)return <Screen route={route} session={demo}/>;
-  return <PrivyProvider appId={privyAppId} config={{
-    defaultChain:chain,supportedChains:[chain],loginMethods:["email","wallet"],
-    appearance:{theme:"light",accentColor:"#682B35",landingHeader:"Sign in to Nweta",walletChainType:"ethereum-only"},
-    embeddedWallets:{ethereum:{createOnLogin:"users-without-wallets"}},
-  }}><Authenticated route={route}/></PrivyProvider>;
+  return <PrivyProvider appId={privyAppId} config={privyConfig}><Authenticated route={route}/></PrivyProvider>;
 }
 
 const parseChain=(id?:string)=>{const n=Number(String(id||"").split(":").pop());return Number.isFinite(n)&&n>0?n:undefined};

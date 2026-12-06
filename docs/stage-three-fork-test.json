@@ -1,56 +1,56 @@
 {
   "evidence": "isolated Anvil fork of X Layer; impersonated deployer; test-only roles",
-  "at": "2026-12-06T12:32:11.224Z",
+  "at": "2026-12-06T13:19:04.855Z",
   "rows": [
     {
       "label": "Descriptor sumBlock (circuit 40)",
       "nonce": 10,
       "address": "0xdcd780078139f8398ce5e94a917fc6605f2379a8",
       "gasUsed": "1901755",
-      "costWei": "33349139546655"
+      "costWei": "33350974740230"
     },
     {
       "label": "Descriptor sum (circuit 41)",
       "nonce": 11,
       "address": "0x5a714d909521555e2ee5def06f047419bcba032a",
       "gasUsed": "2099403",
-      "costWei": "24727051953405"
+      "costWei": "24728412366549"
     },
     {
       "label": "Descriptor compare (circuit 42)",
       "nonce": 12,
       "address": "0x3a8dd616d98fa39b178703b6201c3bfff264057f",
       "gasUsed": "1915025",
-      "costWei": "19792369372650"
+      "costWei": "19793457106850"
     },
     {
       "label": "Descriptor repeat (circuit 38)",
       "nonce": 13,
       "address": "0xa9991c8a732146baae15cf6f5431722d8f5c85d0",
       "gasUsed": "1866204",
-      "costWei": "12954981019356"
+      "costWei": "12955693909284"
     },
     {
       "label": "Descriptor brake (circuit 39)",
       "nonce": 14,
       "address": "0xe0e62cc174abd823062487f2b7c20be5f5032c02",
       "gasUsed": "1867562",
-      "costWei": "8707195942146"
+      "costWei": "8707674038018"
     },
     {
       "label": "Descriptor root (circuit 43)",
       "nonce": 15,
       "address": "0x27493d5ccb8de2151e8ae6b4d1233f691d633127",
       "gasUsed": "2385820",
-      "costWei": "7470806441340"
+      "costWei": "7471214416560"
     },
     {
       "label": "NwetaPolicyAccount",
       "nonce": 16,
       "address": "0xa10ee1fdcb412e5e5b65c79644a1faa248e741e2",
       "gasUsed": "4755074",
-      "costWei": "10007348047588"
+      "costWei": "10007894881098"
     }
   ],
-  "totalCostWei": "117008892323140"
+  "totalCostWei": "117015321458589"
 }

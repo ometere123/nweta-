@@ -59,9 +59,21 @@ export function expectedData(record,row){
   }
   const a=row.roles,t=row.terms;
   assert.ok(a&&t,'Account row is a template: owner-supplied roles and terms are required');
-  const shared=[addr.sum,addr.sum,addr.compare,'0x'+'00'.repeat(20),addr.root];
-  return code.account+cast('abi-encode',ACCOUNT_SIG,OWNER,a.agent,a.approver,USDC,
-    '('+['budget','cap','reserve','approvalThreshold','allowance','starts','ends'].map(k=>t[k])+')',a.taskScope,a.payout,'['+shared+']').slice(2);
+  return code.account+cast('abi-encode',ACCOUNT_SIG,OWNER,a.agent,a.approver,USDC,termsTuple(t),a.taskScope,a.payout,'['+sharedDescriptors(record)+']').slice(2);
+}
+const TERM_KEYS=['budget','cap','reserve','approvalThreshold','allowance','starts','ends'];
+const termsTuple=t=>'('+TERM_KEYS.map(k=>t[k])+')';
+// [budget, reserve, quorum, brake, composite] = [sum, sum, compare, none, root]
+export function sharedDescriptors(record){
+  const first=BigInt(record.firstNonce),addr=Object.fromEntries(ORDER.map((k,i)=>[k,predicted(first+BigInt(i))]));
+  return [addr.sum,addr.sum,addr.compare,'0x'+'00'.repeat(20),addr.root];
+}
+// Independent recomputation of the constructor's terms hash:
+// keccak256(abi.encode(chainid, this, owner, agent, approver, token, config, task, recipient, circuits))
+export function termsHash(account,row,shared){
+  const a=row.roles;
+  return cast('keccak',cast('abi-encode','f(uint256,address,address,address,address,address,(uint32,uint32,uint32,uint32,uint32,uint32,uint32),bytes32,address,address[5])',
+    196,account,OWNER,a.agent,a.approver,USDC,termsTuple(row.terms),a.taskScope,a.payout,'['+shared+']'));
 }
 
 export function loadRecord(path){
@@ -90,6 +102,8 @@ export async function postcheck(chain,record,index,hash){
   const tx=await chain.r('eth_getTransactionByHash',[hash]),receipt=await chain.r('eth_getTransactionReceipt',[hash]);
   assert.ok(tx&&receipt,'Missing transaction or receipt '+hash);
   assert.equal(receipt.status,'0x1','Transaction reverted '+hash);
+  const canonical=await chain.r('eth_getBlockByNumber',[receipt.blockNumber,false]);
+  assert.equal(canonical?.hash,receipt.blockHash,'Receipt block is not canonical (reorg?) for '+hash);
   assert.equal(lower(tx.from),OWNER);
   assert.equal(tx.to,null,'Expected a contract creation');
   assert.equal(lower(tx.input),lower(u.data),'Creation data differs for '+hash);
@@ -112,11 +126,18 @@ export async function postcheck(chain,record,index,hash){
     assert.equal((await chain.call(address,cast('calldata','modularSum()'),at)).slice(-1),'1','Account did not bind the d8 graph');
     const s=await inspectAgreement(address,{rpcUrl:chain.rpc.url}); // immutable roles and terms
     assert.equal(lower(s.owner),OWNER);
+    assert.equal(lower(s.asset),USDC,'Account asset is not X Layer USDC');
     for(const [k,v] of [['agent',row.roles.agent],['approver',row.roles.approver],['agentRecipient',row.roles.payout],['taskScope',row.roles.taskScope]])
       assert.equal(lower(s[k]),lower(v),'Account '+k+' differs');
     for(const k of Object.keys(row.terms))assert.equal(String(s.config[k]),String(row.terms[k]),'Account term '+k+' differs');
     assert.equal(s.accepted,false);assert.equal(s.revoked,false);
-    result.account={terms:s.terms,agent:s.agent,approver:s.approver,payout:s.agentRecipient};
+    // Descriptor bindings, in constructor order [budget, reserve, quorum, brake, composite].
+    const shared=sharedDescriptors(record);
+    for(const [i,view] of ['budgetCircuit','reserveCircuit','quorumCircuit','brakeCircuit','compositeCircuit'].entries())
+      assert.equal(lower('0x'+(await chain.call(address,cast('calldata',view+'()'),at)).slice(-40)),lower(shared[i]),'Account '+view+' binding differs');
+    const expectedTerms=termsHash(address,row,shared);
+    assert.equal(s.terms,expectedTerms,'Terms hash differs from the independently computed value');
+    result.account={terms:s.terms,expectedTerms,agent:s.agent,approver:s.approver,payout:s.agentRecipient,asset:s.asset,descriptors:shared};
   }
   return result;
 }
@@ -130,8 +151,15 @@ export async function reconcile(chain,{record},log){
   const rows=[];
   for(const [index,row] of record.transactions.entries()){
     const n=BigInt(row.nonce);
-    if(n>=live){rows.push({index,label:row.label,status:row.unsignedTransaction?'open':'template'});continue;}
     const mine=events.filter(e=>e.nonce===Number(n));
+    if(n>=live){
+      // An intent, submission or unknown outcome after the last explicit resolution blocks the run,
+      // even though the nonce is unchanged: a missing receipt does not prove nothing was broadcast.
+      const lastResolved=mine.findLastIndex(e=>e.event==='resolved');
+      const unresolved=mine.slice(lastResolved+1).filter(e=>['intent','submitted','unknown'].includes(e.event));
+      if(unresolved.length)throw Error(`Nonce ${n} has an unresolved ${unresolved.at(-1).event} in the journal. Check the mempool and explorer, then run: node protocol/stage-three.mjs resolve --nonce ${n} --reason "<what you checked>"`);
+      rows.push({index,label:row.label,status:row.unsignedTransaction?'open':'template'});continue;
+    }
     let hash=mine.findLast(e=>e.hash)?.hash;
     if(!hash){
       const intent=mine.findLast(e=>e.event==='intent');
@@ -190,7 +218,12 @@ export function checkApproval(recordPath,approvalPath='docs/stage-three-approval
   }
   const approved=execFileSync('git',['show',approval.commit+':'+recordPath]);
   assert.equal(createHash('sha256').update(approved).digest('hex'),approval.recordSha256,'Record hash differs from approval');
-  assert.ok(BigInt(JSON.parse(approved.toString()).maximumWei)<=BigInt(approval.maximumWei),'Record maximum exceeds the approved ceiling');
+  const approvedRecord=JSON.parse(approved.toString());
+  assert.ok(BigInt(approvedRecord.maximumWei)<=BigInt(approval.maximumWei),'Record maximum exceeds the approved ceiling');
+  // Exact transaction count and execution order.
+  assert.equal(approval.transactionCount,approvedRecord.transactions.length,'Approved transaction count differs');
+  assert.deepEqual(approval.order,approvedRecord.transactions.map(t=>t.label),'Approved execution order differs');
+  assert.equal(approval.firstNonce,String(approvedRecord.firstNonce),'Approved first nonce differs');
   return approval;
 }
 
@@ -240,14 +273,32 @@ export async function execute(chain,loaded,log,{local,account,maxSteps=Infinity}
 // Regenerates the account row from owner-supplied roles and terms (unsigned; needs approval).
 export function accountRow(loaded,o){
   const {record}=loaded,index=record.transactions.findIndex(r=>r.kind==='account'),row=record.transactions[index];
-  const addr=k=>{assert.match(o[k]??'',/^0x[0-9a-fA-F]{40}$/,'--'+k+' must be an address');return o[k];};
-  const roles={agent:addr('agent'),approver:addr('approver'),payout:addr('payout'),taskScope:cast('keccak',o['task-text']??'')};
-  assert.ok(o['task-text'],'--task-text is required');
-  const distinct=new Set([OWNER,roles.agent,roles.approver].map(lower));
-  assert.equal(distinct.size,3,'Owner, agent and approver must be distinct');
-  const terms={};for(const [k,f] of [['budget','budget'],['cap','cap'],['reserve','reserve'],['approvalThreshold','threshold'],['allowance','allowance'],['starts','starts'],['ends','ends']]){
-    assert.match(o[f]??'',/^\d{1,10}$/,'--'+f+' must be an unsigned 32-bit integer');terms[k]=o[f];assert.ok(BigInt(o[f])<2n**32n);}
-  assert.ok(BigInt(terms.cap)<=BigInt(terms.budget)&&BigInt(terms.starts)<BigInt(terms.ends)&&BigInt(terms.allowance)>0n,'Inconsistent terms');
+  assert.equal(row?.kind,'account','Record has no account row');
+  return {...validateAccountInputs(o),row,index};
+}
+// Rejects zero or malformed addresses, colliding roles, empty task, zero limits where prohibited,
+// uint32 overflow and invalid validity windows.
+export function validateAccountInputs(o,now=Math.floor(Date.now()/1000)){
+  const zero=/^0x0{40}$/i;
+  const addr=k=>{assert.match(o[k]??'',/^0x[0-9a-fA-F]{40}$/,'--'+k+' must be an address');assert.ok(!zero.test(o[k]),'--'+k+' must not be the zero address');return o[k];};
+  assert.ok(typeof o['task-text']==='string'&&o['task-text'].trim().length>0&&o['task-text'].length<=500,'--task-text is required (at most 500 characters)');
+  const roles={agent:addr('agent'),approver:addr('approver'),payout:addr('payout'),taskScope:cast('keccak',o['task-text'])};
+  assert.equal(new Set([OWNER,roles.agent,roles.approver].map(lower)).size,3,'Owner, agent and approver must be distinct');
+  assert.ok(![OWNER,USDC].includes(lower(roles.payout)),'Payout must not be the owner or the USDC contract');
+  const terms={};
+  for(const [k,f] of [['budget','budget'],['cap','cap'],['reserve','reserve'],['approvalThreshold','threshold'],['allowance','allowance'],['starts','starts'],['ends','ends']]){
+    assert.match(o[f]??'',/^(0|[1-9]\d{0,9})$/,'--'+f+' must be an unsigned integer');
+    assert.ok(BigInt(o[f])<2n**32n,'--'+f+' exceeds uint32');terms[k]=o[f];
+  }
+  for(const k of ['budget','cap','allowance'])assert.ok(BigInt(terms[k])>0n,k+' must be greater than zero');
+  assert.ok(BigInt(terms.cap)<=BigInt(terms.budget),'cap must not exceed budget');
+  assert.ok(BigInt(terms.starts)<BigInt(terms.ends),'starts must precede ends');
+  assert.ok(Number(terms.ends)>now,'ends must be in the future');
+  assert.ok(Number(terms.ends)-Number(terms.starts)<=366*86400,'validity window exceeds one year');
+  return {roles,terms,taskText:o['task-text']};
+}
+export function accountRowFrom(loaded,o){
+  const {record}=loaded;const {roles,terms,row,index}=accountRow(loaded,o);
   const filled={...row,label:'NwetaPolicyAccount',roles,terms,taskText:o['task-text'],predictedAddress:predicted(BigInt(row.nonce))};
   const data=expectedData(record,filled),gas=BigInt(row.gasLimit),maxFee=BigInt(record.maxFeePerGasWei);
   filled.unsignedTransaction={chainId:196,type:2,from:OWNER,to:null,nonce:hex(row.nonce),value:'0x0',data,gas:hex(gas),maxFeePerGas:hex(maxFee),maxPriorityFeePerGas:hex(record.maxPriorityFeePerGasWei)};
@@ -273,8 +324,20 @@ if(import.meta.url===pathToFileURL(process.argv[1]).href){
     const out={stage:'d8 Stage 3',record:{path:loaded.path,sha256:loaded.sha256},verifiedAt:new Date().toISOString(),rpc:local?'local fork':'X Layer mainnet',
       liveNonce:s.liveNonce,confirmed,open:s.rows.filter(r=>r.status!=='confirmed').map(r=>r.label),
       totalCostWei:String(confirmed.reduce((t,r)=>t+BigInt(r.costWei),0n))};
+    out.complete=out.open.length===0&&confirmed.length===loaded.record.transactions.length;
     if(opts.out)writeFileSync(opts.out,JSON.stringify(out,null,2)+'\n');print(out);
-  }else if(command==='account'){const out=accountRow(loaded,opts);const file=opts.out??'docs/xlayer-stage-three-account.json';
+    if(!out.complete){console.error('Stage 3 is NOT complete: '+out.open.length+' row(s) open.');process.exitCode=2;}
+  }else if(command==='resolve'){
+    // Explicit operator resolution of an unresolved intent. Refuses while anything is pending or the nonce moved.
+    assert.match(opts.nonce??'',/^\d+$/,'--nonce is required');assert.ok((opts.reason??'').length>=10,'--reason must say what was checked');
+    const live=await chain.nonce('latest'),pending=await chain.nonce('pending');
+    assert.equal(pending,live,'A transaction is pending; wait for it instead of resolving');
+    assert.equal(live,BigInt(opts.nonce),'The nonce has moved: the transaction was mined. Reconcile instead of resolving.');
+    const intent=readJournal(log).findLast(e=>e.nonce===Number(opts.nonce)&&e.event==='intent');
+    if(intent){const h=await findByNonce(chain,BigInt(opts.nonce),intent.block);assert.equal(h,null,'A transaction with this nonce exists: '+h);}
+    journal(log,{event:'resolved',nonce:Number(opts.nonce),reason:opts.reason,liveNonce:String(live)});
+    print({resolved:Number(opts.nonce)});
+  }else if(command==='account'){const out=accountRowFrom(loaded,opts);const file=opts.out??'docs/xlayer-stage-three-account.json';
     writeFileSync(file,JSON.stringify(out,null,2)+'\n');print({written:file,maximumWei:out.maximumWei,account:out.transactions.at(-1).predictedAddress});}
-  else throw Error('Usage: node protocol/stage-three.mjs reconcile|preflight|execute|verify|account ...');
+  else throw Error('Usage: node protocol/stage-three.mjs reconcile|preflight|execute|verify|resolve|account ...');
 }
