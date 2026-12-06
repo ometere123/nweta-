@@ -27,8 +27,9 @@
         "INDEXER_CONFIRMATIONS": "12",
         "INDEXER_BATCH_SIZE": "100",
         "INDEXER_MAX_RANGES": "8",
-        // Set from the verified Stage 3 deployment block, then DECISION_INDEXER_ENABLED=true.
-        "DECISION_INDEXER_ENABLED": "false",
+        // Verified Stage 3 deployment block (tx 0x7b0d8ccd…d724).
+        "INDEXER_START_BLOCK": "77819788",
+        "DECISION_INDEXER_ENABLED": "true",
         "LEGACY_TRANSFER_INDEXER": "false",
         "X402_ENABLED": "false",
         "X402_RESOURCE_URL": "https://nweta-api.delealufejoel.workers.dev/v1/x402/report",
@@ -38,8 +39,8 @@
       // Shared per-IP limit for public mainnet evaluation (free-plan Workers rate limiting).
       "durable_objects": { "bindings": [{ "name": "LIMITER", "class_name": "RateLimiter" }] },
       "ratelimits": [{ "name": "PUBLIC_LIMITER", "namespace_id": "1961", "simple": { "limit": 20, "period": 60 } }],
-      // Cron stays off until Stage 3 is verified; the decision indexer is also gated by DECISION_INDEXER_ENABLED.
-      "triggers": { "crons": [] },
+      // Stage 3 verified: the cron runs the d8 decision indexer every five minutes.
+      "triggers": { "crons": ["*/5 * * * *"] },
       "observability": { "enabled": true }
     }
   }

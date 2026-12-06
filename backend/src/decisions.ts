@@ -49,7 +49,10 @@ export function decode(account: string, logs: RawLog[]): Record_[] {
 
 export type Official = { address: Address; deployTx: Hex; deployer: Address };
 /** Official accounts are recorded in the mainnet manifest after a verified Stage 3. Empty until then. */
-export const OFFICIAL_ACCOUNTS: Official[] = [];
+export const OFFICIAL_ACCOUNTS: Official[] = [
+  // Stage 3 (verified 2026-12-06): deployment block 77819788, docs/stage-three-verification.json.
+  { address: "0xa10Ee1fDCB412e5e5B65C79644A1FAA248E741e2", deployTx: "0x7b0d8ccdbc73087840905879cc1840219db83473bb75b75529f9d00e4407d724", deployer: "0x13f0a2d6D9f5fE9beC60CedF53D2a020Da3A3710" },
+];
 
 export type ChainClient = {
   head(): Promise<bigint>;

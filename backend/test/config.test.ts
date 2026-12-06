@@ -18,11 +18,12 @@ describe("configuration preflight", () => {
   it("reports disabled features as disabled, not as failures", () => {
     const r = readiness(base).capabilities;
     expect(r.settlement).toBe("disabled"); expect(r.x402).toBe("disabled"); expect(r.legacyVault).toBe("disabled"); expect(r.accountAbstraction).toBe("disabled");
-    expect(r.agreementAccount).toBe("awaiting-deployment");
+    expect(r.agreementAccount).toBe("configured"); // Stage 3 verified: the official account is recorded
   });
-  it("fails closed: flags alone never make settlement or x402 configured", () => {
+  it("after Stage 3: x402 still needs its fields; settlement follows only the explicit LIVE_ENABLED flag", () => {
     const r = readiness({ ...base, LIVE_ENABLED: "true", X402_ENABLED: "true", DECISION_INDEXER_ENABLED: "true" }).capabilities;
-    expect(r.settlement).toBe("awaiting-deployment"); expect(r.x402).toBe("awaiting-deployment"); expect(r.decisionIndexer).toBe("awaiting-deployment");
+    // With the official account recorded, x402 still needs its account, actor, recipient, token and storage.
+    expect(r.x402).toBe("missing"); expect(r.settlement).toBe("configured"); expect(r.decisionIndexer).toBe("missing"); // base has no database
   });
   it("never echoes secret values", () => {
     const secret = "f".repeat(64);

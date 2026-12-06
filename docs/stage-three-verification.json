@@ -1,0 +1,127 @@
+{
+  "stage": "d8 Stage 3",
+  "record": {
+    "path": "docs/xlayer-stage-three-account.json",
+    "sha256": "ed37de7ef5617db44b2871dc16af31e3057e1bcf57c0d44a8234b2f68d8d9c91"
+  },
+  "verifiedAt": "2026-12-06T20:27:47.903Z",
+  "rpc": "X Layer mainnet",
+  "liveNonce": "17",
+  "confirmed": [
+    {
+      "index": 0,
+      "status": "confirmed",
+      "label": "Descriptor sumBlock (circuit 40)",
+      "nonce": 10,
+      "hash": "0xb4d6d69fa2ee8ca8ee2dd0559c50cd9d02e69a2da426ae0b89c7f21028c4956c",
+      "block": 77816610,
+      "address": "0xdcd780078139f8398ce5e94a917fc6605f2379a8",
+      "gasUsed": "1901755",
+      "effectiveGasPriceWei": "20000001",
+      "l1FeeWei": "0",
+      "costWei": "38035101901755",
+      "verified": true
+    },
+    {
+      "index": 1,
+      "status": "confirmed",
+      "label": "Descriptor sum (circuit 41)",
+      "nonce": 11,
+      "hash": "0xc9750be0365bf8e9ff3f1556367bc229e70a28ac261c7d76d503caf81f11f349",
+      "block": 77818138,
+      "address": "0x5a714d909521555e2ee5def06f047419bcba032a",
+      "gasUsed": "2099403",
+      "effectiveGasPriceWei": "20000001",
+      "l1FeeWei": "0",
+      "costWei": "41988062099403",
+      "verified": true
+    },
+    {
+      "index": 2,
+      "status": "confirmed",
+      "label": "Descriptor compare (circuit 42)",
+      "nonce": 12,
+      "hash": "0xe145a8f352981020970327abc0184414559c9ede4d7622ebbc0953c553e4089a",
+      "block": 77818298,
+      "address": "0x3a8dd616d98fa39b178703b6201c3bfff264057f",
+      "gasUsed": "1915025",
+      "effectiveGasPriceWei": "20000001",
+      "l1FeeWei": "0",
+      "costWei": "38300501915025",
+      "verified": true
+    },
+    {
+      "index": 3,
+      "status": "confirmed",
+      "label": "Descriptor repeat (circuit 38)",
+      "nonce": 13,
+      "hash": "0x3d4af15c54df2b7739b2ec84e9bbb684de7224e60ab66700ad4bfef0f12a3f31",
+      "block": 77818379,
+      "address": "0xa9991c8a732146baae15cf6f5431722d8f5c85d0",
+      "gasUsed": "1866204",
+      "effectiveGasPriceWei": "20000001",
+      "l1FeeWei": "0",
+      "costWei": "37324081866204",
+      "verified": true
+    },
+    {
+      "index": 4,
+      "status": "confirmed",
+      "label": "Descriptor brake (circuit 39)",
+      "nonce": 14,
+      "hash": "0xf5c936c400ecee5b5815ac97ad9c211e666e76e8b6ff470a1353264a887b97aa",
+      "block": 77818701,
+      "address": "0xe0e62cc174abd823062487f2b7c20be5f5032c02",
+      "gasUsed": "1867562",
+      "effectiveGasPriceWei": "20000001",
+      "l1FeeWei": "0",
+      "costWei": "37351241867562",
+      "verified": true
+    },
+    {
+      "index": 5,
+      "status": "confirmed",
+      "label": "Descriptor root (circuit 43)",
+      "nonce": 15,
+      "hash": "0xe256fe7ce930c60448258857994859a0a7d9a0f07de421881cf0496b0ea5cc15",
+      "block": 77818988,
+      "address": "0x27493d5ccb8de2151e8ae6b4d1233f691d633127",
+      "gasUsed": "2385820",
+      "effectiveGasPriceWei": "20000001",
+      "l1FeeWei": "0",
+      "costWei": "47716402385820",
+      "verified": true
+    },
+    {
+      "index": 6,
+      "status": "confirmed",
+      "label": "NwetaPolicyAccount",
+      "nonce": 16,
+      "hash": "0x7b0d8ccdbc73087840905879cc1840219db83473bb75b75529f9d00e4407d724",
+      "block": 77819788,
+      "address": "0xa10ee1fdcb412e5e5b65c79644a1faa248e741e2",
+      "gasUsed": "4755698",
+      "effectiveGasPriceWei": "20000001",
+      "l1FeeWei": "0",
+      "costWei": "95113964755698",
+      "account": {
+        "terms": "0x801c7ab001eb46740b5c07eab48c25f536131221ca3b20ea79618f4847f8901c",
+        "expectedTerms": "0x801c7ab001eb46740b5c07eab48c25f536131221ca3b20ea79618f4847f8901c",
+        "agent": "0x3266f707d20c30869eb705844de4af02408f79e8",
+        "approver": "0xdd23ebd12f7e3e873728a296509deaf380f0e641",
+        "payout": "0xfd69a5d0b8330dc86e266304b3d1abe3f57b9d09",
+        "asset": "0xb6ceceab302e2e4948951ee7843fc24e92933061",
+        "descriptors": [
+          "0x5a714D909521555E2Ee5def06F047419BcBA032a",
+          "0x5a714D909521555E2Ee5def06F047419BcBA032a",
+          "0x3a8dd616D98Fa39b178703b6201C3bffF264057f",
+          "0x0000000000000000000000000000000000000000",
+          "0x27493d5ccb8DE2151E8ae6B4D1233f691D633127"
+        ]
+      }
+    }
+  ],
+  "open": [],
+  "totalCostWei": "335829356791467",
+  "complete": true
+}
