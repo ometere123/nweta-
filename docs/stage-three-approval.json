@@ -1,5 +1,5 @@
 {
-  "commit": "decb9c18002534062805be4936f33593b52000c0",
+  "commit": "d782362b6035d13a38898d397e1a7e32fa1506b5",
   "record": "docs/xlayer-stage-three-account.json",
   "recordSha256": "ed37de7ef5617db44b2871dc16af31e3057e1bcf57c0d44a8234b2f68d8d9c91",
   "maximumWei": "1007448500000000",
@@ -17,6 +17,6 @@
     "Descriptor root (circuit 43)",
     "NwetaPolicyAccount"
   ],
-  "approvedBy": "owner, in chat, 2026-12-06",
+  "approvedBy": "owner, in chat, 2026-12-06 (re-approved at d782362 after the cast argument-order fix)",
   "scope": "Proposal A only. Not Proposal B, funding, USDC transfers, npm publication, paid model usage, DeWEB or submission."
 }

@@ -236,3 +236,5 @@ The owner approved Proposal A in chat.
 - **Journal:** the executor journaled the attempt as `unknown` and stopped. It was resolved with `stage-three.mjs resolve --nonce 10` after the chain check.
 - **Fix:** `protocol/stage-three.mjs` `sign()` now puts every option before `--create <bytecode>`. A dry parse with a nonexistent keystore gets past argument parsing.
 - **Approval:** `stage-three.mjs` is a bound file, so the approval for `decb9c1` no longer matches. Execution needs the owner's approval of the commit that contains this fix. Every other value is unchanged.
+
+- **Re-approval (2026-12-06):** the owner approved Proposal A at `d782362b6035d13a38898d397e1a7e32fa1506b5` with every other value unchanged. The approval file is updated.
