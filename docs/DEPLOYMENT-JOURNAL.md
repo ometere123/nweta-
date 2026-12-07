@@ -516,3 +516,20 @@ The owner approved the revised DeWEB proposal at commit `06909a3ab26b513b7bab4cc
 - Fork rehearsal: 30/30 checks pass ([tapesend-fork-rehearsal.json](tapesend-fork-rehearsal.json)).
 - Deployer: 829,551,023,693,552 wei, next nonce 32. No funding needed.
 - **Not approved, not signed, not broadcast.**
+
+## TapeSend notifications: execution log
+
+| Step | Transaction | Block | Gas used | Cost (wei) | Check |
+| --- | --- | --- | --- | --- | --- |
+| 1 Agreement accepted | `0xaac1e5be65ae40e114132c50a80f71bfd4b1803582f8c02f092ec23d4f1bfc22` | 77,874,377 | 190,859 | 3,817,180,190,859 | Success; same block hash on two providers; guard admitted; nonce 32 to 33 |
+| 2 Approval required | `0xafaa72efaecd42cf6f660724e163c73edae6b20279a2efff2649c3fb50a5d2ea` | 77,874,613 | 158,080 | 3,161,600,158,080 | Success; same block hash on two providers; guard admitted; nonce 33 to 34 |
+
+**Step 3 unresolved outcome.**
+- The executor signed `0xd9dbb3657c48271d1496d2a098935be49e258ce245e98e71fba685aab15a3c47` at nonce 34. Sending it to the local guard failed 13 ms later with "fetch failed".
+- Read-only reconciliation:
+  - The guard has no record of the request, so it was never admitted or forwarded.
+  - `rpc.xlayer.tech`, `xlayer.drpc.org` and `xlayerrpc.okx.com` do not know the hash.
+  - Latest and pending nonce are both 34 on two providers.
+  - The balance is unchanged at 822,572,243,344,613 wei, and the inbox holds 2 digests.
+- Cause: the guard server closed idle keep-alive connections after 5 s, and the executor reused one. The guard now keeps idle connections for 600 s.
+- **Not resent.** Awaiting the owner's decision.

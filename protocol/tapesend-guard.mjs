@@ -42,7 +42,7 @@ async function admit(raw){
   return {hash:t.hash,nonce:String(nonce),reasons,gate:gate.reports};
 }
 
-createServer(async(req,res)=>{
+const server=createServer(async(req,res)=>{
   let body='';for await(const c of req)body+=c;
   try{
     const msg=JSON.parse(body);
@@ -58,4 +58,8 @@ createServer(async(req,res)=>{
     const out=await upstream(body);
     res.writeHead(200,{'content-type':'application/json'});res.end(out);
   }catch(e){res.writeHead(502,{'content-type':'application/json'});res.end(JSON.stringify({jsonrpc:'2.0',id:null,error:{code:-32000,message:'guard: '+e.message}}));}
-}).listen(PORT,'127.0.0.1',()=>console.log('TapeSend broadcast guard on http://127.0.0.1:'+PORT+' -> '+UPSTREAM));
+});
+// The executor's fetch keeps idle sockets open; a server closing them first makes the next request fail before it arrives
+// ("fetch failed"). Keep idle connections far longer than the gap between the executor's calls.
+server.keepAliveTimeout=600_000;server.headersTimeout=601_000;
+server.listen(PORT,'127.0.0.1',()=>console.log('TapeSend broadcast guard on http://127.0.0.1:'+PORT+' -> '+UPSTREAM));
