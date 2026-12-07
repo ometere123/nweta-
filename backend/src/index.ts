@@ -15,6 +15,7 @@ import type { Context, Env } from "./env";
 import { takeToken, type LimiterNamespace } from "./limiter";
 import { handleMcp } from "./mcp";
 import { OFFICIAL_ACCOUNTS } from "./decisions";
+import { checkAudio, classifyProvider, classifyThrown, MAX_TRANSCRIBE_BODY, publicMessage } from "./voice";
 export { RateLimiter } from "./limiter";
 import { createHostedSeller } from "../../protocol/x402-hosted.mjs";
 import { verifyMessage } from "viem";
@@ -49,7 +50,8 @@ app.use("*", async (c, next) => {
   c.header("Referrer-Policy", "no-referrer");
   c.header("X-Frame-Options", "DENY");
   c.header("X-Request-ID", requestId);
-  const maxBody = Number(c.env.MAX_BODY_BYTES || 1_000_000);
+  // Only the transcription upload gets its own larger ceiling; every other route keeps the global limit.
+  const maxBody = c.req.path === "/v1/voice/transcribe" && c.req.method === "POST" ? MAX_TRANSCRIBE_BODY : Number(c.env.MAX_BODY_BYTES || 1_000_000);
   const length = Number(c.req.header("Content-Length") || 0);
   if (length > maxBody) throw new HttpError(413, "Request body too large");
   // Overall per-client ceiling on the API, in addition to tighter per-route limits.
@@ -615,17 +617,37 @@ app.post("/v1/voice/interpret", auth, async (c) => {
 });
 
 app.post("/v1/voice/transcribe", auth, async (c) => {
+  const requestId = c.get("requestId");
+  const fail = (category: string, extra: Record<string, unknown> = {}) => {
+    // Sanitized diagnostics only: category, status codes and sizes. Never audio, transcripts, keys or provider bodies.
+    console.warn(JSON.stringify({ requestId, route: "voice.transcribe", category, ...extra }));
+    const m = publicMessage[category];
+    return c.json({ error: m.message, category, requestId }, m.status as 400);
+  };
+  await rateLimit(c, "transcribe", 6, 60_000);
   if (!c.env.OPENAI_API_KEY) throw new HttpError(503, "Speech transcription is not configured");
   const length = Number(c.req.header("Content-Length") || 0);
-  if (length > 5_500_000) throw new HttpError(413, "Audio too large");
-  const form = await c.req.formData();
-  const audio = form.get("audio");
-  if (!(audio instanceof File) || audio.size > 5_000_000 || audio.size === 0 || !/^audio\//.test(audio.type)) throw new HttpError(400, "Invalid audio");
-  const body = new FormData(); body.set("file", audio); body.set("model", "gpt-4o-mini-transcribe");
-  const response = await fetch("https://api.openai.com/v1/audio/transcriptions", { method: "POST", headers: { Authorization: `Bearer ${c.env.OPENAI_API_KEY}` }, body, signal: AbortSignal.timeout(30_000) });
-  if (!response.ok) throw new HttpError(503, "Transcription service failed");
+  if (length > MAX_TRANSCRIBE_BODY) return fail("audio_too_large", { length });
+  if (!/^multipart\/form-data/i.test(c.req.header("Content-Type") || "")) return fail("malformed_upload");
+  let form: FormData;
+  try { form = await c.req.formData(); } catch { return fail("malformed_upload"); }
+  const check = await checkAudio(form.get("audio"));
+  const file = form.get("audio") as File | null;
+  if (!check.ok) return fail(check.category, { size: file instanceof File ? file.size : null, type: file instanceof File ? file.type.split(";")[0].slice(0, 40) : null });
+  const body = new FormData();
+  body.set("file", new File([file as File], check.filename, { type: check.mime }));
+  body.set("model", "gpt-4o-mini-transcribe");
+  let response: Response;
+  try {
+    response = await fetch("https://api.openai.com/v1/audio/transcriptions", { method: "POST", headers: { Authorization: `Bearer ${c.env.OPENAI_API_KEY}` }, body, signal: AbortSignal.timeout(30_000) });
+  } catch (error) { return fail(classifyThrown(error), { container: check.container }); }
+  if (!response.ok) {
+    const code = await response.json().then((x: unknown) => (x as { error?: { code?: string | null } })?.error?.code ?? null, () => null);
+    return fail(classifyProvider(response.status, code), { providerStatus: response.status, providerCode: typeof code === "string" ? code.slice(0, 40) : null, providerRequestId: response.headers.get("x-request-id")?.slice(0, 80) ?? null, container: check.container, size: (file as File).size });
+  }
   const result = await response.json() as { text?: string };
-  return c.json({ text: String(result.text || "").slice(0, 500) });
+  console.log(JSON.stringify({ requestId, route: "voice.transcribe", category: "ok", container: check.container, size: (file as File).size }));
+  return c.json({ text: String(result.text || "").slice(0, 500), requestId });
 });
 
 // Internal: Supabase Cron (pg_net) runs the leased decision indexer. Dedicated token only; no body fields.

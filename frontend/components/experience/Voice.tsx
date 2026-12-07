@@ -1,6 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import type {Contact} from "./model";
+import {hasExplicitCurrency,pickRecordingFormat} from "./recording";
 
 export type Intent={recipient:string;amount:string;currency:string};
 type Api=(path:string,body?:unknown,method?:string)=>Promise<any>;
@@ -38,24 +39,37 @@ export function Voice({signedIn,api,transcribe,contacts,defaultCurrency,speakBac
     rec.current=r;setState("listening");
     try{r.start()}catch{setState("idle");setError("Couldn’t start listening. Try again.")}
   }
+  function release(){stream.current?.getTracks().forEach(t=>t.stop());stream.current=null}
   async function record(){
     setError("");setIntent(null);cancelled.current=false;
-    try{
-      const s=await navigator.mediaDevices.getUserMedia({audio:true});stream.current=s;
-      const r=new MediaRecorder(s);media.current=r;const chunks:Blob[]=[];
-      r.ondataavailable=e=>chunks.push(e.data);
-      r.onstop=async()=>{s.getTracks().forEach(t=>t.stop());if(cancelled.current){setState("idle");return}
-        setState("transcribing");
-        try{setText(await transcribe(new Blob(chunks,{type:r.mimeType})))}catch(e){setError(e instanceof Error&&/not configured/i.test(e.message)?"Recorded transcription isn’t switched on for this site yet. Use “Listen” or type instead.":"Transcription failed. Your recording was not kept. Try again or type.")}finally{setState("idle")}};
-      r.start();setState("recording");setTimeout(()=>{if(r.state==="recording")r.stop()},30000);
-    }catch{setError("Microphone access was blocked or isn’t available. Type your instruction instead.");setState("idle")}
+    if(typeof MediaRecorder==="undefined"||!navigator.mediaDevices?.getUserMedia){setError("Recording isn’t available in this browser. Use “Listen” or type instead.");return}
+    let s:MediaStream;
+    try{s=await navigator.mediaDevices.getUserMedia({audio:true})}catch{setError("Microphone access was blocked or isn’t available. Type your instruction instead.");return}
+    stream.current=s;
+    let r:MediaRecorder;
+    try{const mimeType=pickRecordingFormat(t=>MediaRecorder.isTypeSupported(t));r=mimeType?new MediaRecorder(s,{mimeType}):new MediaRecorder(s)}
+    catch{release();setError("Recording couldn’t start in this browser. Use “Listen” or type instead.");return}
+    media.current=r;const chunks:Blob[]=[];let failed=false;
+    const timer=setTimeout(()=>{if(r.state==="recording")r.stop()},30000);
+    r.ondataavailable=e=>{if(e.data&&e.data.size>0)chunks.push(e.data)};
+    r.onerror=()=>{failed=true;if(r.state!=="inactive")r.stop()};
+    r.onstop=async()=>{clearTimeout(timer);release();media.current=null;
+      if(cancelled.current){setState("idle");return}
+      if(failed){setError("Recording stopped because of a microphone error. Try again or type.");setState("idle");return}
+      // The recorder's own type is authoritative; never relabel the bytes.
+      const blob=new Blob(chunks,{type:(r.mimeType||chunks[0]?.type||"")});
+      if(blob.size===0){setError("Nothing was recorded. Try again, closer to the microphone, or type.");setState("idle");return}
+      setState("transcribing");
+      try{setText(await transcribe(blob))}catch(e){setError(e instanceof Error&&e.message?e.message:"Transcription failed. Your recording was not kept. Try again or type.")}finally{setState("idle")}};
+    try{r.start();setState("recording")}catch{clearTimeout(timer);release();setError("Recording couldn’t start. Try again or type.")}
   }
-  function stop(){if(state==="listening")rec.current?.stop();if(state==="recording")media.current?.stop()}
-  function cancel(){cancelled.current=true;rec.current?.abort();if(media.current?.state==="recording")media.current.stop();stream.current?.getTracks().forEach(t=>t.stop());setInterim("");setState("idle")}
+  function stop(){if(state==="listening")rec.current?.stop();if(state==="recording"&&media.current?.state==="recording")media.current.stop()}
+  function cancel(){cancelled.current=true;rec.current?.abort();if(media.current&&media.current.state!=="inactive")media.current.stop();release();setInterim("");setState("idle")}
 
   async function understand(){
     setError("");setIntent(null);
     if(!text.trim()){setError("Say or type an instruction first, for example “Pay 5000 naira to Amara”.");return}
+    if(!hasExplicitCurrency(text)){setError("Which currency? Say or type it, for example “Pay 5000 naira to Amara”. Nweta won’t guess the currency of a payment.");return}
     setState("understanding");
     try{
       let i:Intent|null=null;
