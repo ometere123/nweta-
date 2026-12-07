@@ -548,3 +548,31 @@ The owner approved the revised DeWEB proposal at commit `06909a3ab26b513b7bab4cc
 - Deployer afterwards: 806,826,022,557,302 wei, nonce 39.
 - `tapesend-exec.mjs verify` passed: 7 digests, each delivered once. A second provider agrees.
 - Circuit ownership is unchanged. DeWEB and TapeKit work. Settlement and x402 are disabled.
+
+## Public mainnet activation (owner-approved, 7 December 2026)
+
+The owner explicitly authorised public activation of the reviewed shared-agreement functionality. No contract, circuit, descriptor or authorization logic changed. No transaction was sent and nothing was spent.
+
+**Read-only checks before activation:**
+- The chain is 196.
+- The asset is USDC (`symbol()` returns `USDC`, 6 decimals) at `0xB6CE…3061`.
+- The demonstration account `0xa10E…41e2` returns `sharedArithmetic=true`, `revoked=true` and `closed=false`.
+- Its descriptors (sum `0x5a71…032a`, compare `0x3a8d…057f` and root `0x2749…3127`) each return processor `0x57F3…a355` and pass `verify()`.
+
+**Flags changed:**
+- Vercel production: `NEXT_PUBLIC_LIVE_ENABLED` changed from false to true.
+- Worker production: `LIVE_ENABLED` changed from false to true (Worker version `1b372379-d28d-454b-a8e4-c03a9944702b`).
+
+**Flags unchanged:**
+- `NEXT_PUBLIC_LEGACY_VAULT`, `NEXT_PUBLIC_ENABLE_FORK_TESTING` and the shared descriptor and account variables.
+- `ACCOUNT_ABSTRACTION_ENABLED` (unset).
+- `LEGACY_TRANSFER_INDEXER=false`.
+- `X402_ENABLED=false`. The hosted seller is bound to the demonstration agreement, and that agreement's agent authority is revoked, so enabling it would not restore spending authority.
+
+**Health after the change:** `/health` reports `live:true` and settlement `configured`. x402, legacy vault and account abstraction are `disabled`.
+
+**Scope of what is live:**
+- Users deploy their own agreement from their own wallet, using the reviewed bytecode and descriptors.
+- They fund it, accept, pay, approve, revoke and close it, signing every transaction themselves.
+- The workspace quick-pay path derives its live state from `capabilities.legacyVault`, which stays false. That path therefore remains a labelled practice preview.
+- Brake reset has no web control. It remains an owner contract call, through the CLI or a wallet.

@@ -1,6 +1,40 @@
 # Nweta final delivery
 
-**Final (2026-12-07).** Circuits 38–43 and the agreement account `0xa10E…41e2` are live on X Layer mainnet. A controlled real-money demonstration is complete: Claude Code accepted, paid 0.03 and bought a 0.01 x402 resource; the owner executed the approved 0.15 (approver signed through Privy), the over-cap refusal and the brake reset. 0.22 USDC paid, 3 refused, 32/32 replays match. The Proof laboratory is published on DeWEB (`43.2.272.tape`, until 2027-12-02) and served by TapeKit at https://43-2-272.tapekit.org/proof. All five npm packages are published. Seven public TapeSend notices of historical demonstration events were delivered on mainnet (0.000022725 OKB). Voice acceptance passed on iPhone. Settlement and x402 are switched off; the agreement is revoked, not closed; TapeSend's hub implementation is trusted by owner decision. The authoritative table is [submission evidence](SUBMISSION-EVIDENCE.md). **Everything below is historical.**
+**Final (2026-12-07).** Circuits 38–43 and the agreement account `0xa10E…41e2` are live on X Layer mainnet. A controlled real-money demonstration is complete: Claude Code accepted, paid 0.03 and bought a 0.01 x402 resource; the owner executed the approved 0.15 (approver signed through Privy), the over-cap refusal and the brake reset. 0.22 USDC paid, 3 refused, 32/32 replays match. The Proof laboratory is published on DeWEB (`43.2.272.tape`, until 2027-12-02) and served by TapeKit at https://43-2-272.tapekit.org/proof. All five npm packages are published. Seven public TapeSend notices of historical demonstration events were delivered on mainnet (0.000022725 OKB). Voice acceptance passed on iPhone. Public agreements are live since the 7 December 2026 activation; the hosted x402 seller is disabled; the demonstration agreement is revoked, not closed; TapeSend's hub implementation is trusted by owner decision. The authoritative table is [submission evidence](SUBMISSION-EVIDENCE.md). **Everything below the capability matrix is historical.**
+
+## Capability matrix (public activation, 7 December 2026)
+
+Evidence keys:
+- **H** is `/health` on the production Worker.
+- **J** is the [deployment journal](DEPLOYMENT-JOURNAL.md).
+- **E** is [submission evidence](SUBMISSION-EVIDENCE.md).
+- **T** is the automated tests.
+
+| Capability | Classification | Evidence and prerequisite |
+| --- | --- | --- |
+| Create a shared agreement (deploy the reviewed bytecode with verified descriptors) | Live with prerequisites | `NEXT_PUBLIC_LIVE_ENABLED=true`. The three descriptors pass `verify()` on processor `0x57F3…a355` (J). Needs your own wallet on X Layer and OKB for gas. |
+| Fund, pay as owner, exact human approval, agent acceptance, agent payment, revocation, closure after expiry, late-deposit recovery | Live with prerequisites | `/agreements`. Settlement is `configured` (H). Needs your own agreement and the role's own signature. The runtime and descriptor checks run before any write. |
+| Policy enforcement (cap, budget, reserve, allowance, recipient, task, dates, duplicate, brake) | Live with prerequisites | Enforced by the account and circuit 43 on every payment. Executed on mainnet: 8 decisions, 32/32 replays (E). |
+| Brake reset (`resetBrake` / `resetAgentBrake`) | Contract or CLI only | No web control. The owner calls it from a wallet or the CLI. Executed historically at `0x2354…3843`. |
+| `/agents/accept` | Live (official account only) | Accepts only the official account. Agents of user-created agreements accept on `/agreements` or through the CLI. |
+| Read-only circuit evaluation, scenario playground, Studio and Library simulation | Live and publicly available | `/demo`, `/circuits`, `/studio`, `/library`. The circuit calls are read-only `eth_call`s; Studio and the Library simulate locally. |
+| Proof explorer and decision indexer | Live and publicly available | `/proof`. The indexer is `configured` (H). |
+| Independent replay (`npx @nweta/cli verify`) | Live and publicly available | Five packages on npm at 0.1.0. 32/32 match (E). |
+| Hosted read-only MCP and local signer (`@nweta/signer`) | Live with prerequisites | The signer needs the agent's own encrypted keystore. Nweta has no hosted signing. |
+| Voice and typed payment instructions | Live and publicly available | Production iPhone acceptance (E). Voice is input only and never authorises a payment. |
+| Workspace quick-pay (`/app/send`) | Demonstration only | Its live mode follows `capabilities.legacyVault`, which is false. It is labelled a practice preview. |
+| Sign-in, profile, contacts, drafts | Live and publicly available | Privy and Supabase are `configured` (H). |
+| FX display | Live and publicly available | `exchangeRates` is `configured` (H). Values are indicative; settlement is in USDC. |
+| x402 purchase with redemption recovery | Previously executed and verified on mainnet | `0x280c…18c5`, recovered without paying again (J). |
+| Hosted x402 seller | Disabled | `X402_ENABLED=false`. It is bound to the demonstration agreement, whose agent is revoked. |
+| TapeSend notices | Previously executed and verified on mainnet | Seven notices, each digest verified on `/proof`. Automatic preparation is read-only. |
+| Unattended TapeSend delivery | Not implemented | The hub requires the circuit holder as sender (J). |
+| DeWEB / TapeKit Proof laboratory | Live and publicly available | https://43-2-272.tapekit.org/proof |
+| Demonstration agreement `0xa10E…41e2` | Previously executed and verified on mainnet | Revoked, not closed. Not available for new spending. |
+| Legacy vault, account abstraction, legacy transfer indexer, fork testing | Disabled | `legacyVault` and `accountAbstraction` are `disabled` (H). The fork and legacy flags are false. |
+| Bank deposits, withdrawals, fiat ramps | Not implemented | Outside the MVP. |
+| Independent security audit | Not implemented | None has been carried out. |
+
 
 **Earlier.** The [independent optimization review](OPTIMIZATION-REVIEW.md) selected a 312-NAND exact 32-bit graph. Its settlement ceiling is 0.04340518125 OKB, against 0.07397570655 OKB for the 632-NAND flat release, which remains the fallback. The release freeze and Stage 1 approval gate are unchanged.
 

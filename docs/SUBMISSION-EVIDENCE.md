@@ -87,5 +87,5 @@ No live replay-rejection test was run, and none is claimed.
 - **TapeSend:** the hub implementation is trusted by owner decision (pinned address and code hash), not audited or reproduced. Notices are public and historical; automatic delivery is not live.
 - **Voice:** owner-assisted acceptance passed on iPhone in production.
 - **Hackathon entry:** not submitted.
-- **Settlement and x402:** switched off. The agreement is revoked but not closed.
+- **Settlement:** live for user-created agreements since the 7 December 2026 activation (`/health` settlement `configured`). **Hosted x402:** disabled. The demonstration agreement is revoked but not closed.
 - **Audit and accessibility:** no independent audit and no conformance claim. Non-English languages await native-speaker review.

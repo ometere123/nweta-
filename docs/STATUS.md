@@ -4,7 +4,7 @@
 
 - **Live on mainnet:** TapeOut circuits 38–43 (the complete agreement graph) on processor `0x57F3…a355`, evaluated read-only by the API and the Proof page.
 - **Live in production:** frontend, API, Privy authentication, Supabase (migrations 0001–0007), hosted read-only MCP and rate limiting. Owner sign-in and saved preferences were verified end to end, and two-user isolation passed 17/17.
-- **Implemented, disabled:** hosted x402 (12/12 against production storage with a chain fixture) and settlement (`LIVE_ENABLED=false`).
+- **Live:** shared-agreement settlement (`LIVE_ENABLED=true` since 7 December 2026). **Implemented, disabled:** hosted x402 (12/12 against production storage with a chain fixture).
 - **Ready, awaiting approval:** Stage 3 descriptors and policy account. The executor is fork-tested 8/8, and the account row needs the owner's roles.
 - **Not done:** real payments, npm publication, DeWEB refresh, TapeSend, audit and native-speaker language review.
 

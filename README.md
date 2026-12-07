@@ -19,7 +19,7 @@ Open programmable financial policy infrastructure for **humans, AI agents and de
 
 *Original Nweta brand illustrations, not screenshots of a deployed service.*
 
-> **Hackathon prototype.** A controlled real-money demonstration ran on X Layer mainnet (agreement account `0xa10E…41e2`): 0.22 USDC paid, three payments refused, 32 of 32 decisions replayed. Settlement and hosted x402 are now switched off, so the public app runs in practice mode. The agreement is revoked but not closed. No independent audit. Do not deposit customer funds.
+> **Hackathon prototype.** A controlled real-money demonstration ran on X Layer mainnet (agreement account `0xa10E…41e2`): 0.22 USDC paid, three payments refused, 32 of 32 decisions replayed. Since the owner-approved public activation (7 December 2026), anyone can create, fund and manage their own agreement on X Layer at /agreements, signing every transaction themselves; the workspace quick-pay path remains a practice preview and the hosted x402 seller is paused (its agreement’s agent is revoked). The demonstration agreement is revoked but not closed. No independent audit: fund only what you are prepared to put at risk.
 
 ## Why Nweta
 
@@ -48,7 +48,7 @@ The original accessibility-first application and the shared policy protocol are 
 | Experience | Guided payment demo, agent acceptance and no-wallet policy laboratory | https://nweta.vercel.app/judge |
 | Commercial potential | Financial policy infrastructure and future optional designer royalties | Hypothesis; no claimed revenue |
 
-Start at https://nweta.vercel.app/judge. Every claim and how it was evidenced (mainnet, production, fork or deterministic) is in [submission evidence](docs/SUBMISSION-EVIDENCE.md). A real, controlled payment demonstration is complete on mainnet: Claude Code accepted the agreement, paid 0.03 USDC and bought a 0.01 USDC x402 resource; the owner executed the approved 0.15 payment (signed by the approver through Privy), the over-cap refusal and the brake reset. Settlement and x402 are now switched off; the app runs in practice mode.
+Start at https://nweta.vercel.app/judge. Every claim and how it was evidenced (mainnet, production, fork or deterministic) is in [submission evidence](docs/SUBMISSION-EVIDENCE.md). A real, controlled payment demonstration is complete on mainnet: Claude Code accepted the agreement, paid 0.03 USDC and bought a 0.01 USDC x402 resource; the owner executed the approved 0.15 payment (signed by the approver through Privy), the over-cap refusal and the brake reset. Agreements are now live for public use; see the capability matrix in [final delivery](docs/FINAL-DELIVERY.md).
 
 ## Product modules
 

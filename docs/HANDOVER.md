@@ -6,7 +6,7 @@
 
 - All 13 transactions and 3 read-only checks passed. The full evidence is in the deployment journal.
 - **Totals:** 0.22 USDC paid, 0.28 USDC retained. Fees were 0.000985741 OKB against a 0.0029902 OKB ceiling.
-- **State:** the agreement is revoked. Settlement, x402 and app wallet actions are disabled again, and the signer is stopped.
+- **State:** the demonstration agreement is revoked, not closed. Public activation (7 December 2026): `LIVE_ENABLED` and `NEXT_PUBLIC_LIVE_ENABLED` are true for the reviewed shared-agreement architecture; x402, legacy vault, account abstraction and fork testing stay off. The signer is stopped.
 - **Remaining, each needing separate approval:**
   - DeWEB: refresh its artifact and proposal.
   - The single voice transcription test, with the owner.

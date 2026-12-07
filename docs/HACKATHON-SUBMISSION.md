@@ -20,7 +20,7 @@ Judge entry: https://nweta.vercel.app/judge. Evidence with labels: [submission e
 - **Fork-tested only.** x402 cross-challenge replay rejection, interrupted-payment recovery at six points, plus the DeWEB executor’s interruption cases.
 - **TapeSend notices.** Seven public notices of historical demonstration events (acceptance, approval required, a verified receipt, brake activation, a refusal while latched, brake reset, revocation) were sent on mainnet from circuit 43's DeWEB container to the agreement's TapeSend inbox. All 7 digests verify, each arrived once, cost 0.000022725 OKB. The hub implementation is an owner-accepted trusted dependency, pinned by address and code hash. They are not current approval requests and carry no authority. See [TAPESEND.md](TAPESEND.md).
 - **Voice.** Owner-assisted voice acceptance passed on iPhone in production (record, transcribe, interpret, review).
-- **Switched off now.** Settlement and x402. The agreement is revoked but **not closed**: 0.28 USDC remains until the owner calls `close()` after 2026-12-20 16:00 UTC. TapeSend is live for public notices only; see below.
+- **Live now.** Public agreement creation, funding and signed payments on X Layer (owner-approved activation, 7 December 2026). **Paused:** the hosted x402 seller, bound to the revoked demonstration agreement. The agreement is revoked but **not closed**: 0.28 USDC remains until the owner calls `close()` after 2026-12-20 16:00 UTC. TapeSend is live for public notices only; see below.
 
 ## Demo video recording plan (under three minutes)
 
@@ -73,7 +73,7 @@ Judge entry: https://nweta.vercel.app/judge. Evidence with labels: [submission e
 - **Solution:** A person sets exact terms (payee, task, budget, per-payment cap, approval threshold, allowance, end date). The agent's own signer must accept the terms hash. TapeOut circuits evaluate every payment on chain; one violation latches a brake until the owner resets it.
 - **What was demonstrated on mainnet:** a real agreement account holding real USDC. Claude Code accepted, paid 0.03 and bought a 0.01 x402 resource. The owner executed the approved 0.15 (signed by the human approver through Privy), the over-cap refusal and the brake reset. 0.22 USDC paid, 3 refused, 32 of 32 replayed evaluations match.
 - **TapeOut usage:** circuits 38–43 on processor `0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355` (312 NAND, 1 LATCH, a native REF root); the Proof laboratory on DeWEB at `43.2.272.tape`.
-- **Current state, stated plainly:** settlement and hosted x402 are switched off; the public app runs in practice mode; the agreement is revoked but not closed (0.28 USDC until `close()` after 2026-12-20 16:00 UTC); TapeSend notices are historical and public; the TapeSend hub implementation is trusted by owner decision, not audited; no independent audit.
+- **Current state, stated plainly:** users create, fund and sign their own agreements on mainnet; the workspace quick-pay path is a practice preview; the hosted x402 seller is paused; the agreement is revoked but not closed (0.28 USDC until `close()` after 2026-12-20 16:00 UTC); TapeSend notices are historical and public; the TapeSend hub implementation is trusted by owner decision, not audited; no independent audit.
 
 ## Links
 

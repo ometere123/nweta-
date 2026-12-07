@@ -10,8 +10,10 @@
   // SQLite-backed class: available on the Workers free plan.
   "migrations": [{ "tag": "v1-limiter", "new_sqlite_classes": ["RateLimiter"] }],
   "env": {
-    // Public preview on the Workers free plan. Settlement stays disabled: LIVE_ENABLED
-    // and X402_ENABLED are false, and no signing key exists anywhere in the backend.
+    // Public mainnet activation (owner-approved 2026-12-07): LIVE_ENABLED is true for the reviewed
+    // shared-agreement architecture. Users deploy, fund and sign from their own wallets; no signing
+    // key exists anywhere in the backend. X402_ENABLED stays false: the hosted seller is bound to the
+    // demonstration agreement, whose agent authority is revoked. Legacy vault and account abstraction stay off.
     // Secrets (Privy, Supabase service role, OpenAI) are set with `wrangler secret put`,
     // never here.
     "production": {
@@ -22,7 +24,7 @@
         "XLAYER_RPC_URL": "https://rpc.xlayer.tech",
         "TAPEOUT_PROCESSOR_ADDRESS": "0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355",
         // USDC_ADDRESS is already a Worker secret (same reviewed value); it is not duplicated here.
-        "LIVE_ENABLED": "false",
+        "LIVE_ENABLED": "true",
         "MAX_BODY_BYTES": "1000000",
         "INDEXER_CONFIRMATIONS": "12",
         "INDEXER_BATCH_SIZE": "100",
