@@ -1,6 +1,6 @@
-# Nweta
+<p align="center"><img src="docs/brand/nweta-logo.svg" alt="Nweta" width="320"></p>
 
-**Money on your terms.**
+<p align="center"><strong>Money on your terms.</strong></p>
 
 Open programmable financial policy infrastructure for **humans, AI agents and developers**, powered by TapeOut computation and X Layer settlement.
 

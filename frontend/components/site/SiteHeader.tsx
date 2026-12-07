@@ -24,7 +24,7 @@ export function SiteHeader({variant="public"}:{variant?:"public"|"workspace"}){
   const links=variant==="workspace"?workspace:desktop;
   return <header className={"site-header"+(variant==="workspace"?" is-workspace":"")}>
     <div className="site-header-inner">
-      <Link className="wordmark" href={variant==="workspace"?"/app":"/"} aria-label={variant==="workspace"?"Nweta workspace home":"Nweta home"}>Nweta</Link>
+      <Link className="wordmark" href={variant==="workspace"?"/app":"/"} aria-label={variant==="workspace"?"Nweta workspace home":"Nweta home"}><img className="brand-mark" src="/logo.svg" alt="" width="34" height="34"/>Nweta</Link>
       <nav className="site-nav" aria-label={variant==="workspace"?"Workspace":"Primary"}>
         {links.map(i=><Link key={i.href} href={i.href} aria-current={current(i.href)}>{i.label}</Link>)}
       </nav>

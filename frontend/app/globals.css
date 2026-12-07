@@ -67,7 +67,8 @@ summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:
 /* Header */
 .site-header{border-bottom:1px solid var(--rule);background:var(--paper);position:relative;z-index:5}
 .site-header-inner{display:flex;align-items:center;gap:var(--s6);max-width:1200px;margin:0 auto;padding:16px var(--s6)}
-.wordmark{font:500 34px/1 var(--display);letter-spacing:-.03em;color:var(--brand);text-decoration:none}
+.wordmark{font:500 34px/1 var(--display);letter-spacing:-.03em;color:var(--brand);text-decoration:none;display:inline-flex;align-items:center;gap:10px}
+.brand-mark{width:.95em;height:.95em;flex:none;display:block}
 .wordmark:hover{color:var(--deep)}
 .site-nav{display:flex;gap:var(--s5);margin-right:auto}
 .site-nav a{text-decoration:none;font-weight:600;font-size:16px;min-height:44px;display:inline-flex;align-items:center;border-bottom:2px solid transparent}
