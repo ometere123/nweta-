@@ -10,7 +10,7 @@ import {MAINNET_RPC,OFFICIAL_ACCOUNTS} from "../lib/official";
 const HOSTED_MCP="https://nweta-api.delealufejoel.workers.dev/mcp";
 const X402="https://nweta-api.delealufejoel.workers.dev/v1/x402/report";
 const USDC="0xB6CEceAB302E2E4948951eE7843FC24E92933061";
-// Proposal A's predicted account (not deployed until Stage 3 is approved and verified).
+// The demonstration agreement account deployed by Proposal A (block 77819788).
 const PROPOSED_ACCOUNT="0xa10Ee1fDCB412e5e5B65C79644A1FAA248E741e2";
 const GAS={accept:46_629n,payment:6_200_000n};
 // @nweta/signer 0.1.0 is published (registry tarball SHA-256 adfb1e67…c843, identical to the reviewed archive).
@@ -75,7 +75,7 @@ export function AgentConnect(){
   const ready:[string,boolean|null,string][]=[
     ["Agent signer address is valid",isAddr(agent)?true:agent?false:null,"Create it with the CLI or paste an existing address."],
     ["Agent has OKB for the planned gas",bal&&plan?bal.okb>=plan.wei:null,plan?`Needs about ${okb(plan.wei)} OKB at the current base fee (2× headroom).`:""],
-    ["Agreement account is deployed",code,code===false?"No contract at this address yet (Stage 3 awaits approval).":""],
+    ["Agreement account is deployed",code,code===false?"No contract found at this address.":""],
     ["This signer is the agreement's agent",s?same(s.agent,agent):null,s?`Agreement agent: ${s.agent}`:""],
     ["Agent accepted the exact terms",s?s.accepted:null,"Accept once, with the agent signer."],
     ["Authority not revoked or closed",s?!s.revoked&&!s.closed:null,""],

@@ -68,7 +68,7 @@ export function ScenarioPlayer({compact=false}:{compact?:boolean}){
           {result&&<><div><dt>Output</dt><dd className="mono">{result.output} (bit 0 paymentAllowed, bit 1 brakeAllows)</dd></div><div><dt>Next state</dt><dd className="mono">{result.nextState} (brakeLatched)</dd></div><div><dt>Block</dt><dd className="mono">{Number(result.block).toLocaleString("en-US")}</dd></div></>}
         </dl>
       </details>
-      <p className="muted small-print">A read-only evaluation: it moves no money and changes no account or on-chain state. Settlement is not deployed yet.</p>
+      <p className="muted small-print">A read-only evaluation: it moves no money and changes no account or on-chain state. Settlement is currently switched off.</p>
     </section>
   </div>;
 }

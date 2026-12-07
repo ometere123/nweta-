@@ -21,7 +21,7 @@ export function Landing(){
           <p className="lede">Nweta turns spending rules into agreements that people, families and AI agents can rely on: who can be paid, how much, until when, and what stops everything. X Layer checks the terms before any money moves.</p>
           <div className="cta"><Link className="button" href="/demo">Try it, no wallet needed</Link><Link className="button secondary" href="/app">Open Nweta</Link></div>
           <nav aria-label="Start as" className="entry-points"><Link href="/pay">I pay for myself or my family →</Link><Link href="/agents">I run an AI agent →</Link><Link href="/developers">I build payment products →</Link></nav>
-          <p className="muted">Six policy circuits are live on X Layer mainnet. Payment settlement is not deployed yet.</p>
+          <p className="muted">Six policy circuits and one agreement account are live on X Layer mainnet. A controlled real-payment demonstration is complete; settlement is now switched off, so the app runs in practice mode.</p>
         </div>
         <figure className="photo">
           <Image src={market} alt="A man sits on a low wooden stool among market stalls, looking at his phone." width={900} height={1200} priority sizes="(max-width: 900px) 100vw, 560px" style={{aspectRatio:"3/4"}}/>
@@ -87,7 +87,7 @@ Pay a different recipient 0.03 USDC
         <div className="table-wrap"><table className="evidence-table"><caption>Nweta policy circuits on X Layer mainnet (TapeOut processor 0x57F3…A355)</caption>
           <thead><tr><th scope="col">Circuit</th><th scope="col">What it decides</th><th scope="col">Status</th></tr></thead>
           <tbody>{mainnetCircuits.map(c=><tr key={c.id}><td className="num">{c.id}</td><td>{c.name}. <span className="muted">{c.role}</span></td><td><a href={explorerTx(c.hash)} target="_blank" rel="noreferrer">Registered, block {c.block.toLocaleString("en-US")}</a></td></tr>)}
-            <tr><td>—</td><td>Agreement account that holds USDC and enforces these decisions</td><td className="accent">Fork-tested, not deployed</td></tr>
+            <tr><td>—</td><td>Agreement account that holds USDC and enforces these decisions</td><td className="accent">Deployed on mainnet; demonstration complete, revoked, not closed</td></tr>
           </tbody></table></div>
         <div className="cta"><Link className="button" href="/proof">See the proof</Link><Link href="/circuits">Evaluate each circuit yourself</Link></div>
       </section></div>

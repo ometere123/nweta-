@@ -26,7 +26,7 @@ export default function ProtocolPage(){
       <li><strong>Provenance.</strong> Descriptors are bound to exact netlist bytes and circuit IDs. The API verifies chain, shape, netlist hash and owner before any evaluation.</li>
     </ul>
     <h2>Security assumptions</h2>
-    <p>Nweta relies on X Layer’s consensus, the TapeOut processor’s correct evaluation, the USDC contract, and your own key management through your wallet provider. The contracts have extensive tests and fork rehearsals but have not been independently audited. Settlement stays switched off until deployment is separately approved.</p>
+    <p>Nweta relies on X Layer’s consensus, the TapeOut processor’s correct evaluation, the USDC contract, and your own key management through your wallet provider. The contracts have extensive tests and fork rehearsals but have not been independently audited. A controlled mainnet demonstration is complete; settlement is now switched off and would need separate approval to re-enable.</p>
     <h2>Status</h2>
     <ul className="ticks"><li>Six circuits registered on mainnet <Status kind="live"/></li><li>Agreement account, recovery, x402 and DeWEB publication <Status kind="fork"/></li><li>Settlement <Status kind="not-deployed"/></li></ul>
     <div className="cta"><Link className="button" href="/proof">See the proof</Link><a href="/protocol/index.html">Open the policy lab</a><Link href="/developers">Developer guide</Link></div>

@@ -1,6 +1,4 @@
-# Nweta final delivery
-
-**Current (2026-12-06, `c34c918`).** The complete d8 agreement graph is registered on mainnet as circuits 38–43. The production app is live with Privy sign-in and Supabase (migrations 0001–0007): the owner's live login persisted, and two-user isolation passed 17/17. The hosted read-only MCP is live. The agent acceptance page and the headless CLI and SDK path are fork-verified. Hosted x402 passed 12/12 against production storage with a chain fixture, and the route remains disabled. The Stage 3 executor passed 8/8 on a fork and awaits owner approval and roles. The authoritative table is [submission evidence](SUBMISSION-EVIDENCE.md). Earlier sections below are historical.
+**Final (2026-12-07).** Circuits 38–43 and the agreement account `0xa10E…41e2` are live on X Layer mainnet. A controlled real-money demonstration is complete: Claude Code accepted, paid 0.03 and bought a 0.01 x402 resource; the owner executed the approved 0.15 (approver signed through Privy), the over-cap refusal and the brake reset. 0.22 USDC paid, 3 refused, 32/32 replays match. The Proof laboratory is published on DeWEB (`43.2.272.tape`, until 2027-12-02) and served by TapeKit at https://43-2-272.tapekit.org/proof. All five npm packages are published. Voice acceptance passed on iPhone. Settlement and x402 are switched off; the agreement is revoked, not closed; TapeSend is security-gated. The authoritative table is [submission evidence](SUBMISSION-EVIDENCE.md). **Everything below is historical.**
 
 **Earlier.** The [independent optimization review](OPTIMIZATION-REVIEW.md) selected a 312-NAND exact 32-bit graph. Its settlement ceiling is 0.04340518125 OKB, against 0.07397570655 OKB for the 632-NAND flat release, which remains the fallback. The release freeze and Stage 1 approval gate are unchanged.
 
@@ -20,7 +18,7 @@ Nweta provides shared programmable financial policy and agreement infrastructure
 | Pay and Studio | Existing Pay flow and local policy laboratory remain available. Shared agreement and authoring interfaces need integration. |
 | Library and Proof | Local catalog and pinned-block tooling exist. Judge-facing historical decision replay and live evidence are pending. |
 | Developers | Local SDK, CLI and read-only MCP exist. Typed packaging, broader interoperability tests and publication are pending. |
-| Ecosystem | DeWEB is published on mainnet and read back (container `0x2a9d…28E9`, `43.2.272.tape`). A TapeKit browser visit is unconfirmed. Live x402 evidence is in the deployment journal. TapeSend, FabX and TapeCode are not live. |
+| Ecosystem | DeWEB is published on mainnet and read back (container `0x2a9d…28E9`, `43.2.272.tape`). TapeKit serves it at `/proof` (historical note: unconfirmed at the time). Live x402 evidence is in the deployment journal. TapeSend, FabX and TapeCode are not live. |
 | Deployment | C01 passed on a fork. Mainnet OrderGuard reports six NAND held by the deployer and its circuit counter remains 34 at the latest check. A mainnet C01 receipt has yet to be verified. Expanded registration and deployment need their own owner approval. |
 | Security | Builder-controlled demonstration accounts only. Upgradeable processor dependencies and outage behavior require explicit review. Independent audit and customer custody remain outside the demonstration. |
 

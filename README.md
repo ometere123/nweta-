@@ -19,7 +19,7 @@ Open programmable financial policy infrastructure for **humans, AI agents and de
 
 *Original Nweta brand illustrations, not screenshots of a deployed service.*
 
-> **Development preview.** The shared-arithmetic account completed settlement, recovery and historical proof replay on an X Layer mainnet fork. The release remains frozen. Mainnet settlement and public deployment are pending. No independent audit. Do not deposit customer funds.
+> **Hackathon prototype.** A controlled real-money demonstration ran on X Layer mainnet (agreement account `0xa10E…41e2`): 0.22 USDC paid, three payments refused, 32 of 32 decisions replayed. Settlement and hosted x402 are now switched off, so the public app runs in practice mode. The agreement is revoked but not closed. No independent audit. Do not deposit customer funds.
 
 ## Why Nweta
 
@@ -43,12 +43,12 @@ The original accessibility-first application and the shared policy protocol are 
 | --- | --- | --- |
 | User value | Human financial protection and restricted agent authority | Live sign-in and saved preferences on production; fork-rehearsed agreement |
 | Innovation | Numerical policies, LATCH, native REF and exact state replay | Circuits 38–43 live on mainnet; fork decisions replay exactly on circuit 43 |
-| Ecosystem | TapeOut computation and X Layer execution | Mainnet registration verified; Stage 3 account deployment awaits approval |
-| Developer adoption | SDK, CLI, hosted read-only MCP, framework examples | Hosted MCP live; [`@nweta/policy-sdk`](https://www.npmjs.com/package/@nweta/policy-sdk), [`@nweta/cli`](https://www.npmjs.com/package/@nweta/cli), [`@nweta/mcp`](https://www.npmjs.com/package/@nweta/mcp) and [`@nweta/tools`](https://www.npmjs.com/package/@nweta/tools) 0.1.0 on npm |
+| Ecosystem | TapeOut computation and X Layer execution | Circuits 38–43 registered; agreement account deployed and exercised with real USDC |
+| Developer adoption | SDK, CLI, hosted read-only MCP, framework examples | Hosted MCP live; [`@nweta/policy-sdk`](https://www.npmjs.com/package/@nweta/policy-sdk), [`@nweta/cli`](https://www.npmjs.com/package/@nweta/cli), [`@nweta/mcp`](https://www.npmjs.com/package/@nweta/mcp), [`@nweta/tools`](https://www.npmjs.com/package/@nweta/tools) and [`@nweta/signer`](https://www.npmjs.com/package/@nweta/signer) 0.1.0 on npm |
 | Experience | Guided payment demo, agent acceptance and no-wallet policy laboratory | https://nweta.vercel.app/judge |
 | Commercial potential | Financial policy infrastructure and future optional designer royalties | Hypothesis; no claimed revenue |
 
-Start at https://nweta.vercel.app/judge. Every claim and how it was evidenced (mainnet, production, fork or deterministic) is in [submission evidence](docs/SUBMISSION-EVIDENCE.md). No real payment has been made; settlement and x402 are disabled until Stage 3 is approved.
+Start at https://nweta.vercel.app/judge. Every claim and how it was evidenced (mainnet, production, fork or deterministic) is in [submission evidence](docs/SUBMISSION-EVIDENCE.md). A real, controlled payment demonstration is complete on mainnet: Claude Code accepted the agreement, paid 0.03 USDC and bought a 0.01 USDC x402 resource; the owner executed the approved 0.15 payment (signed by the approver through Privy), the over-cap refusal and the brake reset. Settlement and x402 are now switched off; the app runs in practice mode.
 
 ## Product modules
 
@@ -61,7 +61,7 @@ Start at https://nweta.vercel.app/judge. Every claim and how it was evidenced (m
 | Nweta Studio | Local simulation laboratory; natural-language and visual policy authoring pending |
 | Nweta Library | 24 primitive designs and four tested REF recipes; marketplace pending |
 | Nweta Proof | Input/output and prior/next-state events, pinned-block circuit reads, copyable evidence |
-| Nweta Developers | Local JS SDK, CLI, MCP, RPC client and deployment planners; packages unpublished |
+| Nweta Developers | SDK, CLI, MCP, tools and restricted signer published on npm (0.1.0); RPC client and deployment planners in the repository |
 
 ## Architecture
 
@@ -99,7 +99,7 @@ A human principal deploys a fixed-term account with a token, agent, separate app
 | Computation | TapeOut TAP-02 |
 | Settlement | X Layer, chain ID 196 |
 | Contracts | Solidity 0.8.28, Foundry |
-| Publication | DeWEB: published on X Layer (container `0x2a9dfb568641B6Ae29957571D4450b2faC0928E9`, `43.2.272.tape`, SHA-256 `0x844c…fb87`, bound until 2027-12-02); TapeKit browser visit not independently confirmed |
+| Publication | DeWEB: published on X Layer (container `0x2a9dfb568641B6Ae29957571D4450b2faC0928E9`, `43.2.272.tape`, SHA-256 `0x844c…fb87`, bound until 2027-12-02); served by the TapeKit gateway at https://43-2-272.tapekit.org/proof, which reports it verified against chain (the bare root returns 404 because the file is stored as `/index.html`) |
 | Quality | Node test runner, TypeScript, Playwright, axe-core, Forge, GitHub Actions |
 
 ## Circuit library
@@ -207,23 +207,23 @@ node protocol/mcp.mjs
 node protocol/build-web.mjs
 ```
 
-The MCP server exposes local discovery and simulation, not signing. The package is private and unpublished. The build generates `frontend/public/protocol/index.html` and `deweb/index.html`.
+The MCP server exposes local discovery and simulation, not signing. It is published on npm as `@nweta/mcp`. The build generates `frontend/public/protocol/index.html` and `deweb/index.html`.
 
-The [RPC client](protocol/rpc.mjs) verifies circuit metadata and exact bytes at a pinned block before eval/step. The [DeWEB helper](protocol/deweb.mjs) prepares unsigned publication chunks and verifies published content. A confirmed opened container is required. Neither DeWEB publication nor TapeKit access is established.
+The [RPC client](protocol/rpc.mjs) verifies circuit metadata and exact bytes at a pinned block before eval/step. The [DeWEB helper](protocol/deweb.mjs) prepares unsigned publication chunks and verifies published content. A confirmed opened container is required. The Proof laboratory is published on DeWEB and served through TapeKit; see [deweb-publication.json](docs/deweb-publication.json).
 
 ## Verification and evidence
 
 | Check | Result |
 | --- | --- |
-| Protocol tests | 44 passed |
-| Backend | 29 passed |
+| Protocol tests | 51 passed |
+| Backend | 55 passed |
 | Solidity | 30 passed |
-| Frontend unit / hosted Playwright | 4 passed / 50 passed, 2 local-only skipped |
+| Frontend unit | 35 passed |
 | Framework examples | 4 passed (deterministic scripted model, not a live model run) |
 | Two-user isolation on production database | 17/17 |
 | x402 against production purchase storage | 12/12 (deterministic chain fixture) |
-| Stage 3 executor on an X Layer fork | 8/8 |
-| CI | Nweta CI and Protocol v2 green on `c34c918` |
+| Mainnet demonstration replay | 32/32 evaluations match |
+| CI | Nweta CI and Protocol v2: see the latest run on `main` |
 
 Details and labels for each row: [submission evidence](docs/SUBMISSION-EVIDENCE.md).
 
@@ -242,13 +242,14 @@ These tests do not establish mainnet execution, independent audit or full SDK/MC
 
 | Ecosystem component | Current state |
 | --- | --- |
-| X Layer | Chain 196; circuits 38–43 registered and verified; policy account not yet deployed |
+| X Layer | Chain 196; circuits 38–43 registered and verified; agreement account `0xa10Ee1fDCB412e5e5B65C79644A1FAA248E741e2` deployed, revoked, not closed |
 | TapeOut NAND/LATCH/REF | Live on mainnet: 312 NAND, 1 LATCH, root with eight direct REFs |
-| Stage 3 (descriptors and account) | Hardened executor and verifier, fork-tested 8/8; awaiting owner approval |
+| Stage 3 (descriptors and account) | Executed with owner approval; descriptors and account verified from receipts |
 | Supabase / Privy | Live in production; migrations 0001–0007 applied |
-| x402 | Implemented and verified against production storage; route disabled |
+| x402 | One live 0.01 USDC purchase by Claude Code on mainnet; route now disabled |
 | DeWEB | Published and read back on mainnet; see [deweb-publication.json](docs/deweb-publication.json) |
-| TapeSend, FabX, TapeCode | Not implemented |
+| TapeSend | Integration code exists but is security-gated: the hub implementation differs from the accepted one and its provenance is unverified |
+| FabX, TapeCode | Not implemented |
 
 Generate netlists, check actual processor implementations, fee denomination and supply, and rehearse registration on a fork using [the fee planner](scripts/plan-policy-registration.sh). Register children before generating final REF bytes from confirmed receipt IDs. Verify metadata, byte hashes and outputs. Dry-run [DeployPolicy.s.sol](contracts/script/DeployPolicy.s.sol) with verified descriptor and token configuration; use keccak256 netlist hashes, not SHA-256 artifact hashes.
 

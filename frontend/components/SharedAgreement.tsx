@@ -259,7 +259,7 @@ export function SharedAgreement() {
   return <div className="shared-agreement">
     <h2>A deployed agreement</h2>
     <p>Once an agreement account exists on X Layer, this is where its participants review the exact terms before accepting or initiating a protected USDC payment.</p>
-    {!address && <p className="callout">No agreement account is deployed yet, so there is nothing to accept or pay from. Prepare and save the terms in your workspace, and test them against the live circuit, without spending anything.</p>}
+    {!address && <p className="callout">No agreement account is connected here, so there is nothing to accept or pay from. Prepare and save the terms in your workspace, and test them against the live circuit, without spending anything.</p>}
     {address && <button disabled={busy} onClick={()=>void action(()=>open(address))}>Read agreement from X Layer</button>}
     <button className="secondary" disabled={busy} onClick={()=>setShowLookup(value=>!value)}>Open an agreement by address</button>
     {showLookup&&<form onSubmit={event=>{event.preventDefault();void action(()=>open(lookup));}}>

@@ -105,3 +105,9 @@ See [Git history](https://github.com/ometere123/nweta-/commits/main/) for exact 
 - Hardened the protected account with delayed guardian-threshold recovery, factory owner rotation, policy cancellation and regression tests for bypass attempts.
 - Added reviewed locale dictionaries/capability flags, recovery/request/notification/support UI routes and visual research notes.
 - Hardened visual-capture browser tests for cold Next.js compilation and verified the mainnet TapeOut gate: no exact authorization circuit exists in the published factory scan, and the current unlisted factory implementation is not used or bypassed.
+
+## 2026-12-07 final closeout
+- Corrected every stale claim (no real payment, Stage 3 pending, account undeployed, packages unpublished, DeWEB pending, voice pending).
+- Corrected attribution between Claude Code, the owner and the Privy approver.
+- Judge page: mainnet demonstration section, 13 attributed receipts and complete evidence links.
+- TapeKit gateway verified at /proof; TapeSend provenance recorded and the gate retained.
