@@ -8,7 +8,7 @@ const repo="https://github.com/ometere123/nweta-";
 
 export default function DevelopersPage(){
   return <Shell width="reading">
-    <PageIntro kicker="Nweta Developers" title="Build on agreements that enforce themselves." lede="Evaluate the live policy circuits over HTTP, compose your own from the design library, and give agents a scoped way to pay. Everything below runs today, with its status stated plainly.">
+    <PageIntro kicker="Nweta Developers" title="Build financial authority into your application." lede="Evaluate the live policy circuits over HTTP, compose your own from the design library, and give agents a scoped way to pay. Everything below runs today, with its status stated plainly.">
       <nav aria-label="On this page" className="cta"><a href="#api">Public API</a><a href="#sdk">SDK</a><a href="#cli">CLI</a><a href="#mcp">MCP</a><a href="#contracts">Contracts</a></nav>
     </PageIntro>
 
@@ -27,12 +27,13 @@ curl -s -X POST ${api}/v1/circuits/42/evaluate \\
     <p>Pack inputs in field order, least-significant bit first: bit <var>i</var> goes in byte <var>i</var> ÷ 8 at position <var>i</var> mod 8. <code>packFields</code> in <a href={`${repo}/blob/main/frontend/lib/circuit-io.ts`}>circuit-io.ts</a> is a 15-line reference implementation.</p>
 
     <h2 id="sdk">SDK <Status kind="live">On npm</Status></h2>
-    <p>Four packages make up the developer kit, all published at version 0.1.0:</p>
+    <p>Five packages make up the developer kit, all published at version 0.1.0:</p>
     <ul>
       <li><a href="https://www.npmjs.com/package/@nweta/policy-sdk"><code>@nweta/policy-sdk</code></a>: the library, with type declarations.</li>
       <li><a href="https://www.npmjs.com/package/@nweta/cli"><code>@nweta/cli</code></a>: the <code>nweta</code> command.</li>
       <li><a href="https://www.npmjs.com/package/@nweta/mcp"><code>@nweta/mcp</code></a>: a local stdio MCP server.</li>
       <li><a href="https://www.npmjs.com/package/@nweta/tools"><code>@nweta/tools</code></a>: integrations for the OpenAI Agents SDK and LangGraph.</li>
+      <li><a href="https://www.npmjs.com/package/@nweta/signer"><code>@nweta/signer</code></a>: the restricted local signing session. It is the only package that signs, using a dedicated encrypted keystore and session limits. There is no hosted signing.</li>
     </ul>
     <p>The SDK uses your own signer and holds no keys. The OpenAI integration inherits a <code>tar</code> advisory from <code>@openai/agents</code>, which has no upstream fix yet. The default install and LangGraph are unaffected. See the <a href={`${repo}/blob/main/docs/NPM-RELEASE.md`}>release notes</a>.</p>
     <pre tabIndex={0}><code>{`npx @nweta/cli circuits                       # registered mainnet circuits
@@ -63,8 +64,8 @@ node protocol/cli.mjs compile R02 manifest.json   # composition from verified ch
     <h2 id="contracts">Contracts and x402</h2>
     <ul className="ticks">
       <li>TapeOut processor <span className="mono">0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355</span>, circuits 38–43 <Status kind="live"/></li>
-      <li><code>NwetaPolicyAccount</code>: owner, agent, approver, USDC, seven exact terms, task hash, payee and five circuit descriptors. <Status kind="fork"/></li>
-      <li>Scoped x402 purchases from an agreement account (<a href={`${repo}/blob/main/docs/X402.md`}>guide</a>) <Status kind="fork"/>. Hosted x402 is switched off.</li>
+      <li><code>NwetaPolicyAccount</code>: owner, agent, approver, USDC, seven exact terms, task hash, payee and five circuit descriptors. Deployed once for the demonstration at <span className="mono">0xa10E…41e2</span> <Status kind="historical"/></li>
+      <li>Scoped x402 purchases from an agreement account with the custom <code>nweta-receipt</code> scheme (<a href={`${repo}/blob/main/docs/X402.md`}>guide</a>). One real purchase and recovery <Status kind="historical"/>; replay and interruption cases <Status kind="fork"/>. The hosted seller is paused because its configured agreement’s agent is revoked; the published integration remains available. This is not universal x402 compatibility.</li>
     </ul>
     <p><Link className="button" href="/library">Browse the 28 designs</Link></p>
   </Shell>;

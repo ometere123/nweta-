@@ -9,16 +9,16 @@ export const metadata={title:"Proof",description:"How a Nweta payment decision i
 
 export default function ProofPage(){
   return <Shell>
-    <PageIntro kicker="Nweta Proof" title="Don’t take our word for any decision." lede="Every Nweta decision is a pure function of facts you can see. Anyone can ask the same circuit the same question and get the same answer."/>
+    <PageIntro kicker="Nweta Proof" title="Don’t take our word for any decision." lede="Every recorded decision is a pure function of facts you can see. Search the mainnet demonstration, open a decision, and replay it against the same circuit."/>
     <section aria-labelledby="explore-h"><h2 id="explore-h">Payment explorer</h2><ProofExplorer/></section>
-    <section aria-labelledby="notices-h"><h2 id="notices-h">Notifications</h2><NotificationInbox/></section>
+    <section aria-labelledby="notices-h"><h2 id="notices-h">TapeSend notices <Status kind="historical"/></h2><NotificationInbox/></section>
     <section className="split" aria-labelledby="anatomy-h">
       <div><h2 id="anatomy-h">The anatomy of a decision</h2><p>Here is what a deployed agreement records for each payment, and what you can check today.</p></div>
       <ol className="clauses">
         <li><span><strong>The facts</strong>Spent so far, amount, allowance, the time, the dates, repeat and brake flags, packed into 197 bits. <Status kind="live">Inspectable now</Status></span></li>
         <li><span><strong>The rule</strong>Circuit 43 on the TapeOut processor, whose netlist bytes, owner and shape are checked before every evaluation. <Status kind="live"/></span></li>
         <li><span><strong>The answer</strong>Two output bits (payment allowed, brake allows) and the brake’s next state. <Status kind="live"/></span></li>
-        <li><span><strong>The second opinion</strong>The account recomputes the answer in Solidity and refuses on any mismatch. <Status kind="fork"/></span></li>
+        <li><span><strong>The second opinion</strong>The account recomputes the relevant results in Solidity and refuses on any mismatch. <Status kind="historical"/></span></li>
         <li><span><strong>The receipt</strong>A DecisionProof event holds the inputs, prior state, next state and output, ready to replay. <Status kind="live"/></span></li>
       </ol>
     </section>
@@ -41,7 +41,7 @@ export default function ProofPage(){
     </section>
     <section className="band" style={{paddingInline:0}} aria-labelledby="not-h">
       <h2 id="not-h">What a live evaluation is not</h2>
-      <p>A read-only evaluation shows what a circuit decides. It is not a payment and not a settlement receipt. The official demonstration agreement made real USDC decisions on mainnet: 0.22 USDC paid and three payments refused on-chain, each with its own transaction and DecisionProof events listed in the explorer above. The agent has since revoked its own authority, so the agent can no longer spend. The agreement is not closed: 0.28 USDC remains in the account under the owner’s policy, and the owner can call close() after the term ends (2026-12-20 16:00 UTC) to return it.</p>
+      <p>A read-only evaluation shows what a circuit decides. It is not a payment and not a settlement receipt. The official demonstration agreement made real USDC decisions on mainnet: 0.22 USDC paid and three payments refused on-chain, each with its own transaction and DecisionProof events listed in the explorer above. The agent’s authority has since been revoked through the authorised operator command, and a later agent attempt was refused. The agreement is not closed: 0.28 USDC remains in the account under the owner’s policy, and the owner can call close() after the term ends (2026-12-20 16:00 UTC) to return it.</p>
     </section>
   </Shell>;
 }

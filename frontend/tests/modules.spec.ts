@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 
 // Every module page: real heading, no horizontal overflow, no axe violations (WCAG 2.2 A/AA rules).
 const hosted=!!process.env.PLAYWRIGHT_BASE_URL;
-const modules:[string,RegExp][]=[["/pay",/Payments that keep/],["/agents",/An agent can spend/],["/agreements",/Human and agent agreement/],["/studio",/Write a rule/],["/library",/28 designs/],["/proof",/take our word/],["/developers",/Build on agreements/],["/protocol",/How the terms/],["/demo",/See an agreement decide/],["/app",/Your money|Hello/],["/app/agreements",/Agreements/],["/app/voice",/Say it, or type/],["/login",/Sign in to Nweta|signed in/],["/library/C08",/Financial brake/i],["/library/R02",/Agent protection/i],["/library/A04",/./]];
+const modules:[string,RegExp][]=[["/pay",/Pay in your own words/],["/agents",/Delegate the task/],["/agreements",/Every spending authority starts with an agreement/],["/studio",/Turn financial rules/],["/library",/28 designs/],["/proof",/take our word/],["/developers",/Build financial authority/],["/protocol",/How the terms/],["/demo",/Try to break the agreement/],["/app",/Your money|Hello/],["/app/agreements",/Agreements/],["/app/voice",/Say it, or type/],["/login",/Sign in to Nweta|signed in/],["/library/C08",/Financial brake/i],["/library/R02",/Agent protection/i],["/library/A04",/./]];
 
 for(const [route,heading] of modules)test(`module ${route} is complete and accessible`,async ({page})=>{
   const errors:string[]=[];page.on("pageerror",e=>errors.push(e.message));

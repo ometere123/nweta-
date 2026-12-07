@@ -5,7 +5,7 @@ export const metadata={title:"Studio",description:"Author a financial rule from 
 
 export default function StudioPage(){
   return <Shell>
-    <PageIntro kicker="Nweta Studio" title="Write a rule. See exactly what it means." lede="Choose a template, set its terms in plain amounts, and watch it become an exact rule. Simulate it here, and where the rule is registered on mainnet, ask the chain directly."/>
+    <PageIntro kicker="Nweta Studio" title="Turn financial rules into verifiable computation." lede="Choose a supported template, set its terms in plain amounts, and see the exact rule it becomes. Simulation runs in your browser; where the rule is registered on mainnet, you can also ask the chain. Studio does not compile arbitrary language or publish circuits."/>
     <Studio/>
   </Shell>;
 }

@@ -5,7 +5,7 @@ export const metadata={title:"Library",description:"The 28 Nweta financial polic
 
 export default function LibraryPage(){
   return <Shell>
-    <PageIntro kicker="Nweta Library" title="28 designs for financial rules." lede="Sixteen original rules, eight alternatives and four compositions, each a TAP-02 circuit of NAND gates and LATCH memory. A few are registered on mainnet; the rest are reviewed designs you can simulate and build on."/>
+    <PageIntro kicker="Nweta Library" title="28 designs for financial rules." lede="Sixteen original rules, eight alternatives and four compositions, each a TAP-02 circuit of NAND gates and LATCH memory. These 28 are designs you can simulate and build on; separately, six circuits (38–43) are registered on mainnet."/>
     <LibraryBrowser/>
   </Shell>;
 }

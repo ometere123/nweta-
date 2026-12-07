@@ -97,7 +97,7 @@ export function AgentConnect(){
       <label htmlFor="agent">Agent signer address (new or existing)</label>
       <input id="agent" value={agent} onChange={e=>setAgent(e.target.value)} placeholder="0x…" autoComplete="off" spellCheck={false} className="mono"/>
       <label htmlFor="account">Agreement account</label>
-      <input id="account" value={account} onChange={e=>setAccount(e.target.value)} placeholder="0x… (after Stage 3)" autoComplete="off" spellCheck={false} className="mono"/>
+      <input id="account" value={account} onChange={e=>setAccount(e.target.value)} placeholder="0x… your agreement account" autoComplete="off" spellCheck={false} className="mono"/>
       {!OFFICIAL_ACCOUNTS.length&&<p className="muted"><small>No agreement is deployed yet. The proposed account is {PROPOSED_ACCOUNT}; it will exist only after the owner approves and verifies Stage 3.</small></p>}
       <label htmlFor="payments">Payments to plan gas for</label>
       <input id="payments" type="number" min={1} max={20} value={payments} onChange={e=>setPayments(Math.max(1,Math.min(20,Number(e.target.value)||1)))}/>

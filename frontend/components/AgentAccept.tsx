@@ -71,7 +71,7 @@ function Accept(){
       {fork&&<p><Status kind="fork"/> Fork-testing build reading <span className="mono">{rpcUrl}</span>. Nothing here touches mainnet.</p>}
       {OFFICIAL_ACCOUNTS.length
         ?<p className="muted">Official Nweta agreement account on X Layer: {OFFICIAL_ACCOUNTS.map(a=><button key={a} type="button" className="mono link-button" onClick={()=>setAccount(a)}>{a}</button>)}. Verified from its deployment receipt.</p>
-        :<p className="muted">No Nweta agreement account is deployed on mainnet yet. Once Stage 3 is approved and verified, its address will be listed here.</p>}
+        :<p className="muted">No official account is listed.</p>}
       <h2 className="h3">Headless agents</h2>
       <p>An autonomous agent doesn’t need this page or a login. With its own encrypted keystore:</p>
       <pre tabIndex={0}><code>{`npx @nweta/cli wallet create       # encrypted keystore, prints the address only
@@ -88,6 +88,7 @@ cast send <to> <data> --keystore <file> --rpc-url https://rpc.xlayer.tech`}</cod
       {!s&&!err&&<p className="muted">Enter an agreement address to see what the agent would be agreeing to.</p>}
       {s&&<>
         <p>{s.revoked?<Status kind="refused">Revoked</Status>:s.accepted?<Status kind="allowed">Accepted by the agent</Status>:<Status kind="draft">Awaiting the agent’s acceptance</Status>} <Status kind={provenance&&!fork?"live":fork?"fork":"simulation"}>{provenance&&!fork?"Official Nweta account":fork?"Fork account":"Not an official Nweta account"}</Status></p>
+        {s.revoked&&<p className="callout"><strong>Not active.</strong> The agent’s authority under this agreement is revoked, so it cannot spend. This record is historical.</p>}
         <dl className="review">
           <div><dt>Agent signer</dt><dd className="mono break">{s.agent}</dd></div>
           <div><dt>May pay only</dt><dd className="mono break">{s.agentRecipient}</dd></div>
@@ -105,7 +106,7 @@ cast send <to> <data> --keystore <file> --rpc-url https://rpc.xlayer.tech`}</cod
         {!signer?<SignerPicker role="agent" busy={busy} onPick={(a,p)=>{setSigner(a);setProvider(p)}}/>
           :<p className="muted">Signer: <span className="mono">{signer}</span>{!same(signer,s.agent)&&" (not this agreement’s agent)"}</p>}
         <div className="cta"><button type="button" disabled={!canWrite||busy} onClick={()=>void accept()}>Accept these exact terms</button></div>
-        {!provenance&&<p className="muted">Acceptance is disabled until this account is a verified, official Nweta deployment.</p>}
+        {!provenance&&<p className="muted">This page accepts only the official Nweta account. For an agreement you created, the agent accepts on the <a href="/agreements">Agreements</a> page, which checks the reviewed runtime and descriptors, or with the CLI.</p>}
         {sent&&<p><Status kind={sent.status==="confirmed"?"allowed":sent.status==="failed"?"refused":"draft"}>{sent.status==="confirmed"?`Confirmed in block ${sent.block?.toLocaleString("en-US")}`:sent.status==="failed"?"Reverted":"Waiting for confirmation"}</Status> <span className="mono break">{sent.hash}</span></p>}
       </>}
     </section>

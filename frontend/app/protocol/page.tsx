@@ -21,14 +21,14 @@ export default function ProtocolPage(){
     <ul className="ticks">
       <li><strong>Exact arithmetic.</strong> Amounts are 32-bit micro-USDC integers. A reusable 116-NAND block adds and compares eight bits with carry; the root uses it four times, so there is no rounding and no overflow.</li>
       <li><strong>Native REF composition.</strong> The root (circuit 43) invokes the brake, four sum blocks, two comparators and the duplicate guard: eight references, 813 gates evaluated from 312 NAND and one LATCH.</li>
-      <li><strong>Persistent LATCH.</strong> The brake’s memory lives on-chain between payments. One violation blocks everything until the owner resets it.</li>
+      <li><strong>Persistent LATCH.</strong> Each actor’s brake state lives on-chain between payments. A latching violation, such as exceeding the single-payment cap, blocks that actor’s payments until the owner resets it. Not every refusal latches.</li>
       <li><strong>Independent verification.</strong> The account recomputes every output in Solidity and rejects any mismatch. A DecisionProof event records inputs, prior state, next state and output for anyone to replay.</li>
       <li><strong>Provenance.</strong> Descriptors are bound to exact netlist bytes and circuit IDs. The API verifies chain, shape, netlist hash and owner before any evaluation.</li>
     </ul>
     <h2>Security assumptions</h2>
-    <p>Nweta relies on X Layer’s consensus, the TapeOut processor’s correct evaluation, the USDC contract, and your own key management through your wallet provider. The contracts have extensive tests and fork rehearsals but have not been independently audited. A controlled mainnet demonstration is complete; settlement is now switched off and would need separate approval to re-enable.</p>
+    <p>Nweta relies on X Layer’s consensus, the TapeOut processor’s correct evaluation, the USDC contract, and your own key management through your wallet provider. The contracts have extensive tests, fork rehearsals and a controlled mainnet demonstration, but no independent third-party security audit. Agreements are live on X Layer: you deploy your own, fund it, and sign every payment, approval and revocation yourself. Nweta holds no keys and no funds.</p>
     <h2>Status</h2>
-    <ul className="ticks"><li>Six circuits registered on mainnet <Status kind="live"/></li><li>Agreement account, recovery, x402 and DeWEB publication <Status kind="fork"/></li><li>Settlement <Status kind="not-deployed"/></li></ul>
+    <ul className="ticks"><li>Six circuits registered on mainnet <Status kind="live"/></li><li>Agreement account and USDC settlement: 13 demonstration transactions, 8 decisions, 32/32 matching replays <Status kind="historical"/></li><li>x402 purchase with durable redemption recovery <Status kind="historical"/>; replay and interruption cases <Status kind="fork"/></li><li>DeWEB publication, 38,521 bytes read back byte for byte <Status kind="live"/></li><li>Agreement creation, funding, signed payments, approval, revocation and closure <Status kind="live"/></li><li>Hosted x402 seller <Status kind="off">Paused</Status>: its agreement’s agent is revoked</li></ul>
     <div className="cta"><Link className="button" href="/proof">See the proof</Link><a href="/protocol/index.html">Open the policy lab</a><Link href="/developers">Developer guide</Link></div>
   </Shell>;
 }

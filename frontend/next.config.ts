@@ -1,7 +1,5 @@
 import type {NextConfig} from "next";
 const config: NextConfig = {poweredByHeader:false,
-  // Unsplash photographs are hotlinked through their CDN, as the Unsplash guidelines require.
-  images:{remotePatterns:[{protocol:"https",hostname:"images.unsplash.com",pathname:"/photo-*"}]},
   async redirects(){return [
     {source:"/welcome",destination:"/",permanent:false},
     {source:"/how-it-works",destination:"/protocol",permanent:false},

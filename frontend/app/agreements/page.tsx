@@ -7,7 +7,7 @@ export const metadata={title:"Agreements",description:"Fixed-term financial agre
 
 export default function AgreementPage(){
   return <Shell width="reading">
-    <PageIntro kicker="Nweta Agreements" title="Human and agent agreement." lede="A fixed-term agreement says who may spend, on what, how much and until when, and what stops everything. Prepare one now; it becomes binding once deployed and accepted.">
+    <PageIntro kicker="Nweta Agreements" title="Every spending authority starts with an agreement." lede="An agreement names the owner, the agent and the approver, fixes the recipient and task, sets the financial limits and the validity period, and says when a human must approve. Prepare one in your workspace and test it against the live circuit.">
       <div className="cta"><Link className="button" href="/app/agreements">Prepare an agreement</Link><Link className="button secondary" href="/demo">See one decide</Link></div>
     </PageIntro>
     <WalletProvider><SharedAgreement/></WalletProvider>

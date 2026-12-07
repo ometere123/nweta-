@@ -15,6 +15,7 @@ async function rpc(url,method,params){
 /** Read an agreement's public state at one pinned block. */
 export async function inspectAgreement(account,{rpcUrl='https://rpc.xlayer.tech'}={}){
   if(!isAddr(account))throw Error('Account must be a 0x address');
+  if(BigInt(await rpc(rpcUrl,'eth_chainId',[]))!==196n)throw Error('X Layer mainnet (196) or its fork only');
   const block=await rpc(rpcUrl,'eth_blockNumber',[]);
   if(await rpc(rpcUrl,'eth_getCode',[account,block])==='0x')throw Error('No contract at this address');
   const call=s=>rpc(rpcUrl,'eth_call',[{to:account,data:s},block]);

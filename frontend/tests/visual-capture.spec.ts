@@ -21,7 +21,7 @@ test("capture key Nweta states", async ({page}, testInfo) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({path: `test-results/nweta-${capture.name}-review.png`, fullPage: true});
     await page.goto("/agreements", {waitUntil: "domcontentloaded", timeout: 60_000});
-    await expect(page.getByRole("heading", {name: "Human and agent agreement"})).toBeVisible();
+    await expect(page.getByRole("heading", {name: "Every spending authority starts with an agreement"})).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({path: `test-results/nweta-${capture.name}-agreement.png`, fullPage: true});
   }

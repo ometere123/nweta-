@@ -28,7 +28,7 @@ export function ProofExplorer(){
       {state==="loading"&&<p className="muted">Loading recorded decisions…</p>}
       {state==="error"&&<p className="error-box" role="alert">{err}</p>}
       {state==="done"&&data&&(data.items.length===0
-        ?<p className="empty"><Status kind="not-deployed"/> {data.status??"No recorded decisions match this search."}</p>
+        ?<p className="empty">{data.status??"No recorded decisions match this search."}</p>
         :<div className="table-wrap"><table className="evidence-table"><caption>Recorded on X Layer mainnet</caption><thead><tr><th scope="col">Event</th><th scope="col">Actor</th><th scope="col">Recipient</th><th scope="col">USDC</th><th scope="col">Decision</th><th scope="col">Transaction</th></tr></thead>
           <tbody>{data.items.map(i=><tr key={i.txHash+i.kind}><td>{i.kind}</td><td className="mono break">{i.actor??"—"}</td><td className="mono break">{i.recipient??"—"}</td><td className="num">{i.amount?usdc(i.amount):"—"}</td><td>{i.kind==="decision"?(i.paid?"Paid":"Refused")+(i.brakeAfter?" · brake on":""):"—"}</td><td><a href={tx(i.txHash)} target="_blank" rel="noreferrer">Block {i.blockNumber.toLocaleString("en-US")}</a></td></tr>)}</tbody></table></div>)}
     </div>
