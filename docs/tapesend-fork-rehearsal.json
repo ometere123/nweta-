@@ -1,0 +1,241 @@
+{
+  "forkBlock": "77872305",
+  "commit": "2b40a9e78424966cbe4c1ee9de1debad7167d5b6",
+  "hub": "0xe61A9C7213a6Aa616C246a2B569e555B417b25ee",
+  "implementation": "0xf6b86f44bd039bacc8d3670971d556202d579261",
+  "endpoint": "0x0000000000000000000000c4a10ee1fdcb412e5e5b65c79644a1faa248e741e2",
+  "sender": "0x2a9dfb568641B6Ae29957571D4450b2faC0928E9",
+  "inboxBefore": "0",
+  "inboxAfter": "7",
+  "outboxBefore": "0",
+  "outboxAfter": "7",
+  "transactionsMined": 6,
+  "gasUsed": [
+    "190859",
+    "158116",
+    "158443",
+    "156671",
+    "156731",
+    "157350"
+  ],
+  "spentWei": "4559129401221",
+  "approvedMaximumWei": "102020150000000",
+  "checks": 30,
+  "evidence": [
+    {
+      "label": "non-holder cannot send as circuit 43",
+      "result": "reverted NotHolder()"
+    },
+    {
+      "label": "endpoint with reserved bits set is rejected",
+      "result": "reverted BadEndpoint()"
+    },
+    {
+      "label": "endpoint with a zero container is rejected",
+      "result": "reverted BadEndpoint()"
+    },
+    {
+      "label": "endpoint with chain id zero is rejected",
+      "result": "reverted BadEndpoint()"
+    },
+    {
+      "label": "empty payload is rejected",
+      "result": "reverted EmptyPayload()"
+    },
+    {
+      "label": "payload over 16,000 bytes is rejected",
+      "result": "reverted PayloadTooLarge(uint256,uint256)"
+    },
+    {
+      "label": "endpoint encoding equals hub.endpointOf(account)",
+      "result": "ok"
+    },
+    {
+      "label": "refuses without approval",
+      "args": "step 1 --dry-run",
+      "exit": 1,
+      "result": "No owner approval record (C:\\Users\\USER\\AppData\\Local\\Temp\\tapesend-exec-XMukEw\\missing.json). Nothing can be signed before the owner approves this exact proposal."
+    },
+    {
+      "label": "refuses a modified notification module",
+      "args": "step 1 --dry-run",
+      "exit": 1,
+      "result": "C:\\Users\\USER\\AppData\\Local\\Temp\\tapesend-exec-XMukEw\\tapesend.ts differs from the approved commit"
+    },
+    {
+      "label": "refuses fork override against a non-fork RPC",
+      "args": "status",
+      "exit": 1,
+      "result": "NWETA_TAPESEND_FORK_OWNER is allowed on a local Anvil fork only"
+    },
+    {
+      "label": "refuses step 2 before step 1",
+      "args": "step 2 --dry-run",
+      "exit": 1,
+      "result": "Out of order: next step is 1"
+    },
+    {
+      "label": "implementation changed: TapeSend disabled",
+      "args": "step 1 --dry-run",
+      "exit": 1,
+      "result": "TapeSend disabled: http://127.0.0.1:8548 reports implementation 0xdcc57797089ebd9f26e686379a4323f353a3f9c6 with code hash 0xf97f9432aefd6f305f610fbe6c789a8f4facfc251fcaf39e06d8c1f2c2881b61"
+    },
+    {
+      "label": "status",
+      "args": "status",
+      "exit": 0,
+      "result": "ok"
+    },
+    {
+      "label": "step 1 dry run",
+      "args": "step 1 --dry-run",
+      "exit": 0,
+      "result": "ok"
+    },
+    {
+      "label": "step 1 interrupted after signing (never broadcast)",
+      "args": "step 1",
+      "exit": 3,
+      "result": "FAULT after-sign (fork rehearsal): not broadcast."
+    },
+    {
+      "label": "step 1 after an unbroadcast signature",
+      "args": "step 1",
+      "exit": 0,
+      "result": "ok"
+    },
+    {
+      "label": "refuses to resend step 1",
+      "args": "step 1",
+      "exit": 1,
+      "result": "Step 1 is already delivered on chain; next step is 2"
+    },
+    {
+      "label": "step 2 interrupted after broadcast",
+      "args": "step 2",
+      "exit": 3,
+      "result": "FAULT after-broadcast (fork rehearsal): exiting before the receipt."
+    },
+    {
+      "label": "refuses step 3 while step 2 is pending",
+      "args": "step 3 --dry-run",
+      "exit": 1,
+      "result": "Unresolved signed transaction: pending nonce 52 > latest 51. Wait for it to mine or drop; do not sign again."
+    },
+    {
+      "label": "refuses to re-sign step 2 while pending",
+      "args": "step 2",
+      "exit": 1,
+      "result": "Unresolved signed transaction: pending nonce 52 > latest 51. Wait for it to mine or drop; do not sign again."
+    },
+    {
+      "label": "pending step 2 mined: refuses to resend it",
+      "args": "step 2",
+      "exit": 1,
+      "result": "Step 2 is already delivered on chain; next step is 3"
+    },
+    {
+      "label": "lost journal: on-chain digests still refuse completed steps",
+      "args": "step 1",
+      "exit": 1,
+      "result": "Step 1 is already delivered on chain; next step is 3"
+    },
+    {
+      "label": "step 3",
+      "args": "step 3",
+      "exit": 0,
+      "result": "ok"
+    },
+    {
+      "label": "step 4",
+      "args": "step 4",
+      "exit": 0,
+      "result": "ok"
+    },
+    {
+      "label": "step 5",
+      "args": "step 5",
+      "exit": 0,
+      "result": "ok"
+    },
+    {
+      "label": "step 6",
+      "args": "step 6",
+      "exit": 0,
+      "result": "ok"
+    },
+    {
+      "label": "step 7",
+      "args": "step 7",
+      "exit": 0,
+      "result": "ok"
+    },
+    {
+      "label": "refuses an extra transaction",
+      "args": "step 7",
+      "exit": 1,
+      "result": "All 7 steps are already complete"
+    },
+    {
+      "label": "verify inbox, outbox and digests",
+      "args": "verify",
+      "exit": 0,
+      "result": "ok"
+    },
+    {
+      "label": "tampered payload fails the stored digest",
+      "result": "ok"
+    }
+  ],
+  "received": [
+    {
+      "index": 0,
+      "tx": "0x87fa138af88702051c78d50c0775a5231678397795132978a1663f8adfc5264a",
+      "digest": "0xe7e5c0990aed9f5ced4f81103096acaa347972662811557838b563cd1638723b",
+      "verified": true,
+      "subject": "Agreement accepted"
+    },
+    {
+      "index": 1,
+      "tx": "0xb9ee9f3d79506c7d647854bc2b3f038ea6a59e882ae9f79ebda3ca7172f673e6",
+      "digest": "0x8d9a89f7d5cb1ccef3b50b21fcd63ea96407f0dbb51bdcdfc984a480431b3b21",
+      "verified": true,
+      "subject": "Approval required for 0.15 USDC"
+    },
+    {
+      "index": 2,
+      "tx": "0x0d13e87386004f8e18222dbf69c26587b2c81037677fef23eb2b902efcfc590c",
+      "digest": "0x95cb0ae036839a5537c28c03707c1d06be89c8e9660d330934bc4ba231b0edea",
+      "verified": true,
+      "subject": "Payment of 0.15 USDC verified"
+    },
+    {
+      "index": 3,
+      "tx": "0x8bc31205fb0b7758b9905ff5d53233251b004be55eb03411aa22eff6f52d522f",
+      "digest": "0x81dfbb6c6a98102fa11fc5fb7c4c912b30c23fa8ef643d0804e5f2fa832f79e1",
+      "verified": true,
+      "subject": "Refused 0.21 USDC: financial brake activated"
+    },
+    {
+      "index": 4,
+      "tx": "0xa35065da4b81afe32808b2f4a949b25a6bc7cedc5ee515c926673a22abce18bd",
+      "digest": "0xa892a01bb1bbc063a666b9e959e97c022a4aa60f7408d09dbe07b7eb2251f5c5",
+      "verified": true,
+      "subject": "Payment of 0.01 USDC refused"
+    },
+    {
+      "index": 5,
+      "tx": "0x2644f67207b1b1fdc6b8d3a72bc5e7dc404fee521b7004bbf12775dad42b4c40",
+      "digest": "0x14ff889d882e58d233affeec2c8f6a5c90e29d4b4d3f4ba60c733a1951d86e88",
+      "verified": true,
+      "subject": "Financial brake reset"
+    },
+    {
+      "index": 6,
+      "tx": "0x1d133d3f44dadd52bc1f2df1754f76164c0151fabcf8be8f82f143b49ecad1cd",
+      "digest": "0xa12d036432033a8f9141f3748efb5424e593127b1f4a72e57a92c048f4ef77f2",
+      "verified": true,
+      "subject": "Agent authority revoked"
+    }
+  ]
+}

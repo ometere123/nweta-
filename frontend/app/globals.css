@@ -270,3 +270,8 @@ a.row:hover,button.row:hover{color:var(--brand);background:none}
 .table-scroll{overflow-x:auto;margin:0 0 var(--space-4,1.5rem)}
 .table-scroll table{min-width:36rem}
 .evidence-links li{margin-bottom:.5rem}
+.inbox-list{list-style:none;padding:0;margin:0 0 1rem}
+.inbox-item{border-top:1px solid currentColor;padding:1rem 0}
+.inbox-meta,.inbox-proof{font-size:.875rem;margin:.25rem 0;overflow-wrap:anywhere}
+.inbox-subject{font-size:1.125rem;margin:.25rem 0}
+.inbox-body{white-space:pre-wrap;overflow-wrap:anywhere}

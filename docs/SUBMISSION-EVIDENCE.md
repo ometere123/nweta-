@@ -72,7 +72,7 @@ No live replay-rejection test was run, and none is claimed.
 ## Not done, or not live
 
 - **TapeKit root URL:** `/` returns 404; `/proof` works.
-- **TapeSend:** security-gated. The hub implementation was upgraded at block 76218561 to code that the official TapeKit source does not list ([details](HACKATHON-SUBMISSION.md#tapesend-provenance-read-only-2026-12-07)).
+- **TapeSend:** the owner accepted the observed hub implementation as a trusted dependency, pinned by address and code hash on two operators. Notifications are implemented, fork-rehearsed (30/30) and shown on `/proof`; the seven mainnet notices await owner approval ([TAPESEND.md](TAPESEND.md)).
 - **Voice:** owner-assisted acceptance passed on iPhone in production.
 - **Hackathon entry:** not submitted.
 - **Settlement and x402:** switched off. The agreement is revoked but not closed.

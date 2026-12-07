@@ -1,0 +1,120 @@
+# TapeSend notifications
+
+Status 2026-12-07: implemented and fork-rehearsed. **Nothing has been sent on mainnet.** The seven transactions below await the owner's approval of this exact proposal.
+
+## Trust decision
+
+On 2026-12-07 the owner accepted the DeWEB hub implementation observed at that time as a trusted external dependency for the hackathon demonstration. That implementation is `0xf6b86f44bd039bacc8d3670971d556202d579261`.
+
+The hub owner `0x571d…aF15` installed it at block 76218561, in transaction `0xf6218f8a…83c5`. It is not listed by the official TapeKit source and has no published reproducible build. This is a trust decision, not an audit.
+
+The pins live in [`frontend/lib/tapesend.ts`](../frontend/lib/tapesend.ts):
+- Implementation address.
+- Runtime code hash `0x3857c713f83a7659641fffa2e5f10d1e43962954115773d49b01eb815f524b9e`. The same hash was read on `rpc.xlayer.tech`, `xlayerrpc.okx.com` and `xlayer.drpc.org`.
+
+`checkGate()` reads the EIP-1967 slot and the implementation's code two blocks behind the head on two independent operators. TapeSend stays enabled only while both match the pins. Otherwise the executor refuses to sign and the inbox shows "TapeSend is disabled". The fork rehearsal swapped the slot to the previous implementation and confirmed the refusal.
+
+## Design
+
+| Property | How |
+| --- | --- |
+| Sender | Circuit 43's DeWEB container `0x2a9d…28E9`, already opened during the DeWEB publication. The deployer holds circuit 43 and calls `hub.send(processor, 43, to, 0, payload)` directly. |
+| Ownership | No transfer. No Herald-style contract and no server key. Each message is signed by the owner at cast's keystore prompt. |
+| Recipient | The agreement account's TAP-10 endpoint: `uint32(0) ‖ uint64(196) ‖ 0xa10E…41e2`. It is a public notice board that anyone can read. The rehearsal checked this encoding against `hub.endpointOf`. |
+| Format | TAP-10 public message (`TS`, format 2, kind 0) with §6 content `{"v":1,"kind":"message","subject","body"}`. This is the same format as Fusebox and TapeKit. There is no timestamp, so the same notice always has the same digest. |
+| Content | Event kind, the amount already public on chain, the source transaction and block, the agreement address, and a notice key. It contains no payee, agent, terms, names or notes. Every message states that it is a notice, not an authorization. |
+| Public vs encrypted | All messages are public. The inbox labels them public and does not display sealed (encrypted, kind 1) messages. |
+| Separation | Messaging only. No value is sent. Nothing touches the agreement account, the circuits, settlement or x402. The frozen financial contracts and circuits are unchanged. |
+| Source | The indexed mainnet Proof events in [`tapesend-source-events.json`](tapesend-source-events.json). No new financial transactions are created. |
+| Duplicates | The hub's inbox stores `keccak256(ref ‖ keccak256(payload))`. A step whose digest is already in the inbox from our container counts as delivered and is never resent, even if the journal is lost. |
+| Failure recovery | Before signing, the pending nonce must equal the latest nonce. Every signature uses the latest nonce, so two competing signatures can never both mine. |
+
+## Notifications (the proposal)
+
+Seven messages cover every requested category once. The other four verified receipts are not re-announced.
+
+| Step | Category | Subject | Source event | Payload / calldata bytes | Estimated gas | Gas limit | Maximum (wei) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Agreement | Agreement accepted | `0xe848…` | 462 / 676 | 193,541 | 290,312 | 14,515,600,000,000 |
+| 2 | Approval required | Approval required for 0.15 USDC | `0x5c22…` | 513 / 740 | 194,973 | 292,460 | 14,623,000,000,000 |
+| 3 | Receipt | Payment of 0.15 USDC verified | `0xb38c…` | 516 / 740 | 195,010 | 292,515 | 14,625,750,000,000 |
+| 4 | Brake | Refused 0.21 USDC: financial brake activated | `0xdd8f…` | 543 / 740 | 195,339 | 293,009 | 14,650,450,000,000 |
+| 5 | Refusal | Payment of 0.01 USDC refused (brake latched) | `0x9699…` | 463 / 676 | 193,553 | 290,330 | 14,516,500,000,000 |
+| 6 | Brake | Financial brake reset | `0x2354…` | 468 / 676 | 193,614 | 290,421 | 14,521,050,000,000 |
+| 7 | Agreement | Agent authority revoked | `0xd31a…` | 486 / 708 | 194,237 | 291,356 | 14,567,800,000,000 |
+
+**Unsigned transactions.** The full calldata, payloads and digests are in [`tapesend-proposal.json`](tapesend-proposal.json). Every transaction is from the deployer `0x13f0…3710` to the hub `0xe61A…25ee`, with value 0, `send(address,uint256,bytes32,bytes32,bytes)`, chain 196, type 2, max fee 0.05 gwei and priority 1 wei. The nonces are the next seven from 32, each signed at the latest nonce.
+
+**Ceilings**
+- Per step: gas limit × 0.05 gwei, plus the L1 upper bound and the operator fee. The L1 and operator terms both read 0 today.
+- Total: **102,020,150,000,000 wei (0.00010202015 OKB)**.
+- Expected cost at today's 0.02 gwei base fee is about 0.00003 OKB. On the fork, gas used was 156,671–190,859 per message.
+
+**Funding.** Deployer balance is 829,551,023,693,552 wei (0.00082955 OKB) at nonce 32. That is about 8 times the ceiling. **No funding is required.**
+
+## Fork acceptance
+
+[`tapesend-fork-rehearsal.json`](tapesend-fork-rehearsal.json) records 30 checks, all passing, run against the accepted implementation on a fresh X Layer fork (block 77872305). Circuit 43 was moved to Anvil's test account so the real `cast mktx` signing path ran.
+
+**Sender authorization and hub rules:**
+- A non-holder gets `NotHolder`.
+- An endpoint with reserved bits set, a zero container or chain id 0 gets `BadEndpoint`.
+- An empty payload gets `EmptyPayload`.
+- A payload over 16,000 bytes gets `PayloadTooLarge`.
+- The endpoint encoding equals `hub.endpointOf(account)`.
+
+**Executor safeguards. It refuses:**
+- without an approval record;
+- with a modified notification module;
+- the fork override against a non-fork RPC;
+- an out-of-order step;
+- with a changed implementation ("TapeSend disabled").
+
+**Recovery:**
+- A signature that was never broadcast is harmless.
+- While a broadcast is pending, it refuses the next step and refuses to re-sign.
+- After it mines, it refuses a resend.
+- With the journal lost, on-chain digests still refuse completed steps.
+- It refuses an eighth transaction.
+
+**Delivery:**
+- All 7 delivered exactly once; inbox 0 → 7 and outbox 0 → 7.
+- Every payload matches its stored digest, and a tampered payload fails.
+- The receiving side (`readInbox`, the same code as the production inbox) decoded all 7 subjects.
+- Spent 4,559,129,401,221 wei for 6 journaled transactions. The seventh, step 2, was deliberately interrupted before its receipt, so its cost was not journaled.
+
+## Production interface
+
+`/proof` → **Notifications** reads the inbox in the browser directly from two X Layer RPCs, with no backend involved. For each message it shows:
+- the sender (`Nweta (circuit 43 container …)`, or "Unrecognized sender");
+- the message index, block and UTC time;
+- the subject and body as plain text;
+- digest verification;
+- a link to the message transaction.
+
+It shows a disabled state when the gate fails, and loading, empty and error states. Until the owner sends, it reads "No notifications have been sent yet".
+
+## Mainnet execution (after the owner approves)
+
+1. Commit `docs/tapesend-approval.json` with these fields:
+   - `commit`: the reviewed commit;
+   - `proposalSha256`, `moduleSha256` and `executorSha256`: the SHA-256 of `docs/tapesend-proposal.json`, `frontend/lib/tapesend.ts` and `protocol/tapesend-exec.mjs` at that commit;
+   - `maximumTotalWei` = `102020150000000`.
+2. Run `node protocol/tapesend-exec.mjs status`. It should show the gate passing, nonce = pending nonce, and next step 1.
+3. For n = 1…7, in order:
+   - `node protocol/tapesend-exec.mjs step n --dry-run`, then check the summary;
+   - `node protocol/tapesend-exec.mjs step n`, and enter the keystore password at cast's prompt;
+   - wait for the result before the next step.
+4. If any step reports an unknown outcome, do not sign again. Run `status`: the nonce and the inbox digest decide.
+5. Run `node protocol/tapesend-exec.mjs verify`, then open https://nweta.vercel.app/proof#notices-h.
+
+## Automatic delivery (evaluated, not built)
+
+Automatic delivery would need a hot key that can send as circuit 43. The safe pattern is Fusebox's Herald:
+- a contract holds the circuit;
+- a revocable crier key can only call `send`;
+- a cold admin keeps every holder power.
+
+For Nweta this means transferring circuit 43 and its DeWEB container's controller into a new contract. That is a circuit-ownership transfer plus a deployment, so it is out of scope without separate approval. A leaked crier key could only post spam.
+
+The owner-signed path above needs no new contract, no transfer and no server key.

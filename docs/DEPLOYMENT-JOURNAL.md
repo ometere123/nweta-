@@ -508,3 +508,11 @@ The owner approved the revised DeWEB proposal at commit `06909a3ab26b513b7bab4cc
 - The bytes read back from mainnet rendered in Chromium.
 - No TapeKit browser visit has been confirmed.
 - Record: [deweb-publication.json](deweb-publication.json).
+
+## TapeSend notifications: proposal (unsigned)
+
+- Owner trust decision (2026-12-07): hub implementation `0xf6b86f44bd039bacc8d3670971d556202d579261`, code hash `0x3857c713…4b9e`.
+- Proposal: 7 public notices from circuit 43's container to the agreement endpoint. Value 0. Maximum 102,020,150,000,000 wei. See [TAPESEND.md](TAPESEND.md) and [tapesend-proposal.json](tapesend-proposal.json).
+- Fork rehearsal: 30/30 checks pass ([tapesend-fork-rehearsal.json](tapesend-fork-rehearsal.json)).
+- Deployer: 829,551,023,693,552 wei, next nonce 32. No funding needed.
+- **Not approved, not signed, not broadcast.**

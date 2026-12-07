@@ -40,7 +40,7 @@ try{
   for(let i=0;i<60;i++){try{await rpc('web3_clientVersion');break}catch{await delay(1000)}}
   const forkBlock=BigInt(await rpc('eth_blockNumber'));
   const COMMIT=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
-  const sha=p=>createHash('sha256').update(readFileSync(p)).digest('hex');
+  const sha=p=>createHash('sha256').update(execFileSync('git',['show',COMMIT+':'+p])).digest('hex');
   const proposal=JSON.parse(readFileSync('docs/tapesend-proposal.json','utf8'));
   // The executor binds to a commit; the rehearsal binds to the working copies, which must equal HEAD for the run to pass.
   writeFileSync(env.NWETA_TAPESEND_APPROVAL,JSON.stringify({commit:COMMIT,proposalSha256:sha('docs/tapesend-proposal.json'),moduleSha256:sha('frontend/lib/tapesend.ts'),
@@ -74,8 +74,10 @@ try{
   // Implementation change: TapeSend disables itself.
   const slotBefore=await rpc('eth_getStorageAt',[TAPESEND.hub,TAPESEND.implementationSlot,'latest']);
   await rpc('anvil_setStorageAt',[TAPESEND.hub,TAPESEND.implementationSlot,'0x000000000000000000000000dcc57797089ebd9f26e686379a4323f353a3f9c6']);
+  for(let i=0;i<3;i++)await rpc('evm_mine'); // the gate reads two blocks behind the head
   run('implementation changed: TapeSend disabled',['step','1','--dry-run'],{},/TapeSend disabled/);
   await rpc('anvil_setStorageAt',[TAPESEND.hub,TAPESEND.implementationSlot,slotBefore]);
+  for(let i=0;i<3;i++)await rpc('evm_mine');
   run('status',['status']);
   run('step 1 dry run',['step','1','--dry-run']);
   run('step 1 interrupted after signing (never broadcast)',['step','1'],{NWETA_TAPESEND_FAULT:'after-sign'},/FAULT after-sign/);
