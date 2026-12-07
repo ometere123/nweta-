@@ -1,36 +1,39 @@
 {
-  "forkBlock": "77857311",
+  "forkBlock": "77858726",
   "container": "0x2a9dfb568641B6Ae29957571D4450b2faC0928E9",
   "name": "43.2.272.tape",
   "verify": {
     "verified": true,
     "container": "0x2a9dfb568641B6Ae29957571D4450b2faC0928E9",
     "name": "43.2.272.tape",
-    "sha256": "0x1ba3070e4118ff6758171012e3a96d81c3e4723ebfdfbcf55ee37af28da38f29",
+    "sha256": "0x844c71c474a762e75b003adde81fef76eda3f6ba9c3379d3dec9b91bcc92fb87",
     "size": 38521,
     "chunks": 4,
     "fallbackPath": "/index.html",
     "isLive": true,
-    "readbackBlock": "0x4a40227",
-    "bindingPaidUntil": "1799218458",
-    "bindingExpiresUtc": "2027-01-06T06:54:18.000Z",
-    "secondsRemaining": "2592000",
+    "readbackBlock": "0x4a407ae",
+    "bindingPaidUntil": "1827731888",
+    "bindingExpiresUtc": "2027-12-02T07:18:08.000Z",
+    "secondsRemaining": "31104000",
     "renewal": "Before expiry the owner calls DomainBinding.bind(\"43.2.272.tape\", container, months) with value monthlyFee() x months (0 today, set by the DomainBinding owner); up to MAX_AHEAD (120 months) ahead. Content stays in SiteRegistry after expiry; only isLive turns false."
   },
-  "bindingTermSeconds": "2592000",
+  "commit": "06909a3ab26b513b7bab4ccb547727080c642d28",
+  "bindMonths": 12,
+  "bindingTermSeconds": "31104000",
+  "liveOneHourBeforeExpiry": "true",
   "liveAfterExpiry": "false",
   "transactionsMined": 7,
-  "spentWei": "80111636104212357",
-  "approvedMaximumWei": "80585163350000000",
+  "spentWei": "80111883096059329",
+  "approvedMaximumWei": "80585162650000000",
   "fundedExactlyMaximumWei": true,
-  "remainingWei": "473527245787643",
-  "onchainHtml": "C:\\Users\\USER\\AppData\\Local\\Temp\\deweb-exec-3PVRo2\\onchain.html",
+  "remainingWei": "473279553940671",
+  "onchainHtml": "C:\\Users\\USER\\AppData\\Local\\Temp\\deweb-exec-YX2cwQ\\onchain.html",
   "evidence": [
     {
       "label": "refuses without approval",
       "args": "step 1 --dry-run",
       "exit": 1,
-      "result": "No owner approval record (C:\\Users\\USER\\AppData\\Local\\Temp\\deweb-exec-3PVRo2\\missing.json). Nothing can be signed before the owner approves this exact proposal."
+      "result": "No owner approval record (C:\\Users\\USER\\AppData\\Local\\Temp\\deweb-exec-YX2cwQ\\missing.json). Nothing can be signed before the owner approves this exact proposal."
     },
     {
       "label": "refuses a tampered artifact",
@@ -153,7 +156,7 @@
       "result": "ok"
     },
     {
-      "label": "step 7 bind one month",
+      "label": "step 7 bind 12 months",
       "args": "step 7",
       "exit": 0,
       "result": "ok"
@@ -180,8 +183,8 @@
       "nonce": "50",
       "valueWei": "80000000000000000",
       "ceilingWei": "80010164850000000",
-      "proposalSha256": "4c2439e65a86c49eb600a93890ee8d2f250a97331ca861ad0a2e93f25fef4dc4",
-      "artifactSha256": "0x1ba3070e4118ff6758171012e3a96d81c3e4723ebfdfbcf55ee37af28da38f29"
+      "proposalSha256": "157119664d462f24c948bbca6533f295800e106008147e0b56ffaae57a752dd7",
+      "artifactSha256": "0x844c71c474a762e75b003adde81fef76eda3f6ba9c3379d3dec9b91bcc92fb87"
     },
     {
       "event": "dropped",
@@ -197,37 +200,37 @@
       "nonce": "50",
       "valueWei": "80000000000000000",
       "ceilingWei": "80010164850000000",
-      "proposalSha256": "4c2439e65a86c49eb600a93890ee8d2f250a97331ca861ad0a2e93f25fef4dc4",
-      "artifactSha256": "0x1ba3070e4118ff6758171012e3a96d81c3e4723ebfdfbcf55ee37af28da38f29"
+      "proposalSha256": "157119664d462f24c948bbca6533f295800e106008147e0b56ffaae57a752dd7",
+      "artifactSha256": "0x844c71c474a762e75b003adde81fef76eda3f6ba9c3379d3dec9b91bcc92fb87"
     },
     {
       "event": "mined",
       "ok": true,
       "step": 1,
       "hash": "0x837eee1c7977a73fc8b95db9ae824b92fb8cb9ae6dd626bbcca76099ab8a1c1c",
-      "block": 77857313,
+      "block": 77858728,
       "gasUsed": "167244",
-      "costWei": "80002568697251120"
+      "costWei": "80002574384216096"
     },
     {
       "event": "signed",
       "step": 2,
-      "hash": "0x3f8a37030f52964909acddcfc70d7e519216fa2d849a8527044c77ee4408c89b",
+      "hash": "0x33108120ab80b1e56bbbbd817f83d350c5206c7c43cc6cc8dc71ea10239f665b",
       "from": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
       "nonce": "51",
       "valueWei": "0",
-      "ceilingWei": "176961250000000",
-      "proposalSha256": "4c2439e65a86c49eb600a93890ee8d2f250a97331ca861ad0a2e93f25fef4dc4",
-      "artifactSha256": "0x1ba3070e4118ff6758171012e3a96d81c3e4723ebfdfbcf55ee37af28da38f29"
+      "ceilingWei": "176960550000000",
+      "proposalSha256": "157119664d462f24c948bbca6533f295800e106008147e0b56ffaae57a752dd7",
+      "artifactSha256": "0x844c71c474a762e75b003adde81fef76eda3f6ba9c3379d3dec9b91bcc92fb87"
     },
     {
       "event": "mined",
       "ok": true,
       "step": 2,
-      "hash": "0x3f8a37030f52964909acddcfc70d7e519216fa2d849a8527044c77ee4408c89b",
-      "block": 77857314,
-      "gasUsed": "2906787",
-      "costWei": "39073513380642"
+      "hash": "0x33108120ab80b1e56bbbbd817f83d350c5206c7c43cc6cc8dc71ea10239f665b",
+      "block": 77858729,
+      "gasUsed": "2906775",
+      "costWei": "39159857698650"
     },
     {
       "event": "signed",
@@ -237,37 +240,37 @@
       "nonce": "52",
       "valueWei": "0",
       "ceilingWei": "168287600000000",
-      "proposalSha256": "4c2439e65a86c49eb600a93890ee8d2f250a97331ca861ad0a2e93f25fef4dc4",
-      "artifactSha256": "0x1ba3070e4118ff6758171012e3a96d81c3e4723ebfdfbcf55ee37af28da38f29"
+      "proposalSha256": "157119664d462f24c948bbca6533f295800e106008147e0b56ffaae57a752dd7",
+      "artifactSha256": "0x844c71c474a762e75b003adde81fef76eda3f6ba9c3379d3dec9b91bcc92fb87"
     },
     {
       "event": "mined",
       "ok": true,
       "step": 3,
       "hash": "0x3b0e2aa35088d3efa454ce63b7c3c362038706d60faa067f38fe54f854afeb94",
-      "block": 77857315,
-      "costWei": "32644000721640",
+      "block": 77858730,
+      "costWei": "32716272260850",
       "via": "reconcile"
     },
     {
       "event": "signed",
       "step": 4,
-      "hash": "0x37337d494ae3bef8ff59347c5dee82bb5116913eba648ea132a83e52ae205872",
+      "hash": "0x69cc91f1e8858cbf33ff7573b713a33afaa0e0164f6345ac32984b6a89477d30",
       "from": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
       "nonce": "53",
       "valueWei": "0",
       "ceilingWei": "168287600000000",
-      "proposalSha256": "4c2439e65a86c49eb600a93890ee8d2f250a97331ca861ad0a2e93f25fef4dc4",
-      "artifactSha256": "0x1ba3070e4118ff6758171012e3a96d81c3e4723ebfdfbcf55ee37af28da38f29"
+      "proposalSha256": "157119664d462f24c948bbca6533f295800e106008147e0b56ffaae57a752dd7",
+      "artifactSha256": "0x844c71c474a762e75b003adde81fef76eda3f6ba9c3379d3dec9b91bcc92fb87"
     },
     {
       "event": "mined",
       "ok": true,
       "step": 4,
-      "hash": "0x37337d494ae3bef8ff59347c5dee82bb5116913eba648ea132a83e52ae205872",
-      "block": 77857316,
+      "hash": "0x69cc91f1e8858cbf33ff7573b713a33afaa0e0164f6345ac32984b6a89477d30",
+      "block": 77858731,
       "gasUsed": "2764470",
-      "costWei": "28670934846810"
+      "costWei": "28734409842480"
     },
     {
       "event": "signed",
@@ -277,17 +280,17 @@
       "nonce": "54",
       "valueWei": "0",
       "ceilingWei": "43226600000000",
-      "proposalSha256": "4c2439e65a86c49eb600a93890ee8d2f250a97331ca861ad0a2e93f25fef4dc4",
-      "artifactSha256": "0x1ba3070e4118ff6758171012e3a96d81c3e4723ebfdfbcf55ee37af28da38f29"
+      "proposalSha256": "157119664d462f24c948bbca6533f295800e106008147e0b56ffaae57a752dd7",
+      "artifactSha256": "0x844c71c474a762e75b003adde81fef76eda3f6ba9c3379d3dec9b91bcc92fb87"
     },
     {
       "event": "mined",
       "ok": true,
       "step": 5,
       "hash": "0xcded9194612c0e263dd1956d53a23fe8cd089ff99bb4903f156852646123b34c",
-      "block": 77857317,
+      "block": 77858732,
       "gasUsed": "710287",
-      "costWei": "6469970899511"
+      "costWei": "6484294547153"
     },
     {
       "event": "signed",
@@ -297,37 +300,37 @@
       "nonce": "55",
       "valueWei": "0",
       "ceilingWei": "6936100000000",
-      "proposalSha256": "4c2439e65a86c49eb600a93890ee8d2f250a97331ca861ad0a2e93f25fef4dc4",
-      "artifactSha256": "0x1ba3070e4118ff6758171012e3a96d81c3e4723ebfdfbcf55ee37af28da38f29"
+      "proposalSha256": "157119664d462f24c948bbca6533f295800e106008147e0b56ffaae57a752dd7",
+      "artifactSha256": "0x844c71c474a762e75b003adde81fef76eda3f6ba9c3379d3dec9b91bcc92fb87"
     },
     {
       "event": "mined",
       "ok": true,
       "step": 6,
       "hash": "0x0acc1ec97f1a5edddfa200747acdd5e7a6a2ac381cd041626ecbca82ce5df751",
-      "block": 77857318,
+      "block": 77858733,
       "gasUsed": "114250",
-      "costWei": "911490727250"
+      "costWei": "913508610750"
     },
     {
       "event": "signed",
       "step": 7,
-      "hash": "0x01d78ff1134904e97dcdc07457e5fc7cb005b91330cfbcc85e07b3c1da931932",
+      "hash": "0x906e9b8e131013ad6e52dc64353fed5efe3fd95524393cf533be4715ac9158ae",
       "from": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
       "nonce": "56",
       "valueWei": "0",
       "ceilingWei": "11299350000000",
-      "proposalSha256": "4c2439e65a86c49eb600a93890ee8d2f250a97331ca861ad0a2e93f25fef4dc4",
-      "artifactSha256": "0x1ba3070e4118ff6758171012e3a96d81c3e4723ebfdfbcf55ee37af28da38f29"
+      "proposalSha256": "157119664d462f24c948bbca6533f295800e106008147e0b56ffaae57a752dd7",
+      "artifactSha256": "0x844c71c474a762e75b003adde81fef76eda3f6ba9c3379d3dec9b91bcc92fb87"
     },
     {
       "event": "mined",
       "ok": true,
       "step": 7,
-      "hash": "0x01d78ff1134904e97dcdc07457e5fc7cb005b91330cfbcc85e07b3c1da931932",
-      "block": 77857319,
+      "hash": "0x906e9b8e131013ad6e52dc64353fed5efe3fd95524393cf533be4715ac9158ae",
+      "block": 77858734,
       "gasUsed": "185838",
-      "costWei": "1297496385384"
+      "costWei": "1300368883350"
     }
   ]
 }

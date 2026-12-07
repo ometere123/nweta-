@@ -260,3 +260,8 @@ No mainnet spending, signing or publication is approved. The original C01 bytes 
 - Executor `protocol/deweb-exec.mjs`, fork rehearsal 24/24 (`docs/deweb-exec-rehearsal.json`).
 - Awaiting the owner's final approval record and funding.
 - Open decision: the reviewed artifact contains three U+FFFD characters (selector labels).
+
+## 2026-12-07 — Interpretation fix; revised DeWEB proposal
+
+- **Interpretation:** `/v1/voice/interpret` called the AI with no key schema and parsed its answer strictly, so the route returned 503. The client then fell back to a parser that only read digits. The new shared parser is `frontend/lib/payment-intent.ts`, also used by the API. Deployed: Worker `fe3ad98c`, Vercel production.
+- **DeWEB:** the revised candidate is commit `06909a3` (artifact `0x844c…fb87`, 12-month binding). The executor rehearsal passed 24/24. It awaits the owner's approval record and funding.

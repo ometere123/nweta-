@@ -1,4 +1,5 @@
 # Changelog
+- **2026-12-07:** Spoken payment instructions now use one shared deterministic parser in the browser and the API. The API checks any AI reading against the original text, and interpretation no longer fails into an error. The DeWEB artifact's replacement characters are corrected, the name is bound for 12 months, and the proposal is regenerated within the approved ceiling.
 - **2026-12-07:** Fixed recorded voice transcription. The recorder's format is now negotiated (WebM/Opus or MP4/AAC), the real MIME type and extension are kept, and containers are checked against their bytes. Transcription has its own 5 MB limit and rate limit, sanitized error categories with request IDs, and explicit-currency clarification. Added the DeWEB executor and its fork rehearsal (24/24).
 - **2026-12-07:** Corrected the judge page and the DeWEB artifact with the mainnet record. Added the DeWEB publication proposal (unsigned and unfunded), the submission evidence pack and the video recording plan.
 

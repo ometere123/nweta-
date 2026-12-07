@@ -343,3 +343,47 @@ node protocol/deweb-exec.mjs verify
 ```
 
 If a step is interrupted, run `node protocol/deweb-exec.mjs reconcile` and do not resend.
+
+### Revised DeWEB proposal (supersedes the figures above; unsigned)
+
+The reviewed candidate is commit `06909a3ab26b513b7bab4ccb547727080c642d28`. The approval binds four files at that commit:
+
+| File | SHA-256 |
+| --- | --- |
+| `docs/deweb-proposal.json` | `157119664d462f24c948bbca6533f295800e106008147e0b56ffaae57a752dd7` |
+| `docs/deweb-final-rehearsal.json` | `ee1107fac2d359b47670a27abc8101df0945280ba8f9949b619ebbcd1d25bbca` |
+| `protocol/deweb-exec.mjs` | `68be94170c1a485c429e47d20765c1c5284f67ead454fe5be6efac19c601ce1b` |
+| Artifact `deweb/index.html` (rebuilt by `node protocol/build-web.mjs`) | `0x844c71c474a762e75b003adde81fef76eda3f6ba9c3379d3dec9b91bcc92fb87` |
+
+| Item | Value |
+| --- | --- |
+| Correction | The three U+FFFD separators are now "—". No other bytes changed. |
+| Artifact size and chunks | 38,521 bytes; 4 chunks (`putFile` plus 3 `appendChunk`) of up to 12,000 bytes |
+| Name binding | `bind("43.2.272.tape", container, 12)`: 12 × `MONTH()` = 31,104,000 s (360 days) from the bind block. The value is 0 because `monthlyFee()` is 0, and gas is identical to the one-month bind (185,838). |
+| Container creation fee | 0.08 OKB |
+| Gas expenditure, maximum | 585,162,650,000,000 wei |
+| Recurring charges | None until expiry. Renewal is `bind` again at the then-current `monthlyFee()`. |
+| **Maximum total expenditure** | **80,585,162,650,000,000 wei (0.08058516265 OKB)**, at or below the approved 0.08058516335 OKB |
+| Deployer balance | 2,021,817,713,306,886 wei, nonce 25 |
+| **Additional OKB required** | **78,563,344,936,693,114 wei (0.078563344936693114 OKB)** |
+
+**Fork verification** ([deweb-exec-rehearsal.json](deweb-exec-rehearsal.json))
+- 24 of 24 checks passed against commit `06909a3`, with the same refusals and interruption recoveries as before.
+- All four chunks and the SHA-256 were read back and match.
+- `isLive` is true and `fallbackPath` is `/index.html`.
+- The page rendered in Chromium as "C01 — Authorization", with 0 replacement characters and no external requests.
+- The binding term is 31,104,000 s. The name is live one hour before expiry and not live after it.
+- Actual fork spend: 80,111,883,096,059,329 wei.
+
+**Approval record**
+
+The owner commits it before execution as `docs/deweb-approval.json`:
+
+```json
+{"commit":"06909a3ab26b513b7bab4ccb547727080c642d28",
+ "proposalSha256":"157119664d462f24c948bbca6533f295800e106008147e0b56ffaae57a752dd7",
+ "rehearsalSha256":"ee1107fac2d359b47670a27abc8101df0945280ba8f9949b619ebbcd1d25bbca",
+ "executorSha256":"68be94170c1a485c429e47d20765c1c5284f67ead454fe5be6efac19c601ce1b",
+ "artifactSha256":"0x844c71c474a762e75b003adde81fef76eda3f6ba9c3379d3dec9b91bcc92fb87",
+ "maximumTotalWei":"80585162650000000","bindMonths":12}
+```
