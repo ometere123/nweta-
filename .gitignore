@@ -25,3 +25,5 @@ docs/proposal-b-submissions.log
 docs/deweb-submissions.log
 docs/deweb-fork-*.log
 docs/tapesend-submissions.log
+docs/tapesend-guard.log
+docs/tapesend-guard-fork.log

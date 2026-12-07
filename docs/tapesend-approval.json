@@ -1,0 +1,25 @@
+{
+  "approvedBy": "owner (PAPITO), in chat, 2026-12-07",
+  "commit": "2b40a9e78424966cbe4c1ee9de1debad7167d5b6",
+  "proposalSha256": "9b32ed6d3562b3b081199cf2c9850ea84e4ac5c179a6a641f3f0477006ada4bf",
+  "moduleSha256": "37cbb62467226c930d8e6c5a0513b3c64d993e2207c7ec86cd072ad674f78655",
+  "executorSha256": "6515f7e6e60ee8234a0ba44f1489cc40e7c2ebc77231b0a6bc44997f5f75213e",
+  "maximumTotalWei": "102020150000000",
+  "constraints": {
+    "chainId": 196,
+    "hub": "0xe61A9C7213a6Aa616C246a2B569e555B417b25ee",
+    "acceptedImplementation": "0xf6b86f44bd039bacc8d3670971d556202d579261",
+    "acceptedRuntimeCodeHash": "0x3857c713f83a7659641fffa2e5f10d1e43962954115773d49b01eb815f524b9e",
+    "circuit": 43,
+    "container": "0x2a9dfb568641B6Ae29957571D4450b2faC0928E9",
+    "transactions": 7,
+    "nonces": "32-38",
+    "valueWei": "0",
+    "maxFeePerGasWei": "50000000",
+    "additionalFunding": false,
+    "circuitOwnershipTransfer": false,
+    "newContractDeployment": false,
+    "serverSideSigningKey": false
+  },
+  "broadcastGuard": "protocol/tapesend-guard.mjs re-checks the implementation and code hash on two operators immediately before each broadcast, and admits only approved notices at nonces 32-38 equal to the latest nonce"
+}

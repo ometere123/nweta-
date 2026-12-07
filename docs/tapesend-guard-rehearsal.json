@@ -1,0 +1,37 @@
+{
+  "checks": 8,
+  "evidence": [
+    {
+      "label": "refuses calldata that is not an approved notice",
+      "result": "Broadcast guard refused: calldata is not an approved notice"
+    },
+    {
+      "label": "refuses a non-zero value",
+      "result": "Broadcast guard refused: value"
+    },
+    {
+      "label": "refuses a future nonce",
+      "result": "Broadcast guard refused: unexpected nonce (tx 51, latest 50, pending 50)"
+    },
+    {
+      "label": "implementation changed after signing: refused at broadcast",
+      "result": "Broadcast guard refused: TapeSend disabled: http://127.0.0.1:8550 reports implementation 0xdcc57797089ebd9f26e686379a4323f353a3f9c6 with code hash 0xf97f9432aefd6f305f610fbe6c789a8f4facfc251fcaf39e06d8c1f2c2881b61"
+    },
+    {
+      "label": "admits the approved notice at the expected nonce",
+      "result": "admitted 0x544c08c8e181cc2723b789b4cbf2ef6eb2b21ff959d343cfb731807a587cb301"
+    },
+    {
+      "label": "refuses a replay of the delivered notice at a stale nonce",
+      "result": "Broadcast guard refused: unexpected nonce (tx 50, latest 51, pending 51)"
+    },
+    {
+      "label": "admits the next approved notice",
+      "result": "admitted 0xbcd47980445f97e649f49944bb8a1f26861b91538674dcb628c98b178cbc19a0"
+    },
+    {
+      "label": "refuses while another transaction is pending",
+      "result": "Broadcast guard refused: unexpected nonce (tx 53, latest 52, pending 53)"
+    }
+  ]
+}
