@@ -576,3 +576,28 @@ The owner explicitly authorised public activation of the reviewed shared-agreeme
 - They fund it, accept, pay, approve, revoke and close it, signing every transaction themselves.
 - The workspace quick-pay path derives its live state from `capabilities.legacyVault`, which stays false. That path therefore remains a labelled practice preview.
 - Brake reset has no web control. It remains an owner contract call, through the CLI or a wallet.
+
+### Activation acceptance (production, 7 December 2026)
+
+**Deployment:**
+- Production serves commit `42c2bd6` (Vercel `nweta-65w5ee44k`, Ready).
+- Both CI workflows are green on `65da48a` and `42c2bd6`.
+
+**Browser tests against production** (`PLAYWRIGHT_BASE_URL=https://nweta.vercel.app`; mainnet reads are real and nothing is written):
+- 58 passed, 5 skipped and 3 failed on the first run.
+- Two of those failures were the agreement test, which still expected the pre-activation state and is now hosted-aware.
+- The third was a single overflow frame in the capture test from the floating hero, which is now contained.
+- After the fixes, the rerun of the changed specs gave 9 passed and 1 skipped.
+
+**Production checks:**
+- `/agreements` shows the live signer picker. This proves `NEXT_PUBLIC_LIVE_ENABLED=true` and the descriptors are in the bundle.
+- `/health` reports `live:true`, settlement `configured`, x402, legacy vault and account abstraction `disabled`, and the indexer `configured`.
+- `/v1/rates` comes from open-exchange-rates (`live:true`).
+- Proof has 12 indexed events. `/v1/x402/report` returns 404, as intended.
+- TapeKit `/proof` returns 200, and all five `@nweta` packages are at 0.1.0.
+- The TapeSend gate passes, with 12 authenticated events and 7 delivered (`tapesend-prepare.mjs`, read-only).
+
+**Simulation (not broadcast):**
+- `eth_estimateGas` of creating an agreement with the interface's exact constructor arguments and the production descriptors succeeds at 4,794,415 gas (about 0.00024 OKB at 0.05 gwei).
+
+No transaction was signed or broadcast, and no OKB or USDC was spent.
