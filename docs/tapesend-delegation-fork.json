@@ -1,0 +1,31 @@
+{
+  "forkBlock": "77876292",
+  "conclusion": "Only ownerOf(43) may send. ERC-721 approvals and the container itself are refused with NotHolder().",
+  "results": [
+    {
+      "label": "owner (holder) may send",
+      "from": "0x13f0a2d6D9f5fE9beC60CedF53D2a020Da3A3710",
+      "result": "success"
+    },
+    {
+      "label": "unrelated address",
+      "from": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "result": "NotHolder()"
+    },
+    {
+      "label": "ERC-721 approve(operator, 43)",
+      "from": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "result": "NotHolder()"
+    },
+    {
+      "label": "ERC-721 setApprovalForAll(operator)",
+      "from": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+      "result": "NotHolder()"
+    },
+    {
+      "label": "circuit 43 container (ERC-6551 account) as caller",
+      "from": "0x2a9dfb568641B6Ae29957571D4450b2faC0928E9",
+      "result": "NotHolder()"
+    }
+  ]
+}

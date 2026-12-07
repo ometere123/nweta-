@@ -1,0 +1,141 @@
+{
+  "preparedAt": "2026-12-07T12:09:11.549Z",
+  "mode": "preparation only: nothing is signed or sent",
+  "gate": {
+    "ok": true,
+    "reports": [
+      {
+        "rpc": "https://rpc.xlayer.tech",
+        "block": "77876330",
+        "implementation": "0xf6b86f44bd039bacc8d3670971d556202d579261",
+        "codeHash": "0x3857c713f83a7659641fffa2e5f10d1e43962954115773d49b01eb815f524b9e"
+      },
+      {
+        "rpc": "https://xlayer.drpc.org",
+        "block": "77876331",
+        "implementation": "0xf6b86f44bd039bacc8d3670971d556202d579261",
+        "codeHash": "0x3857c713f83a7659641fffa2e5f10d1e43962954115773d49b01eb815f524b9e"
+      }
+    ]
+  },
+  "sourceEvents": 12,
+  "authenticated": 12,
+  "rejected": [],
+  "counts": {
+    "delivered": 7,
+    "prepared (not sent)": 4,
+    "duplicate": 0
+  },
+  "queue": [
+    {
+      "key": "nweta/1/0xe848731d32e37384798de920582d524ab14afc54ba046b4140caf48e09683b6c/3",
+      "category": "agreement",
+      "subject": "Agreement accepted",
+      "sourceTx": "0xe848731d32e37384798de920582d524ab14afc54ba046b4140caf48e09683b6c",
+      "sourceBlock": 77828357,
+      "digest": "0xe7e5c0990aed9f5ced4f81103096acaa347972662811557838b563cd1638723b",
+      "payloadBytes": 462,
+      "status": "delivered"
+    },
+    {
+      "key": "nweta/1/0x17a6753b463ad0b1cec6612acbfd825c0b19b407c5c79dc6b5cc27dcc348757b/31",
+      "category": "receipt",
+      "subject": "Payment of 0.02 USDC verified",
+      "sourceTx": "0x17a6753b463ad0b1cec6612acbfd825c0b19b407c5c79dc6b5cc27dcc348757b",
+      "sourceBlock": 77828443,
+      "digest": "0x76e541a49f4c5c5098db3108912144de5e69930310f9f094fadf098b383d20b5",
+      "payloadBytes": 516,
+      "status": "prepared (not sent)"
+    },
+    {
+      "key": "nweta/1/0xe5e1d24311869fa1dc8ad46b5fa92e1f418fc74b40eef61112315b1217ee2abb/9",
+      "category": "receipt",
+      "subject": "Payment of 0.03 USDC verified",
+      "sourceTx": "0xe5e1d24311869fa1dc8ad46b5fa92e1f418fc74b40eef61112315b1217ee2abb",
+      "sourceBlock": 77828492,
+      "digest": "0xd17714fd03f325a86129f07671eace44d2b00db3fafec0b2b33cbc265967d87a",
+      "payloadBytes": 515,
+      "status": "prepared (not sent)"
+    },
+    {
+      "key": "nweta/1/0x280c515276912832a8a31ee79ae7c0cb3216b30f6524b6d769a40058d66b18c5/20",
+      "category": "receipt",
+      "subject": "Payment of 0.01 USDC verified",
+      "sourceTx": "0x280c515276912832a8a31ee79ae7c0cb3216b30f6524b6d769a40058d66b18c5",
+      "sourceBlock": 77829063,
+      "digest": "0xc4243b2b497884f4539b409b1aff5c8691668c8f1bc79cb8c4e70e2e1a9c857a",
+      "payloadBytes": 516,
+      "status": "prepared (not sent)"
+    },
+    {
+      "key": "nweta/1/0x5c226b940435ffe3df50947c14aaef8f7d42817917facd372a5fa8b475144c91/39",
+      "category": "approval-required",
+      "subject": "Approval required for 0.15 USDC",
+      "sourceTx": "0x5c226b940435ffe3df50947c14aaef8f7d42817917facd372a5fa8b475144c91",
+      "sourceBlock": 77829814,
+      "digest": "0x8d9a89f7d5cb1ccef3b50b21fcd63ea96407f0dbb51bdcdfc984a480431b3b21",
+      "payloadBytes": 513,
+      "status": "delivered"
+    },
+    {
+      "key": "nweta/1/0xb38c56a702adbe778dc34cba997c9b343f1290fc7226ea8b649bb3a4feed4ced/12",
+      "category": "receipt",
+      "subject": "Payment of 0.15 USDC verified",
+      "sourceTx": "0xb38c56a702adbe778dc34cba997c9b343f1290fc7226ea8b649bb3a4feed4ced",
+      "sourceBlock": 77830310,
+      "digest": "0x95cb0ae036839a5537c28c03707c1d06be89c8e9660d330934bc4ba231b0edea",
+      "payloadBytes": 516,
+      "status": "delivered"
+    },
+    {
+      "key": "nweta/1/0xdd8fda38429408ad5118cede4966d691d81acea3d14e8fd7aa953d0f36e0d350/18",
+      "category": "brake",
+      "subject": "Refused 0.21 USDC: financial brake activated",
+      "sourceTx": "0xdd8fda38429408ad5118cede4966d691d81acea3d14e8fd7aa953d0f36e0d350",
+      "sourceBlock": 77830454,
+      "digest": "0x81dfbb6c6a98102fa11fc5fb7c4c912b30c23fa8ef643d0804e5f2fa832f79e1",
+      "payloadBytes": 543,
+      "status": "delivered"
+    },
+    {
+      "key": "nweta/1/0x969909c1f8a3eb16ae2b77c5f315ffdb6b8c51a8468acb78af2fa22cc09e4c04/17",
+      "category": "refusal",
+      "subject": "Payment of 0.01 USDC refused",
+      "sourceTx": "0x969909c1f8a3eb16ae2b77c5f315ffdb6b8c51a8468acb78af2fa22cc09e4c04",
+      "sourceBlock": 77830478,
+      "digest": "0xa892a01bb1bbc063a666b9e959e97c022a4aa60f7408d09dbe07b7eb2251f5c5",
+      "payloadBytes": 463,
+      "status": "delivered"
+    },
+    {
+      "key": "nweta/1/0x23543b7f64b0b2a43da3bfe50029f81a680559b7dac9f5c76fc23d93651b3843/29",
+      "category": "brake",
+      "subject": "Financial brake reset",
+      "sourceTx": "0x23543b7f64b0b2a43da3bfe50029f81a680559b7dac9f5c76fc23d93651b3843",
+      "sourceBlock": 77830497,
+      "digest": "0x14ff889d882e58d233affeec2c8f6a5c90e29d4b4d3f4ba60c733a1951d86e88",
+      "payloadBytes": 468,
+      "status": "delivered"
+    },
+    {
+      "key": "nweta/1/0xe44ca657e34d9a41ca03eb25cb1721fce69bb0d24adc998623b72711bd7650b0/13",
+      "category": "receipt",
+      "subject": "Payment of 0.01 USDC verified",
+      "sourceTx": "0xe44ca657e34d9a41ca03eb25cb1721fce69bb0d24adc998623b72711bd7650b0",
+      "sourceBlock": 77830522,
+      "digest": "0x946ed6eef252ab56a0738ce5dc83dacce650d0e66c22e53aa43f90caca4aadaa",
+      "payloadBytes": 516,
+      "status": "prepared (not sent)"
+    },
+    {
+      "key": "nweta/1/0xd31a6012b819a05ef9a6264a5390474cc2684c7a2d14022c4ecb7ed7bec473ec/7",
+      "category": "agreement",
+      "subject": "Agent authority revoked",
+      "sourceTx": "0xd31a6012b819a05ef9a6264a5390474cc2684c7a2d14022c4ecb7ed7bec473ec",
+      "sourceBlock": 77830575,
+      "digest": "0xa12d036432033a8f9141f3748efb5424e593127b1f4a72e57a92c048f4ef77f2",
+      "payloadBytes": 486,
+      "status": "delivered"
+    }
+  ]
+}

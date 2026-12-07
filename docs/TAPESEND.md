@@ -145,3 +145,36 @@ Automatic delivery would need a hot key that can send as circuit 43. The safe pa
 For Nweta this means transferring circuit 43 and its DeWEB container's controller into a new contract. That is a circuit-ownership transfer plus a deployment, so it is out of scope without separate approval. A leaked crier key could only post spam.
 
 The owner-signed path above needs no new contract, no transfer and no server key.
+
+## Automatic delivery: evaluation (2026-12-07)
+
+**Delegation does not exist in the accepted hub.** [tapesend-delegation-fork.json](tapesend-delegation-fork.json) tested this on a fork. Only `ownerOf(43)` may send. All of these are refused with `NotHolder()`:
+- an ERC-721 `approve(operator, 43)`;
+- `setApprovalForAll(operator)`;
+- circuit 43's own ERC-6551 container calling the hub;
+- an unrelated address.
+
+Any unattended sender would therefore have to be the deployer key itself, or a new holder of a circuit.
+
+**Automatic preparation is implemented.** `node protocol/tapesend-prepare.mjs` is read-only and runs on mainnet:
+1. It discovers events from the Proof indexer.
+2. It authenticates each one: both providers must return a successful receipt in the indexed block, with the same block hash and an agreement-account log at the indexed position.
+3. It generates notices with the shared encoder.
+4. It takes delivery status from the hub inbox digests. That status lives on chain, so an interrupted run loses nothing and duplicates are detected.
+
+Today it reports 12 events authenticated, 7 delivered, 4 prepared but not sent, and 0 duplicates ([tapesend-queue.json](tapesend-queue.json)).
+
+**Automatic on-chain delivery is not built, and that is deliberate.**
+- **The broadcast guard** already restricts what can be broadcast to the hub: the `send` method, circuit 43, the agreement endpoint, approved payloads only, value 0, a fee cap and the nonce window. It re-checks the implementation pins before every broadcast. Stopping the guard immediately stops all broadcasts that go through it.
+- **The limit:** the guard restricts broadcasts, not signatures.
+  - An unattended local relay would have to keep the deployer keystore decrypted in memory for its "session".
+  - That key also holds circuits 38–43 and the DeWEB container, and it drives the deployer nonce for every other action.
+  - A compromised machine or a prompt-injected AI tool with access to that process could sign anything during the session.
+  - A time limit narrows the window but does not change what the key can do.
+- **No credentials outside the machine.** Cloudflare, Vercel and Supabase never receive credentials. Preparation needs none.
+- **The recommended path** for real automation keeps circuit 43 untouched:
+  1. register a separate messaging circuit;
+  2. open its container (0.08 OKB);
+  3. hand it to a Fusebox-style holder contract whose revocable "crier" key can only call `send`, with a cold admin keeping every holder power.
+
+  A leaked crier key then costs spam, not circuits. This needs a circuit registration, a paid container and a contract deployment, so it needs separate approval. None of it was done.
