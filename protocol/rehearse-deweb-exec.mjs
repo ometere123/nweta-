@@ -33,10 +33,12 @@ try{
   const forkBlock=BigInt(await rpc('eth_blockNumber'));
   env.NWETA_DEWEB_FORK_KEY=ANVIL0;
   // Approval record bound to the reviewed commit, exactly as the owner's would be.
-  const sha=p=>createHash('sha256').update(execFileSync('git',['show','1ea548d36e2f4e48e538b1a574f72e4f364f611f:'+p])).digest('hex');
+  // Bind to the commit under review (HEAD); the executor refuses if the working copies differ from it.
+  const COMMIT=execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim();
+  const sha=p=>createHash('sha256').update(execFileSync('git',['show',COMMIT+':'+p])).digest('hex');
   const proposal=JSON.parse(readFileSync('docs/deweb-proposal.json','utf8'));
-  writeFileSync(env.NWETA_DEWEB_APPROVAL,JSON.stringify({commit:'1ea548d36e2f4e48e538b1a574f72e4f364f611f',proposalSha256:sha('docs/deweb-proposal.json'),
-    rehearsalSha256:sha('docs/deweb-final-rehearsal.json'),artifactSha256:proposal.artifact.sha256,maximumTotalWei:proposal.totals.maximumTotalWei,bindMonths:1,note:'FORK REHEARSAL ONLY'}));
+  writeFileSync(env.NWETA_DEWEB_APPROVAL,JSON.stringify({commit:COMMIT,proposalSha256:sha('docs/deweb-proposal.json'),
+    rehearsalSha256:sha('docs/deweb-final-rehearsal.json'),executorSha256:sha('protocol/deweb-exec.mjs'),artifactSha256:proposal.artifact.sha256,maximumTotalWei:proposal.totals.maximumTotalWei,bindMonths:proposal.bindMonths,note:'FORK REHEARSAL ONLY'}));
   // Fork only: move circuit 43 to the test account and fund it with exactly the approved maximum.
   await rpc('anvil_impersonateAccount',[OWNER]);
   await rpc('anvil_setBalance',[OWNER,'0x'+(10n**17n).toString(16)]);
@@ -73,7 +75,7 @@ try{
   renameSync(env.NWETA_DEWEB_LOG+'.bak',env.NWETA_DEWEB_LOG);
   run('step 5 appendChunk (resumed upload completes)',['step','5']);
   run('step 6 setFallback',['step','6']);
-  run('step 7 bind one month',['step','7']);
+  run('step 7 bind '+proposal.bindMonths+' months',['step','7']);
   run('refuses an eighth transaction',['step','7'],{},/All seven steps are already complete/);
   const v=JSON.parse(run('verify readback, resolution and expiry',['verify']).match(/\{[\s\S]*\}/)[0]);
   assert.equal(v.verified,true);assert.equal(v.isLive,true);assert.equal(v.fallbackPath,'/index.html');
@@ -82,8 +84,11 @@ try{
   const head=BigInt((await rpc('eth_getBlockByNumber',['latest',false])).timestamp);
   const binding='0x68809Fd2fb343aA57D0aeB7f33Defe477c9666f9';
   const liveAt=async()=>execFileSync('cast',['call',binding,'isLive(string,address)(bool)','43.2.272.tape',proposal.container,'--rpc-url',URL],{encoding:'utf8'}).trim();
-  await rpc('evm_increaseTime',[Number(until-head)+60]);await rpc('evm_mine');
-  const expired=await liveAt();
+  assert.equal(until-head<=BigInt(proposal.bindMonths*2592000)&&until-head>BigInt(proposal.bindMonths*2592000-3600),true,'Binding term differs from the proposal');
+  await rpc('evm_increaseTime',[Number(until-head)-3600]);await rpc('evm_mine');
+  const liveBeforeExpiry=await liveAt();assert.equal(liveBeforeExpiry,'true');
+  await rpc('evm_increaseTime',[3660]);await rpc('evm_mine');
+  const expired=await liveAt();assert.equal(expired,'false');
   const journal=readFileSync(env.NWETA_DEWEB_LOG,'utf8').trim().split('\n').map(l=>JSON.parse(l));
   const spent=journal.filter(e=>e.event==='mined').reduce((a,e)=>a+BigInt(e.costWei),0n);
   const remaining=BigInt(await rpc('eth_getBalance',[TEST,'latest']));
@@ -91,7 +96,7 @@ try{
   const html=execFileSync('cast',['call','0xd6EFb7adCc9c83dC4924Ad56f6a8E4e969b9ADB6','read(address,string)(bytes)',proposal.container,'/index.html','--rpc-url',URL],{encoding:'utf8',maxBuffer:4*1024*1024}).trim();
   writeFileSync(join(dir,'onchain.html'),Buffer.from(html.slice(2),'hex'));
   const result={forkBlock:String(forkBlock),container:proposal.container,name:'43.2.272.tape',verify:v,
-    bindingTermSeconds:String(until-head),liveAfterExpiry:expired,
+    commit:COMMIT,bindMonths:proposal.bindMonths,bindingTermSeconds:String(until-head),liveOneHourBeforeExpiry:liveBeforeExpiry,liveAfterExpiry:expired,
     transactionsMined:journal.filter(e=>e.event==='mined'&&e.ok).length,spentWei:String(spent),approvedMaximumWei:proposal.totals.maximumTotalWei,
     fundedExactlyMaximumWei:true,remainingWei:String(remaining),onchainHtml:join(dir,'onchain.html'),evidence,
     journal:journal.map(({at,...e})=>e)};

@@ -58,7 +58,8 @@ async function forkOwner(){
 export function loadBound(){
   assert.ok(existsSync(APPROVAL),'No owner approval record ('+APPROVAL+'). Nothing can be signed before the owner approves this exact proposal.');
   const approval=JSON.parse(readFileSync(APPROVAL,'utf8')),proposal=JSON.parse(readFileSync(PROPOSAL,'utf8')),rehearsal=JSON.parse(readFileSync(REHEARSAL,'utf8'));
-  for(const [p,k] of [[PROPOSAL,'proposalSha256'],[REHEARSAL,'rehearsalSha256']]){
+  // The proposal, the rehearsal and this executor must all be the files at the approved commit.
+  for(const [p,k] of [[PROPOSAL,'proposalSha256'],[REHEARSAL,'rehearsalSha256'],['protocol/deweb-exec.mjs','executorSha256']]){
     const committed=execFileSync('git',['show',approval.commit+':'+p]);
     assert.equal(createHash('sha256').update(committed).digest('hex'),approval[k],p+' at the approved commit differs from the approved SHA-256');
     assert.equal(committed.toString(),readFileSync(p,'utf8').replace(/\r\n/g,'\n'),p+' differs from the approved commit');
@@ -67,7 +68,8 @@ export function loadBound(){
   assert.equal(hash,proposal.artifact.sha256,'The artifact hash differs from the proposal');assert.equal(hash,approval.artifactSha256,'The artifact hash differs from the approval');
   assert.equal(data.length,proposal.artifact.size);assert.equal(rehearsal.sha256,hash);assert.equal(rehearsal.size,data.length);
   assert.equal(String(approval.maximumTotalWei),proposal.totals.maximumTotalWei,'Approved maximum differs from the proposal');
-  assert.equal(Number(approval.bindMonths),1,'The reviewed binding is one month');
+  assert.ok(Number.isInteger(proposal.bindMonths)&&proposal.bindMonths>=1&&proposal.bindMonths<=120,'Invalid binding term');
+  assert.equal(Number(approval.bindMonths),proposal.bindMonths,'The approved binding term differs from the proposal');
   assert.equal(lc(proposal.container),lc(rehearsal.container));assert.equal(proposal.name,NAME);assert.equal(proposal.transactions.length,7);
   // Calldata is derived from the artifact and must equal the rehearsed calldata byte for byte.
   const parts=Array.from({length:Math.ceil(data.length/CHUNK)},(_,i)=>'0x'+data.subarray(i*CHUNK,(i+1)*CHUNK).toString('hex'));
@@ -77,7 +79,7 @@ export function loadBound(){
     {n:2,to:SITE,value:0n,data:cast('calldata','putFile(address,string,string,bytes32,bytes)',c,PATH,MIME,hash,parts[0])},
     ...parts.slice(1).map((p,i)=>({n:3+i,to:SITE,value:0n,index:i+1,data:cast('calldata','appendChunk(address,string,uint256,bytes)',c,PATH,i+1,p)})),
     {n:6,to:SITE,value:0n,data:cast('calldata','setFallback(address,string)',c,PATH)},
-    {n:7,to:BINDING,value:0n,data:cast('calldata','bind(string,address,uint256)',NAME,c,1)}];
+    {n:7,to:BINDING,value:0n,data:cast('calldata','bind(string,address,uint256)',NAME,c,proposal.bindMonths)}];
   steps.forEach((s,i)=>{const r=proposal.transactions[i],h=rehearsal.rows[i];
     assert.equal(r.n,s.n);assert.equal(lc(r.target),lc(s.to));assert.equal(lc(h.target),lc(s.to));assert.equal(BigInt(r.valueWei),s.value);
     assert.equal(lc(h.unsignedCalldata),lc(s.data),'Step '+s.n+' calldata differs from the rehearsal');
@@ -157,7 +159,8 @@ async function step(n,{dryRun,account}){
   const s=b.steps[n-1];
   if(n===1)assert.equal(call(OPENER,'isDeployed(address,uint256)(bool)',CPU,CIRCUIT),'false','The container is already deployed; the opening fee is never paid twice');
   if(n>=3&&n<=5)assert.equal(p.chunks,s.index,'Chunk '+s.index+' must be the next chunk');
-  if(n===7)assert.ok(env.nameAvailable||env.ourPaidUntil>env.now,'Name unavailable');
+  if(n===7){assert.ok(env.nameAvailable||env.ourPaidUntil>env.now,'Name unavailable');
+    assert.ok(BigInt(b.proposal.bindMonths)*num(call(BINDING,'MONTH()(uint256)'))<=num(call(BINDING,'MAX_AHEAD()(uint256)')),'Binding term exceeds MAX_AHEAD');}
   const latest=BigInt(await rpc('eth_getTransactionCount',[owner,'latest'])),pending=BigInt(await rpc('eth_getTransactionCount',[owner,'pending']));
   assert.equal(latest,pending,'The owner has a pending transaction');
   const tx={from:owner,to:s.to,data:s.data,value:'0x'+s.value.toString(16)};

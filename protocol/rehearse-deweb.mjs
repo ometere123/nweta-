@@ -63,7 +63,7 @@ try{
   for(const tx of plan.transactions)await send(tx.target,tx.signature,tx.args,BigInt(tx.valueWei));
   const monthlyFee=num(call(binding,'monthlyFee()(uint256)'));
   if(call(binding,'isLive(string,address)(bool)',name,container)!=='true')
-    await send(binding,'bind(string,address,uint256)',[name,container,1],monthlyFee);
+    {const months=BigInt(process.env.NWETA_DEWEB_MONTHS??'1');assert.ok(months>=1n&&months*2592000n<=num(call(binding,'MAX_AHEAD()(uint256)')));await send(binding,'bind(string,address,uint256)',[name,container,months],monthlyFee*months);}
   assert.equal(call(binding,'isLive(string,address)(bool)',name,container),'true');
   assert.equal(JSON.parse(call(site,'fallbackPath(address)(string)',container)),'/index.html');
   const verified=JSON.parse(execFileSync(process.execPath,['protocol/deweb.mjs',container,'verify'],{

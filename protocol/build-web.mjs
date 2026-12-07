@@ -25,7 +25,7 @@ function list(){
  const current=select.value,query=el('policy-search').value.trim().toLowerCase();
  select.replaceChildren();
  for(const circuit of catalog.filter(item=>(item.id+' '+item.name).toLowerCase().includes(query))){
-  const option=document.createElement('option');option.value=circuit.id;option.textContent=circuit.id+' � '+circuit.name;select.append(option);
+  const option=document.createElement('option');option.value=circuit.id;option.textContent=circuit.id+' — '+circuit.name;select.append(option);
  }
  if([...select.options].some(option=>option.value===current))select.value=current;
  render();
@@ -33,7 +33,7 @@ function list(){
 let c,latest=null;const status=msg=>el('status').textContent=msg;
 function render(){c=catalog.find(c=>c.id===select.value);el('fields').replaceChildren();el('sim').disabled=!c;el('live').disabled=!c||Boolean(c.template);
 if(!c){el('shape').textContent='No circuits match your search.';el('stateArea').hidden=true;latest=null;return;}
-el('shape').textContent=(c.template?'Local REF template � ':'Local circuit � ')+c.nIn+' input bits · '+c.nOut+' output bits · '+c.nState+' state bits · '+c.gateCount+' gates';el('fields').replaceChildren();for(const [name,n] of c.fields){const wrap=document.createElement('div'),l=document.createElement('label'),i=document.createElement('input');l.htmlFor=i.id='field-'+name;l.textContent=name.replaceAll('_',' ')+' ('+n+' bits)';i.value='0';i.inputMode='numeric';wrap.append(l,i);el('fields').append(wrap);}el('prior').value=pack(Array(c.nState).fill(0));el('stateArea').hidden=!c.nState;latest=null;el('result').textContent='No evaluation yet.';status('');}
+el('shape').textContent=(c.template?'Local REF template — ':'Local circuit — ')+c.nIn+' input bits · '+c.nOut+' output bits · '+c.nState+' state bits · '+c.gateCount+' gates';el('fields').replaceChildren();for(const [name,n] of c.fields){const wrap=document.createElement('div'),l=document.createElement('label'),i=document.createElement('input');l.htmlFor=i.id='field-'+name;l.textContent=name.replaceAll('_',' ')+' ('+n+' bits)';i.value='0';i.inputMode='numeric';wrap.append(l,i);el('fields').append(wrap);}el('prior').value=pack(Array(c.nState).fill(0));el('stateArea').hidden=!c.nState;latest=null;el('result').textContent='No evaluation yet.';status('');}
 select.onchange=render;el('policy-search').oninput=list;list();
 function run(){const values=Object.fromEntries(c.fields.map(([k])=>[k,el('field-'+k).value]));const input=encodeInputs(c.fields,values),prior=el('prior').value;const r=evaluate(c,input,prior,resolve);latest={rule:c.id,source:'local simulation',input,prior,...r};el('result').textContent=JSON.stringify(latest,null,2);return latest;}
 el('sim').onclick=()=>{try{run();status('Local simulation complete.');}catch(e){status(e.message);}};
