@@ -478,3 +478,18 @@ The owner approved the revised DeWEB proposal at commit `06909a3ab26b513b7bab4cc
 - One executor process at a time, with a dry run before each step.
 - The owner enters the keystore passphrase at cast's own prompt.
 - An ambiguous broadcast is never resent. The dropped-transaction override is used only after explicit reconciliation and the owner's approval.
+
+## DeWEB publication: execution log
+
+| Step | Transaction | Block | Cost (wei) | Check |
+| --- | --- | --- | --- | --- |
+| 1 `open(processor, 43)` | `0x1caf4ef4da582db7452dea3da6b2f5666fbe5aebbfd6d9e1a93279c8c70378fd` | 77,860,229 | 80,003,344,880,167,244 (0.08 OKB fee + gas) | Success, canonical. `isOpened` and `isOpenedContainer` are true; the token is (196, processor, 43). |
+| 2 `putFile` (chunk 0) | `0x4bfac83ca9f7e481cbe26ad45aa305236efee12fd5f02bb27079ff871e222a87` | 77,860,622 | 58,135,502,906,775 | Success, canonical. 1 chunk; bytes 0–11,999 match; declared hash `0x844c…fb87`. |
+| 3 `appendChunk(1)` | `0x856f75a0f1461d09214fa56afbf77ec4f8701a107e5995a3fcd5d56994fe7b3d` (signed, nonce 27) | — | — | **Ambiguous:** the broadcast request failed ("fetch failed"). |
+
+**Step 3 reconciliation (read-only)**
+- After more than 4 minutes, the node returns no receipt and no transaction for the hash.
+- The deployer nonce is 27 for both latest and pending.
+- `chunksOf` still lists 1 chunk, and the balance is unchanged at 960,337,330,232,867 wei.
+- `reconcile`, run without the override, reports: not mined, not in the mempool, nonce unused.
+- Not resent. Awaiting the owner's decision on the dropped-transaction override.
