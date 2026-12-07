@@ -451,3 +451,30 @@ All 13 approved transactions were confirmed on X Layer (196), and the three read
     - the seller refusing redemption before finality;
     - `resume_x402_purchase` with the same key, returning `recovered: true` and delivering the content with no second payment.
   - **Fork-tested only:** cross-challenge and transaction replay rejection, retry with the same challenge and transaction, and interruption at six points (`docs/signer-fork-test.json`, `protocol/x402-hosted.test.mjs`). No live replay-rejection test was run, and none is claimed.
+
+## DeWEB publication: approval (2026-12-07)
+
+The owner approved the revised DeWEB proposal at commit `06909a3ab26b513b7bab4ccb547727080c642d28`. The record is [deweb-approval.json](deweb-approval.json).
+
+| Bound file | SHA-256 |
+| --- | --- |
+| Proposal | `157119664d462f24c948bbca6533f295800e106008147e0b56ffaae57a752dd7` |
+| Rehearsal | `ee1107fac2d359b47670a27abc8101df0945280ba8f9949b619ebbcd1d25bbca` |
+| Executor | `68be94170c1a485c429e47d20765c1c5284f67ead454fe5be6efac19c601ce1b` |
+| Artifact | `0x844c71c474a762e75b003adde81fef76eda3f6ba9c3379d3dec9b91bcc92fb87` |
+
+| Constraint | Value |
+| --- | --- |
+| Chain and circuit | Chain 196, circuit 43 |
+| Artifact | 38,521 bytes in 4 chunks |
+| Transactions | 7 |
+| Name and binding | `43.2.272.tape`, 12 months (31,104,000 s) |
+| Container fee | 0.08 OKB |
+| Maximum total | 80,585,162,650,000,000 wei |
+| Maximum fee per gas | 0.05 gwei |
+| Binding fee | 0 |
+
+**Execution rules**
+- One executor process at a time, with a dry run before each step.
+- The owner enters the keystore passphrase at cast's own prompt.
+- An ambiguous broadcast is never resent. The dropped-transaction override is used only after explicit reconciliation and the owner's approval.

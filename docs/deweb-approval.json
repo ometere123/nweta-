@@ -1,0 +1,25 @@
+{
+  "kind": "DeWEB publication approval",
+  "approvedBy": "owner (PAPITO), 2026-12-07",
+  "commit": "06909a3ab26b513b7bab4ccb547727080c642d28",
+  "proposalSha256": "157119664d462f24c948bbca6533f295800e106008147e0b56ffaae57a752dd7",
+  "rehearsalSha256": "ee1107fac2d359b47670a27abc8101df0945280ba8f9949b619ebbcd1d25bbca",
+  "executorSha256": "68be94170c1a485c429e47d20765c1c5284f67ead454fe5be6efac19c601ce1b",
+  "artifactSha256": "0x844c71c474a762e75b003adde81fef76eda3f6ba9c3379d3dec9b91bcc92fb87",
+  "maximumTotalWei": "80585162650000000",
+  "bindMonths": 12,
+  "constraints": {
+    "chainId": 196,
+    "circuitId": 43,
+    "artifactBytes": 38521,
+    "chunks": 4,
+    "transactions": 7,
+    "name": "43.2.272.tape",
+    "bindingSeconds": 31104000,
+    "containerFeeWei": "80000000000000000",
+    "maxFeePerGasWei": "50000000",
+    "bindingFeeWei": "0",
+    "ambiguousBroadcast": "never resend; dropped-transaction override only after explicit reconciliation and owner approval",
+    "executorProcesses": 1
+  }
+}
