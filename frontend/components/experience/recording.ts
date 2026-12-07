@@ -13,11 +13,6 @@ export function recordingFilename(mime:string):string|null{
   return ext[base]?`speech.${ext[base]}`:null;
 }
 
-/** Currency words or symbols a speaker can use; without one, a spoken amount needs clarification. */
-export function hasExplicitCurrency(text:string):boolean{
-  return /[₦$£€]|\b(naira|dollars?|usd|pounds?|gbp|euros?|eur|cedis?|ghs|ngn|usdc)\b/i.test(text);
-}
-
 /** User-facing message for a failed transcription, with the request reference for support. */
 export function transcriptionMessage(status:number,x:{error?:string;category?:string;requestId?:string}):string{
   const ref=x.requestId?` (reference ${String(x.requestId).slice(0,8)})`:"";

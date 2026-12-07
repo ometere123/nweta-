@@ -15,6 +15,7 @@ import type { Context, Env } from "./env";
 import { takeToken, type LimiterNamespace } from "./limiter";
 import { handleMcp } from "./mcp";
 import { OFFICIAL_ACCOUNTS } from "./decisions";
+import { readInstruction, namedCurrencies, type Reading } from "../../frontend/lib/payment-intent";
 import { checkAudio, classifyProvider, classifyThrown, MAX_TRANSCRIBE_BODY, publicMessage } from "./voice";
 export { RateLimiter } from "./limiter";
 import { createHostedSeller } from "../../protocol/x402-hosted.mjs";
@@ -594,26 +595,42 @@ app.post("/v1/tapeout/evaluate", auth,async (c) => {
   return c.json(await evaluate(c.env, payload.bits));
 });
 
-function deterministicInterpretation(text: string) {
-  const match = text.match(/(?:send|pay)\s+(\d+(?:\.\d+)?)\s*(NGN|naira|USD|dollars?|GBP|pounds?|EUR|euros?|GHS|cedis?)?\s+to\s+(.+)/i);
-  if (!match) return { intent: "unsupported" as const, recipient: "", amount: "", currency: "USD" as const, reason: "Say who to pay, the amount and currency." };
-  const aliases: Record<string, (typeof currencies)[number]> = { naira: "NGN", dollar: "USD", dollars: "USD", pound: "GBP", pounds: "GBP", euro: "EUR", euros: "EUR", cedi: "GHS", cedis: "GHS" };
-  const currency = aliases[match[2]?.toLowerCase() || ""] || (match[2]?.toUpperCase() as (typeof currencies)[number] | undefined) || "USD";
-  const valid = quoteSchema.safeParse({ amount: match[1], currency }).success;
-  return valid ? { intent: "send_money" as const, recipient: match[3].trim().slice(0, 150), amount: match[1], currency } : { intent: "unsupported" as const, recipient: "", amount: "", currency: "USD" as const, reason: "The amount or currency needs clarification." };
+const aiReading = z.object({ intent: z.enum(["send_money", "unsupported"]), recipient: z.string().max(150), amount: z.string(), currency: z.enum(currencies).or(z.literal("")) }).strict();
+/** An AI reading is accepted only if everything it returns was actually said: the recipient appears in the text and the currency is named. */
+function checkedAiReading(text: string, raw: unknown): Reading | null {
+  const r = aiReading.safeParse(raw);
+  if (!r.success || r.data.intent !== "send_money") return null;
+  const named = namedCurrencies(text);
+  if (named.length !== 1 || r.data.currency !== named[0]) return null;
+  const recipient = r.data.recipient.trim();
+  if (!recipient || !text.toLowerCase().includes(recipient.toLowerCase())) return null;
+  if (!quoteSchema.safeParse({ amount: r.data.amount, currency: r.data.currency }).success || /^0+(\.0+)?$/.test(r.data.amount)) return null;
+  return { intent: "send_money", recipient, amount: r.data.amount, currency: named[0] };
 }
 
 app.post("/v1/voice/interpret", auth, async (c) => {
+  await rateLimit(c, "interpret", 30, 60_000);
   const payload = await json(c, z.object({ text: z.string().trim().min(1).max(500), locale: z.string().optional() }).strict());
   const locale = payload.locale || "en";
   if (!isLocale(locale)) throw new HttpError(400, "Unsupported locale");
-  if (!c.env.OPENAI_API_KEY) return c.json({ ...deterministicInterpretation(payload.text), locale, capability: localeCapabilities[locale] });
-  const response = await fetch("https://api.openai.com/v1/chat/completions", { method: "POST", headers: { Authorization: `Bearer ${c.env.OPENAI_API_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ model: "gpt-4o-mini", messages: [{ role: "system", content: `Extract a proposed payment from the user's text in ${locale}. Never execute anything. Do not invent amounts, recipient or currency. If ambiguous use unsupported.` }, { role: "user", content: payload.text }], response_format: { type: "json_object" } }), signal: AbortSignal.timeout(30_000) });
-  if (!response.ok) throw new HttpError(503, "Intent service failed");
-  const raw = await response.json() as { choices?: { message?: { content?: string } }[] };
-  const result = z.object({ intent: z.enum(["send_money", "unsupported"]), recipient: z.string().max(150), amount: z.string(), currency: z.enum(currencies) }).strict().parse(JSON.parse(raw.choices?.[0]?.message?.content || "{}"));
-  if (result.intent === "send_money" && !quoteSchema.safeParse({ amount: result.amount, currency: result.currency }).success) return c.json({ intent: "unsupported", recipient: "", amount: "", currency: "USD", locale, capability: localeCapabilities[locale] });
-  return c.json({ ...result, locale, capability: localeCapabilities[locale] });
+  const base = { locale, capability: localeCapabilities[locale], requestId: c.get("requestId") };
+  // The shared deterministic reader decides first. A clarification is returned as is: the AI is never asked to fill a gap.
+  const reading = readInstruction(payload.text);
+  if (reading.intent !== "unsupported" || !c.env.OPENAI_API_KEY) return c.json({ ...reading, source: "rules", ...base });
+  let category = "ai_unreadable";
+  try {
+    const response = await fetch("https://api.openai.com/v1/chat/completions", { method: "POST", headers: { Authorization: `Bearer ${c.env.OPENAI_API_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ model: "gpt-4o-mini", temperature: 0,
+      messages: [{ role: "system", content: `Extract one proposed payment from the user's ${locale} text. Never execute anything. Return JSON with exactly these keys: intent ("send_money" or "unsupported"), recipient (the name exactly as said), amount (a decimal string such as "5000" or "2.50"), currency (one of ${currencies.join(", ")}, only if the user named it, otherwise ""). Do not invent or infer a recipient, amount or currency.` }, { role: "user", content: payload.text }],
+      response_format: { type: "json_object" } }), signal: AbortSignal.timeout(20_000) });
+    if (!response.ok) category = "ai_status_" + response.status;
+    else {
+      const raw = await response.json() as { choices?: { message?: { content?: string } }[] };
+      const checked = checkedAiReading(payload.text, JSON.parse(raw.choices?.[0]?.message?.content || "{}"));
+      if (checked) return c.json({ ...checked, source: "ai-checked", ...base });
+    }
+  } catch { category = "ai_unavailable"; }
+  console.warn(JSON.stringify({ requestId: c.get("requestId"), route: "voice.interpret", category }));
+  return c.json({ ...reading, source: "rules", ...base });
 });
 
 app.post("/v1/voice/transcribe", auth, async (c) => {

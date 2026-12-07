@@ -1,21 +1,15 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import type {Contact} from "./model";
-import {hasExplicitCurrency,pickRecordingFormat} from "./recording";
+import {pickRecordingFormat} from "./recording";
+import {readInstruction} from "../../lib/payment-intent";
 
 export type Intent={recipient:string;amount:string;currency:string};
 type Api=(path:string,body?:unknown,method?:string)=>Promise<any>;
 type Recognition={lang:string;interimResults:boolean;continuous:boolean;start():void;stop():void;abort():void;onresult:((e:any)=>void)|null;onerror:((e:any)=>void)|null;onend:(()=>void)|null};
 
-const words:Record<string,string>={naira:"NGN",naijas:"NGN",dollar:"USD",dollars:"USD",usd:"USD",pound:"GBP",pounds:"GBP",gbp:"GBP",euro:"EUR",euros:"EUR",eur:"EUR",cedi:"GHS",cedis:"GHS",ghs:"GHS",ngn:"NGN"};
-/** Deterministic, local reading of a payment instruction. It never authorises anything. */
-export function parseInstruction(text:string,fallback:string):Intent|null{
-  const t=text.trim().replace(/,(?=\d{3}\b)/g,"");
-  const m=t.match(/\b(?:send|pay|give|transfer)\s+(?:(\d+(?:\.\d+)?)\s*([a-z]+)?|([a-z]+)\s*(\d+(?:\.\d+)?))\s+(?:to\s+)(.+?)[.!]?$/i);
-  if(!m)return null;
-  const amount=m[1]||m[4];const unit=(m[2]||m[3]||"").toLowerCase();
-  return {amount,currency:words[unit]||fallback,recipient:m[5].trim()};
-}
+/** Shared deterministic reading (same rules as the API). It never authorises anything. */
+export function parseInstruction(text:string):Intent|null{const r=readInstruction(text);return r.intent==="send_money"?{recipient:r.recipient,amount:r.amount,currency:r.currency}:null}
 
 export function Voice({signedIn,api,transcribe,contacts,defaultCurrency,speakBack,onIntent}:{signedIn:boolean;api:Api;transcribe:(audio:Blob)=>Promise<string>;contacts:Contact[];defaultCurrency:string;speakBack:boolean;onIntent:(i:Intent)=>void}){
   const [text,setText]=useState("");const [interim,setInterim]=useState("");
@@ -69,13 +63,14 @@ export function Voice({signedIn,api,transcribe,contacts,defaultCurrency,speakBac
   async function understand(){
     setError("");setIntent(null);
     if(!text.trim()){setError("Say or type an instruction first, for example “Pay 5000 naira to Amara”.");return}
-    if(!hasExplicitCurrency(text)){setError("Which currency? Say or type it, for example “Pay 5000 naira to Amara”. Nweta won’t guess the currency of a payment.");return}
     setState("understanding");
     try{
       let i:Intent|null=null;
-      if(signedIn){try{const x=await api("/v1/voice/interpret",{text,locale:"en"});if(x.intent==="send_money")i={recipient:x.recipient,amount:String(x.amount),currency:x.currency};else{setError(x.reason||"We couldn’t find who to pay and how much. Try “Pay 20 dollars to Chidi”.");return}}catch{i=parseInstruction(text,defaultCurrency)}}
-      else i=parseInstruction(text,defaultCurrency);
-      if(!i){setError("We couldn’t find who to pay and how much. Try “Pay 20 dollars to Chidi”.");return}
+      // The API and this page apply the same rules; if the API is unreachable the local reading is identical.
+      let x:{intent:string;recipient?:string;amount?:string;currency?:string;reason?:string}=readInstruction(text);
+      if(signedIn){try{x=await api("/v1/voice/interpret",{text,locale:"en"})}catch{}}
+      if(x.intent==="send_money"&&x.recipient&&x.amount&&x.currency)i={recipient:x.recipient,amount:String(x.amount),currency:x.currency};
+      else{setError(x.reason||"We couldn’t find who to pay and how much. Try “Pay 20 dollars to Chidi”.");return}
       setIntent(i);
       if(speakBack&&"speechSynthesis" in window){const u=new SpeechSynthesisUtterance(`I heard: pay ${i.amount} ${i.currency} to ${i.recipient}. Please check before you continue.`);speechSynthesis.cancel();speechSynthesis.speak(u)}
     }finally{setState(s=>s==="understanding"?"idle":s)}

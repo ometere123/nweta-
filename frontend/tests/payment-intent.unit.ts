@@ -1,0 +1,35 @@
+import {test} from "node:test";import assert from "node:assert/strict";import {readInstruction} from "../lib/payment-intent";
+const ok=(t:string,recipient:string,amount:string,currency:string)=>test("reads: "+t,()=>assert.deepEqual(readInstruction(t),{intent:"send_money",recipient,amount,currency}));
+const asks=(t:string,missing:string[])=>test("asks: "+t,()=>{const r=readInstruction(t);assert.equal(r.intent,"clarify",JSON.stringify(r));assert.deepEqual((r as {missing:string[]}).missing,missing)});
+// Owner's acceptance examples
+ok("Pay Amara five thousand Nigerian naira.","Amara","5000","NGN");
+ok("Pay twenty dollars to Chidi.","Chidi","20","USD");
+ok("Send Jewel five thousand naira.","Jewel","5000","NGN");
+ok("Transfer one hundred and fifty dollars to John.","John","150","USD");
+ok("Pay two dollars and fifty cents to Mary.","Mary","2.50","USD");
+ok("Send NGN 5,000 to Amara.","Amara","5000","NGN");
+ok("Give Chidi 20 USD.","Chidi","20","USD");
+asks("Pay 5000 to Jewel.",["currency"]);
+// Broader coverage
+ok("pay ₦5,000 to Amara","Amara","5000","NGN");
+ok("Send $20.50 to Chidi Okafor","Chidi Okafor","20.50","USD");
+ok("Please send Mary Jane Watson twenty-five euros","Mary Jane Watson","25","EUR");
+ok("Can you transfer 1,250,000 naira to Ada Obi?","Ada Obi","1250000","NGN");
+ok("I want to pay Kofi three hundred Ghana cedis","Kofi","300","GHS");
+ok("give fifty pounds to Tunde","Tunde","50","GBP");
+ok("Pay a hundred dollars to Ann","Ann","100","USD");
+ok("Send 2.5 million naira to Chika","Chika","2500000","NGN");
+ok("send 5k naira to Bisi","Bisi","5000","NGN");
+ok("Pay Emeka twelve point five dollars","Emeka","12.5","USD");
+ok("Transfer 7 GBP to Sam","Sam","7","GBP");
+ok("pay to Lola 40 euros","Lola","40","EUR");
+ok("send fifty kobo to Femi","Femi","0.50","NGN");
+ok("Pay Penny 20 dollars","Penny","20","USD");
+ok("Send nine thousand nine hundred and ninety-nine naira to Uche","Uche","9999","NGN");
+asks("Pay Jewel five thousand",["currency"]);
+asks("Pay twenty dollars",["recipient"]);
+asks("Pay Amara",["amount","currency"]);
+asks("Pay 20 dollars and 5000 naira to Amara",["amount"]);
+asks("Pay 20 dollars to Amara 30 dollars",["amount"]);
+asks("Pay zero dollars to Chidi",["amount"]);
+test("unsupported without a payment verb",()=>assert.equal(readInstruction("What is my balance?").intent,"unsupported"));

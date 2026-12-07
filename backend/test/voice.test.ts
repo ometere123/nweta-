@@ -101,3 +101,29 @@ describe("POST /v1/voice/transcribe", () => {
     expect(statuses.slice(0, 6).every((s) => s === 200)).toBe(true); expect(statuses[6]).toBe(429);
   });
 });
+
+describe("POST /v1/voice/interpret", () => {
+  const ask = async (text: string, env: Record<string, string>, token: string, ip: string) => (await app.request("/v1/voice/interpret", { method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "application/json", "CF-Connecting-IP": ip }, body: JSON.stringify({ text, locale: "en" }) }, env)).json() as Promise<Record<string, unknown>>;
+  it("reads spoken instructions with the shared rules and never calls the AI for them", async () => {
+    const { token, env } = await setup(); const f = vi.fn(); vi.stubGlobal("fetch", f);
+    expect(await ask("Pay Amara five thousand Nigerian naira.", env, token, "10.1.0.1")).toMatchObject({ intent: "send_money", recipient: "Amara", amount: "5000", currency: "NGN", source: "rules" });
+    expect(await ask("Pay twenty dollars to Chidi.", env, token, "10.1.0.1")).toMatchObject({ intent: "send_money", recipient: "Chidi", amount: "20", currency: "USD" });
+    expect(await ask("Pay 5000 to Jewel.", env, token, "10.1.0.1")).toMatchObject({ intent: "clarify", missing: ["currency"] });
+    expect(f).not.toHaveBeenCalled();
+  });
+  it("accepts an AI reading only when its recipient and currency were said, and never fails closed into an error", async () => {
+    const { token, env } = await setup();
+    const ai = (content: unknown) => vi.stubGlobal("fetch", vi.fn(async () => Response.json({ choices: [{ message: { content: JSON.stringify(content) } }] })));
+    ai({ intent: "send_money", recipient: "Amara", amount: "5000", currency: "NGN" });
+    expect(await ask("Kindly remit to Amara the sum of 5000 naira", env, token, "10.1.1.1")).toMatchObject({ intent: "send_money", source: "ai-checked" });
+    ai({ intent: "send_money", recipient: "Amara", amount: "5000", currency: "USD" });
+    expect((await ask("Kindly remit to Amara the sum of 5000 naira", env, token, "10.1.1.1")).intent).toBe("unsupported");
+    ai({ intent: "send_money", recipient: "Amara", amount: "5000", currency: "NGN" });
+    expect((await ask("Kindly remit to Amara the sum of 5000", env, token, "10.1.1.1")).intent).toBe("unsupported");
+    ai({ unexpected: true });
+    expect((await ask("Kindly remit to Amara the sum of 5000 naira", env, token, "10.1.1.1")).intent).toBe("unsupported");
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("down"); }));
+    const r = await ask("Kindly remit to Amara the sum of 5000 naira", env, token, "10.1.1.1");
+    expect(r.intent).toBe("unsupported"); expect(r.reason).toBeTruthy();
+  });
+});
