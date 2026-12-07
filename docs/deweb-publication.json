@@ -1,0 +1,105 @@
+{
+  "kind": "DeWEB publication (mainnet, verified)",
+  "chainId": 196,
+  "approval": "docs/deweb-approval.json",
+  "reviewedCommit": "06909a3ab26b513b7bab4ccb547727080c642d28",
+  "container": "0x2a9dfb568641B6Ae29957571D4450b2faC0928E9",
+  "circuitId": 43,
+  "processor": "0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355",
+  "name": "43.2.272.tape",
+  "path": "/index.html",
+  "size": 38521,
+  "chunks": 4,
+  "sha256": "0x844c71c474a762e75b003adde81fef76eda3f6ba9c3379d3dec9b91bcc92fb87",
+  "readback": {
+    "method": "SiteRegistry.readRange (12,000-byte ranges) and read(); byte-identical to node protocol/build-web.mjs output",
+    "block": 77867831
+  },
+  "resolution": {
+    "isLive": true,
+    "fallbackPath": "/index.html",
+    "verifiedBy": "on-chain resolver calls; TapeKit browser visit not independently confirmed"
+  },
+  "binding": {
+    "months": 12,
+    "bindBlock": 77867756,
+    "bindTimestamp": 1796636792,
+    "paidUntil": 1827740792,
+    "expiresUtc": "2027-12-02T09:46:32Z",
+    "termSeconds": 31104000,
+    "feeWei": "0"
+  },
+  "transactions": [
+    {
+      "event": "mined",
+      "ok": true,
+      "step": 1,
+      "hash": "0x1caf4ef4da582db7452dea3da6b2f5666fbe5aebbfd6d9e1a93279c8c70378fd",
+      "block": 77860229,
+      "gasUsed": "167244",
+      "costWei": "80003344880167244"
+    },
+    {
+      "event": "mined",
+      "ok": true,
+      "step": 2,
+      "hash": "0x4bfac83ca9f7e481cbe26ad45aa305236efee12fd5f02bb27079ff871e222a87",
+      "block": 77860622,
+      "gasUsed": "2906775",
+      "costWei": "58135502906775"
+    },
+    {
+      "event": "mined",
+      "ok": true,
+      "step": 3,
+      "hash": "0x856f75a0f1461d09214fa56afbf77ec4f8701a107e5995a3fcd5d56994fe7b3d",
+      "block": 77862382,
+      "gasUsed": "2764470",
+      "costWei": "55289402764470"
+    },
+    {
+      "event": "mined",
+      "ok": true,
+      "step": 4,
+      "hash": "0x26dfbcdea3ef2ff34500f5c43ea49cfb9700d1948a6d6089a2ad0acfdd8162e8",
+      "block": 77864808,
+      "gasUsed": "2764470",
+      "costWei": "55289402764470"
+    },
+    {
+      "event": "mined",
+      "ok": true,
+      "step": 5,
+      "hash": "0xfbe83114db9f89a9c9ca712f921b6fcd5b4ded2e76c652752812d3e750159541",
+      "block": 77865163,
+      "gasUsed": "710287",
+      "costWei": "14205740710287"
+    },
+    {
+      "event": "mined",
+      "ok": true,
+      "step": 6,
+      "hash": "0x4365abae87ad073b554f8750ab556b370a3c286dc341759c68d41aaf37d3e523",
+      "block": 77867143,
+      "gasUsed": "114250",
+      "costWei": "2285000114250"
+    },
+    {
+      "event": "mined",
+      "ok": true,
+      "step": 7,
+      "hash": "0xa6d0ed81ec1f80b0bef0df018e76c46089fa5c6adafa7ce9cf3f952bd20dd8d5",
+      "block": 77867756,
+      "gasUsed": "185838",
+      "costWei": "3716760185838"
+    }
+  ],
+  "totalCostWei": "80192266689613334",
+  "approvedMaximumWei": "80585162650000000",
+  "ambiguity": "Step 3 first broadcast failed locally (fetch failed); reconciled read-only (unknown to node, nonce unused), marked dropped with owner approval, re-signed identically (same hash) and mined once.",
+  "deployerAfter": {
+    "balanceWei": "829551023693552",
+    "nonce": 32
+  },
+  "rendering": "Mainnet read-back bytes rendered in Chromium: C01 — Authorization, 31 circuits, evidence table, 0 replacement characters, 0 external requests."
+}

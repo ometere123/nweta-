@@ -16,8 +16,9 @@ Judge entry: https://nweta.vercel.app/judge. Evidence with labels: [submission e
     - The brake was reset, and the agent revoked its authority.
   - 32 of 32 replayed circuit evaluations match.
 - **Live in production.** Sign-in (Privy), Supabase persistence, the hosted read-only MCP server, and the Proof explorer with all 12 indexed events (refreshed every 5 minutes by Supabase Cron).
-- **Fork-tested only.** x402 cross-challenge replay rejection, interrupted-payment recovery at six points, and the DeWEB upload.
-- **Switched off now.** Settlement and x402. The agreement is revoked but **not closed**: 0.28 USDC remains until the owner calls `close()` after 2026-12-20 16:00 UTC. DeWEB and TapeSend are not published.
+- **Published on DeWEB.** The Proof laboratory is stored in circuit 43’s container `0x2a9dfb568641B6Ae29957571D4450b2faC0928E9` as 38,521 bytes (SHA-256 `0x844c…fb87`), read back byte for byte. It is bound to `43.2.272.tape` until 2027-12-02, and resolution is verified on chain. A TapeKit browser visit has not been confirmed.
+- **Fork-tested only.** x402 cross-challenge replay rejection, interrupted-payment recovery at six points, plus the DeWEB executor’s interruption cases.
+- **Switched off now.** Settlement and x402. The agreement is revoked but **not closed**: 0.28 USDC remains until the owner calls `close()` after 2026-12-20 16:00 UTC. TapeSend is gated.
 
 ## Demo video recording plan (under three minutes)
 
@@ -37,8 +38,9 @@ Judge entry: https://nweta.vercel.app/judge. Evidence with labels: [submission e
 | 4 | 1:05–1:30 | Mainnet | `/proof`: the 0.21 refusal over the cap and the latched brake refusing 0.01 | "It tried to pay over its cap. The circuit refused, and the brake latched. Nothing moves until the owner resets it." |
 | 5 | 1:30–1:50 | Production | The `/agreements` approval box; the approval receipt | "Larger payments need a person. The approver signed one exact intent, and it could be spent only once." |
 | 6 | 1:50–2:10 | Mainnet | The x402 purchase receipt plus `step5-x402-resume.jsonl` | "Agents can buy paid resources by x402. When the seller made it wait for finality, it resumed with the same payment instead of paying twice." |
-| 7 | 2:10–2:35 | Mainnet | Terminal: `npx @nweta/cli@0.1.0 verify` on one decision, then `replay-summary.txt` showing 32/32 | "Every decision carries its inputs and state. Anyone can replay it against the live circuits: 32 of 32 evaluations match." |
-| 8 | 2:35–2:55 | Production | Proof explorer with 12 events, ending on "revoked, not closed"; closing card | "The agent revoked its authority; the remaining 0.28 returns to the owner when the term ends. Nweta: money on your terms." |
+| 7 | 2:10–2:30 | Mainnet | Terminal: `npx @nweta/cli@0.1.0 verify` on one decision, then `replay-summary.txt` showing 32/32 | "Every decision carries its inputs and state. Anyone can replay it against the live circuits: 32 of 32 evaluations match." |
+| 8 | 2:30–2:45 | Mainnet | Terminal: `node protocol/deweb-exec.mjs verify` (38,521 bytes, SHA-256 `0x844c…fb87`, `isLive` true, expiry 2027-12-02), then the page rendered from the bytes read back | "The Proof laboratory itself lives on X Layer: 38,521 bytes in circuit 43’s container, read back byte for byte and bound to 43.2.272.tape for a year." |
+| 9 | 2:45–2:58 | Production | Proof explorer with 12 events, ending on "revoked, not closed"; closing card | "The agent revoked its authority; the remaining 0.28 returns to the owner when the term ends. Nweta: money on your terms." |
 
 **After recording**
 - Check that every label matches [SUBMISSION-EVIDENCE.md](SUBMISSION-EVIDENCE.md), the cut runs under 3:00, and captions are included.
@@ -56,15 +58,34 @@ Judge entry: https://nweta.vercel.app/judge. Evidence with labels: [submission e
 | --- | --- |
 | User value and commercial potential | Accessible review plus bounded agent delegation; the hypothesis above |
 | Innovation | Mutually accepted terms, stateful LATCH protection and exact decision replay |
-| Ecosystem integration | Six registered TapeOut circuits on X Layer evaluated on the same chain as settlement |
+| Ecosystem integration | Six registered TapeOut circuits on X Layer, evaluated on the same chain as settlement; the Proof laboratory published on DeWEB (`43.2.272.tape`) |
 | Product readiness and experience | Live sign-in and persistence, agent acceptance, Proof replay and the judge page |
 | Video | The recording plan above, under three minutes, with every shot labelled |
+
+## Submission instructions (the owner submits)
+
+1. **Record the video** from the plan above. Upload it unlisted and check the cut runs under 3:00.
+2. **Fill in the official form** ([criteria](https://web3.okx.com/xlayer/build-x-series)):
+   - Project: Nweta. Tagline: Money on your terms.
+   - Judge URL: https://nweta.vercel.app/judge
+   - Repository: the `main` branch at the final commit
+   - Video: the link from step 1
+   - Evidence: [SUBMISSION-EVIDENCE.md](SUBMISSION-EVIDENCE.md)
+3. **Cite the on-chain identifiers:**
+   - Processor `0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355`, circuits 38–43
+   - Agreement account `0xa10Ee1fDCB412e5e5B65C79644A1FAA248E741e2`
+   - DeWEB container `0x2a9dfb568641B6Ae29957571D4450b2faC0928E9` and the name `43.2.272.tape`
+4. **State the limits plainly:**
+   - Settlement and x402 are switched off after the controlled demonstration.
+   - The agreement is revoked but not closed.
+   - The TapeKit browser visit is unconfirmed, and TapeSend is gated.
+   - There is no independent audit.
 
 ## Before submitting
 
 - Record the video from the plan above.
 - Attach the judge URL, the repository commit and the [submission evidence](SUBMISSION-EVIDENCE.md).
-- If the owner approves and publishes DeWEB, add its container and `43.2.272.tape` resolution. Otherwise, state that it is unpublished.
+- DeWEB is published; cite its container, `43.2.272.tape` and the seven transactions in the [deployment journal](DEPLOYMENT-JOURNAL.md).
 - The owner submits the entry. It has not been submitted.
 
 [Official judging and submission criteria](https://web3.okx.com/xlayer/build-x-series)

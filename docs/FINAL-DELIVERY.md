@@ -20,7 +20,7 @@ Nweta provides shared programmable financial policy and agreement infrastructure
 | Pay and Studio | Existing Pay flow and local policy laboratory remain available. Shared agreement and authoring interfaces need integration. |
 | Library and Proof | Local catalog and pinned-block tooling exist. Judge-facing historical decision replay and live evidence are pending. |
 | Developers | Local SDK, CLI and read-only MCP exist. Typed packaging, broader interoperability tests and publication are pending. |
-| Ecosystem | DeWEB publication planning and read-back code exist. Live DeWEB, TapeKit, TapeSend, FabX, TapeCode and x402 evidence is pending. |
+| Ecosystem | DeWEB is published on mainnet and read back (container `0x2a9d…28E9`, `43.2.272.tape`). A TapeKit browser visit is unconfirmed. Live x402 evidence is in the deployment journal. TapeSend, FabX and TapeCode are not live. |
 | Deployment | C01 passed on a fork. Mainnet OrderGuard reports six NAND held by the deployer and its circuit counter remains 34 at the latest check. A mainnet C01 receipt has yet to be verified. Expanded registration and deployment need their own owner approval. |
 | Security | Builder-controlled demonstration accounts only. Upgradeable processor dependencies and outage behavior require explicit review. Independent audit and customer custody remain outside the demonstration. |
 

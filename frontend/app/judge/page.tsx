@@ -15,9 +15,10 @@ const modules=[
 ];
 const evidence=[
   ["Live on mainnet","Six registered circuits, and one deployed agreement account (0xa10E…41e2) that made 8 real USDC decisions: 0.22 USDC paid, 3 refused, all replayable on the Proof page."],
+  ["Published on DeWEB","The Proof laboratory is stored on X Layer in circuit 43’s container (0x2a9d…28E9) as 38,521 bytes with SHA-256 0x844c…fb87, read back byte for byte, and bound to 43.2.272.tape until 2 December 2027. Resolution is verified on chain; a TapeKit browser visit has not been independently confirmed."],
   ["Live in production","Sign-in, saved preferences, contacts and drafts, with each person’s data isolated, plus a read-only MCP server for agents."],
   ["Local simulation","The policy lab and Studio evaluate circuits in your browser."],
-  ["Fork-rehearsed","Recovery, x402 replay rejection and interruption cases, and the DeWEB publication ran on local X Layer forks."],
+  ["Fork-rehearsed","Interrupted-payment recovery and x402 cross-challenge replay rejection ran on local X Layer forks."],
   ["Switched off","After the controlled demonstration the agent revoked its authority and settlement was switched off again. Payments on this site are not live; the agreement stays open, holding 0.28 USDC, until its owner closes it after expiry."],
 ];
 

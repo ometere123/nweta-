@@ -485,7 +485,11 @@ The owner approved the revised DeWEB proposal at commit `06909a3ab26b513b7bab4cc
 | --- | --- | --- | --- | --- |
 | 1 `open(processor, 43)` | `0x1caf4ef4da582db7452dea3da6b2f5666fbe5aebbfd6d9e1a93279c8c70378fd` | 77,860,229 | 80,003,344,880,167,244 (0.08 OKB fee + gas) | Success, canonical. `isOpened` and `isOpenedContainer` are true; the token is (196, processor, 43). |
 | 2 `putFile` (chunk 0) | `0x4bfac83ca9f7e481cbe26ad45aa305236efee12fd5f02bb27079ff871e222a87` | 77,860,622 | 58,135,502,906,775 | Success, canonical. 1 chunk; bytes 0–11,999 match; declared hash `0x844c…fb87`. |
-| 3 `appendChunk(1)` | `0x856f75a0f1461d09214fa56afbf77ec4f8701a107e5995a3fcd5d56994fe7b3d` (signed, nonce 27) | — | — | **Ambiguous:** the broadcast request failed ("fetch failed"). |
+| 3 `appendChunk(1)` | `0x856f75a0f1461d09214fa56afbf77ec4f8701a107e5995a3fcd5d56994fe7b3d` | 77,862,382 | 55,289,402,764,470 | Success, canonical. 2 chunks; bytes 0–23,999 match. The first broadcast was ambiguous (see below). |
+| 4 `appendChunk(2)` | `0x26dfbcdea3ef2ff34500f5c43ea49cfb9700d1948a6d6089a2ad0acfdd8162e8` | 77,864,808 | 55,289,402,764,470 | Success, canonical. 3 chunks; bytes 0–35,999 match. |
+| 5 `appendChunk(3)` | `0xfbe83114db9f89a9c9ca712f921b6fcd5b4ded2e76c652752812d3e750159541` | 77,865,163 | 14,205,740,710,287 | Success, canonical. 4 chunks; all 38,521 bytes match; SHA-256 `0x844c…fb87`. |
+| 6 `setFallback` | `0x4365abae87ad073b554f8750ab556b370a3c286dc341759c68d41aaf37d3e523` | 77,867,143 | 2,285,000,114,250 | Success, canonical. `fallbackPath` is `/index.html`. |
+| 7 `bind(name, container, 12)` | `0xa6d0ed81ec1f80b0bef0df018e76c46089fa5c6adafa7ce9cf3f952bd20dd8d5` | 77,867,756 | 3,716,760,185,838 | Success, canonical. `isLive` is true; `paidUntil` is 1827740792 (2027-12-02 09:46:32 UTC); value 0. |
 
 **Step 3 reconciliation (read-only)**
 - After more than 4 minutes, the node returns no receipt and no transaction for the hash.
@@ -493,3 +497,14 @@ The owner approved the revised DeWEB proposal at commit `06909a3ab26b513b7bab4cc
 - `chunksOf` still lists 1 chunk, and the balance is unchanged at 960,337,330,232,867 wei.
 - `reconcile`, run without the override, reports: not mined, not in the mempool, nonce unused.
 - Not resent. Awaiting the owner's decision on the dropped-transaction override.
+
+**Step 3 resolution.** With the owner's approval, the unbroadcast signature was marked dropped (nonce 27 unused, unknown to the node). The re-signed transaction is byte-identical: the same key and the same fields give the same hash, `0x856f…7b3d`. It mined once.
+
+**Publication result**
+- 7 of 7 transactions succeeded and are canonical.
+- Total cost: 80,192,266,689,613,334 wei (0.080192266689613334 OKB), against the approved maximum of 80,585,162,650,000,000.
+- Deployer afterwards: 829,551,023,693,552 wei, nonce 32.
+- `node protocol/deweb-exec.mjs verify` passed. It confirmed every byte, the SHA-256 through `read()`, `isLive`, the fallback, and expiry 2027-12-02 09:46:32 UTC, which is 31,104,000 s after the bind block.
+- The bytes read back from mainnet rendered in Chromium.
+- No TapeKit browser visit has been confirmed.
+- Record: [deweb-publication.json](deweb-publication.json).

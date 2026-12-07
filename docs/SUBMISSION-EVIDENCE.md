@@ -22,6 +22,20 @@ Nothing here claims an audit or accessibility conformance.
 | Human approval | The approver's Privy embedded wallet approved one exact intent from the production `/agreements` page (`0xe4504f36…3752`). Gas was pinned at 67,151 or less, with a 0.05 gwei maximum fee. |
 | Agreement state | Accepted, **revoked** (agent authority ended) and **not closed**. 0.28 USDC stays in the account. After 2026-12-20 16:00 UTC, the owner can call `close()` to return it. |
 
+## DeWEB publication (mainnet)
+
+| Item | Evidence |
+| --- | --- |
+| Container | `0x2a9dfb568641B6Ae29957571D4450b2faC0928E9`, opened for circuit 43 on processor 272 |
+| Content | `/index.html`: 38,521 bytes in 4 chunks, `text/html`, SHA-256 `0x844c71c474a762e75b003adde81fef76eda3f6ba9c3379d3dec9b91bcc92fb87`. Every byte was read back with `readRange` and `read()` and matches the artifact rebuilt by `node protocol/build-web.mjs`. |
+| Resolution (on chain) | `DomainBinding.isLive("43.2.272.tape", container)` is true, and `fallbackPath` is `/index.html` |
+| Binding | 12 months: `paidUntil` 1827740792, which is 2027-12-02 09:46:32 UTC, 31,104,000 s after the bind block. Fee 0. |
+| Transactions | 7, all successful and canonical. Total cost 80,192,266,689,613,334 wei (0.08 OKB container fee plus 0.000192 OKB gas), within the approved 80,585,162,650,000,000. |
+| Rendering | The bytes read back from mainnet rendered in Chromium with no external requests |
+| Not established | A TapeKit browser visit to `43.2.272.tape`. No public gateway URL is documented. |
+
+Full record: [deweb-publication.json](deweb-publication.json); transaction list: [deployment journal](DEPLOYMENT-JOURNAL.md).
+
 ## x402: live versus fork-tested
 
 | Kind | What | Evidence |
@@ -55,7 +69,7 @@ No live replay-rejection test was run, and none is claimed.
 
 ## Not done, or not live
 
-- **DeWEB:** proposal ready ([FINAL-PROPOSALS.md](FINAL-PROPOSALS.md#deweb-publication-proposal)) but not approved, funded or published.
+- **TapeKit browser visit:** the DeWEB publication is verified on chain, but nobody has yet loaded `43.2.272.tape` through a TapeKit gateway.
 - **TapeSend:** gated.
 - **Hackathon entry:** not submitted.
 - **Settlement and x402:** switched off. The agreement is revoked but not closed.

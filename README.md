@@ -99,7 +99,7 @@ A human principal deploys a fixed-term account with a token, agent, separate app
 | Computation | TapeOut TAP-02 |
 | Settlement | X Layer, chain ID 196 |
 | Contracts | Solidity 0.8.28, Foundry |
-| Publication | DeWEB candidate; TapeKit access pending |
+| Publication | DeWEB: published on X Layer (container `0x2a9dfb568641B6Ae29957571D4450b2faC0928E9`, `43.2.272.tape`, SHA-256 `0x844c…fb87`, bound until 2027-12-02); TapeKit browser visit not independently confirmed |
 | Quality | Node test runner, TypeScript, Playwright, axe-core, Forge, GitHub Actions |
 
 ## Circuit library
@@ -247,7 +247,7 @@ These tests do not establish mainnet execution, independent audit or full SDK/MC
 | Stage 3 (descriptors and account) | Hardened executor and verifier, fork-tested 8/8; awaiting owner approval |
 | Supabase / Privy | Live in production; migrations 0001–0007 applied |
 | x402 | Implemented and verified against production storage; route disabled |
-| DeWEB | Build and publication/read-back tooling; refresh pending |
+| DeWEB | Published and read back on mainnet; see [deweb-publication.json](docs/deweb-publication.json) |
 | TapeSend, FabX, TapeCode | Not implemented |
 
 Generate netlists, check actual processor implementations, fee denomination and supply, and rehearse registration on a fork using [the fee planner](scripts/plan-policy-registration.sh). Register children before generating final REF bytes from confirmed receipt IDs. Verify metadata, byte hashes and outputs. Dry-run [DeployPolicy.s.sol](contracts/script/DeployPolicy.s.sol) with verified descriptor and token configuration; use keccak256 netlist hashes, not SHA-256 artifact hashes.
