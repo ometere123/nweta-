@@ -1,0 +1,333 @@
+{
+  "forkBlock": "77857311",
+  "container": "0x2a9dfb568641B6Ae29957571D4450b2faC0928E9",
+  "name": "43.2.272.tape",
+  "verify": {
+    "verified": true,
+    "container": "0x2a9dfb568641B6Ae29957571D4450b2faC0928E9",
+    "name": "43.2.272.tape",
+    "sha256": "0x1ba3070e4118ff6758171012e3a96d81c3e4723ebfdfbcf55ee37af28da38f29",
+    "size": 38521,
+    "chunks": 4,
+    "fallbackPath": "/index.html",
+    "isLive": true,
+    "readbackBlock": "0x4a40227",
+    "bindingPaidUntil": "1799218458",
+    "bindingExpiresUtc": "2027-01-06T06:54:18.000Z",
+    "secondsRemaining": "2592000",
+    "renewal": "Before expiry the owner calls DomainBinding.bind(\"43.2.272.tape\", container, months) with value monthlyFee() x months (0 today, set by the DomainBinding owner); up to MAX_AHEAD (120 months) ahead. Content stays in SiteRegistry after expiry; only isLive turns false."
+  },
+  "bindingTermSeconds": "2592000",
+  "liveAfterExpiry": "false",
+  "transactionsMined": 7,
+  "spentWei": "80111636104212357",
+  "approvedMaximumWei": "80585163350000000",
+  "fundedExactlyMaximumWei": true,
+  "remainingWei": "473527245787643",
+  "onchainHtml": "C:\\Users\\USER\\AppData\\Local\\Temp\\deweb-exec-3PVRo2\\onchain.html",
+  "evidence": [
+    {
+      "label": "refuses without approval",
+      "args": "step 1 --dry-run",
+      "exit": 1,
+      "result": "No owner approval record (C:\\Users\\USER\\AppData\\Local\\Temp\\deweb-exec-3PVRo2\\missing.json). Nothing can be signed before the owner approves this exact proposal."
+    },
+    {
+      "label": "refuses a tampered artifact",
+      "args": "step 1 --dry-run",
+      "exit": 1,
+      "result": "The artifact hash differs from the proposal"
+    },
+    {
+      "label": "refuses fork override against a non-fork RPC",
+      "args": "status",
+      "exit": 1,
+      "result": "NWETA_DEWEB_FORK_OWNER is allowed on a local Anvil fork only"
+    },
+    {
+      "label": "refuses step 2 before step 1",
+      "args": "step 2 --dry-run",
+      "exit": 1,
+      "result": "On-chain state says the next step is 1, not 2"
+    },
+    {
+      "label": "status before",
+      "args": "status",
+      "exit": 0,
+      "result": "ok"
+    },
+    {
+      "label": "step 1 dry run",
+      "args": "step 1 --dry-run",
+      "exit": 0,
+      "result": "ok"
+    },
+    {
+      "label": "step 1 interrupted after signing",
+      "args": "step 1",
+      "exit": 3,
+      "result": "FAULT after-sign (fork rehearsal): not broadcast."
+    },
+    {
+      "label": "refuses to continue with an unresolved signature",
+      "args": "step 1",
+      "exit": 1,
+      "result": "Unresolved signed transaction; do not resend. Wait and run reconcile: [{\"step\":1,\"hash\":\"0x837eee1c7977a73fc8b95db9ae824b92fb8cb9ae6dd626bbcca76099ab8a1c1c\",\"mined\":false,\"status\":null,\"inMempool\":false,\"nonceUsed\":false}]"
+    },
+    {
+      "label": "reconcile: signed but never broadcast",
+      "args": "reconcile",
+      "exit": 0,
+      "result": "ok"
+    },
+    {
+      "label": "step 1 (container opened, 0.08 OKB)",
+      "args": "step 1",
+      "exit": 0,
+      "result": "ok"
+    },
+    {
+      "label": "refuses a second container payment",
+      "args": "step 1",
+      "exit": 1,
+      "result": "On-chain state says the next step is 2, not 1 (step 1 is already complete)"
+    },
+    {
+      "label": "step 2 putFile",
+      "args": "step 2",
+      "exit": 0,
+      "result": "ok"
+    },
+    {
+      "label": "step 3 interrupted after broadcast",
+      "args": "step 3",
+      "exit": 3,
+      "result": "FAULT after-broadcast (fork rehearsal): exiting before the receipt."
+    },
+    {
+      "label": "refuses step 4 while step 3 is pending",
+      "args": "step 4",
+      "exit": 1,
+      "result": "Unresolved signed transaction; do not resend. Wait and run reconcile: [{\"step\":3,\"hash\":\"0x3b0e2aa35088d3efa454ce63b7c3c362038706d60faa067f38fe54f854afeb94\",\"mined\":false,\"status\":null,\"inMempool\":true,\"nonceUsed\":false}]"
+    },
+    {
+      "label": "refuses to re-sign step 3 while pending",
+      "args": "step 3",
+      "exit": 1,
+      "result": "Unresolved signed transaction; do not resend. Wait and run reconcile: [{\"step\":3,\"hash\":\"0x3b0e2aa35088d3efa454ce63b7c3c362038706d60faa067f38fe54f854afeb94\",\"mined\":false,\"status\":null,\"inMempool\":true,\"nonceUsed\":false}]"
+    },
+    {
+      "label": "reconcile: broadcast and mined",
+      "args": "reconcile",
+      "exit": 0,
+      "result": "ok"
+    },
+    {
+      "label": "refuses to resend chunk 1",
+      "args": "step 3",
+      "exit": 1,
+      "result": "On-chain state says the next step is 4, not 3 (step 3 is already complete)"
+    },
+    {
+      "label": "step 4 appendChunk",
+      "args": "step 4",
+      "exit": 0,
+      "result": "ok"
+    },
+    {
+      "label": "lost journal: refuses completed chunk 2",
+      "args": "step 4",
+      "exit": 1,
+      "result": "On-chain state says the next step is 5, not 4 (step 4 is already complete)"
+    },
+    {
+      "label": "step 5 appendChunk (resumed upload completes)",
+      "args": "step 5",
+      "exit": 0,
+      "result": "ok"
+    },
+    {
+      "label": "step 6 setFallback",
+      "args": "step 6",
+      "exit": 0,
+      "result": "ok"
+    },
+    {
+      "label": "step 7 bind one month",
+      "args": "step 7",
+      "exit": 0,
+      "result": "ok"
+    },
+    {
+      "label": "refuses an eighth transaction",
+      "args": "step 7",
+      "exit": 1,
+      "result": "All seven steps are already complete"
+    },
+    {
+      "label": "verify readback, resolution and expiry",
+      "args": "verify",
+      "exit": 0,
+      "result": "ok"
+    }
+  ],
+  "journal": [
+    {
+      "event": "signed",
+      "step": 1,
+      "hash": "0x837eee1c7977a73fc8b95db9ae824b92fb8cb9ae6dd626bbcca76099ab8a1c1c",
+      "from": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "nonce": "50",
+      "valueWei": "80000000000000000",
+      "ceilingWei": "80010164850000000",
+      "proposalSha256": "4c2439e65a86c49eb600a93890ee8d2f250a97331ca861ad0a2e93f25fef4dc4",
+      "artifactSha256": "0x1ba3070e4118ff6758171012e3a96d81c3e4723ebfdfbcf55ee37af28da38f29"
+    },
+    {
+      "event": "dropped",
+      "step": 1,
+      "hash": "0x837eee1c7977a73fc8b95db9ae824b92fb8cb9ae6dd626bbcca76099ab8a1c1c",
+      "reason": "not known to the node and nonce unused"
+    },
+    {
+      "event": "signed",
+      "step": 1,
+      "hash": "0x837eee1c7977a73fc8b95db9ae824b92fb8cb9ae6dd626bbcca76099ab8a1c1c",
+      "from": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "nonce": "50",
+      "valueWei": "80000000000000000",
+      "ceilingWei": "80010164850000000",
+      "proposalSha256": "4c2439e65a86c49eb600a93890ee8d2f250a97331ca861ad0a2e93f25fef4dc4",
+      "artifactSha256": "0x1ba3070e4118ff6758171012e3a96d81c3e4723ebfdfbcf55ee37af28da38f29"
+    },
+    {
+      "event": "mined",
+      "ok": true,
+      "step": 1,
+      "hash": "0x837eee1c7977a73fc8b95db9ae824b92fb8cb9ae6dd626bbcca76099ab8a1c1c",
+      "block": 77857313,
+      "gasUsed": "167244",
+      "costWei": "80002568697251120"
+    },
+    {
+      "event": "signed",
+      "step": 2,
+      "hash": "0x3f8a37030f52964909acddcfc70d7e519216fa2d849a8527044c77ee4408c89b",
+      "from": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "nonce": "51",
+      "valueWei": "0",
+      "ceilingWei": "176961250000000",
+      "proposalSha256": "4c2439e65a86c49eb600a93890ee8d2f250a97331ca861ad0a2e93f25fef4dc4",
+      "artifactSha256": "0x1ba3070e4118ff6758171012e3a96d81c3e4723ebfdfbcf55ee37af28da38f29"
+    },
+    {
+      "event": "mined",
+      "ok": true,
+      "step": 2,
+      "hash": "0x3f8a37030f52964909acddcfc70d7e519216fa2d849a8527044c77ee4408c89b",
+      "block": 77857314,
+      "gasUsed": "2906787",
+      "costWei": "39073513380642"
+    },
+    {
+      "event": "signed",
+      "step": 3,
+      "hash": "0x3b0e2aa35088d3efa454ce63b7c3c362038706d60faa067f38fe54f854afeb94",
+      "from": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "nonce": "52",
+      "valueWei": "0",
+      "ceilingWei": "168287600000000",
+      "proposalSha256": "4c2439e65a86c49eb600a93890ee8d2f250a97331ca861ad0a2e93f25fef4dc4",
+      "artifactSha256": "0x1ba3070e4118ff6758171012e3a96d81c3e4723ebfdfbcf55ee37af28da38f29"
+    },
+    {
+      "event": "mined",
+      "ok": true,
+      "step": 3,
+      "hash": "0x3b0e2aa35088d3efa454ce63b7c3c362038706d60faa067f38fe54f854afeb94",
+      "block": 77857315,
+      "costWei": "32644000721640",
+      "via": "reconcile"
+    },
+    {
+      "event": "signed",
+      "step": 4,
+      "hash": "0x37337d494ae3bef8ff59347c5dee82bb5116913eba648ea132a83e52ae205872",
+      "from": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "nonce": "53",
+      "valueWei": "0",
+      "ceilingWei": "168287600000000",
+      "proposalSha256": "4c2439e65a86c49eb600a93890ee8d2f250a97331ca861ad0a2e93f25fef4dc4",
+      "artifactSha256": "0x1ba3070e4118ff6758171012e3a96d81c3e4723ebfdfbcf55ee37af28da38f29"
+    },
+    {
+      "event": "mined",
+      "ok": true,
+      "step": 4,
+      "hash": "0x37337d494ae3bef8ff59347c5dee82bb5116913eba648ea132a83e52ae205872",
+      "block": 77857316,
+      "gasUsed": "2764470",
+      "costWei": "28670934846810"
+    },
+    {
+      "event": "signed",
+      "step": 5,
+      "hash": "0xcded9194612c0e263dd1956d53a23fe8cd089ff99bb4903f156852646123b34c",
+      "from": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "nonce": "54",
+      "valueWei": "0",
+      "ceilingWei": "43226600000000",
+      "proposalSha256": "4c2439e65a86c49eb600a93890ee8d2f250a97331ca861ad0a2e93f25fef4dc4",
+      "artifactSha256": "0x1ba3070e4118ff6758171012e3a96d81c3e4723ebfdfbcf55ee37af28da38f29"
+    },
+    {
+      "event": "mined",
+      "ok": true,
+      "step": 5,
+      "hash": "0xcded9194612c0e263dd1956d53a23fe8cd089ff99bb4903f156852646123b34c",
+      "block": 77857317,
+      "gasUsed": "710287",
+      "costWei": "6469970899511"
+    },
+    {
+      "event": "signed",
+      "step": 6,
+      "hash": "0x0acc1ec97f1a5edddfa200747acdd5e7a6a2ac381cd041626ecbca82ce5df751",
+      "from": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "nonce": "55",
+      "valueWei": "0",
+      "ceilingWei": "6936100000000",
+      "proposalSha256": "4c2439e65a86c49eb600a93890ee8d2f250a97331ca861ad0a2e93f25fef4dc4",
+      "artifactSha256": "0x1ba3070e4118ff6758171012e3a96d81c3e4723ebfdfbcf55ee37af28da38f29"
+    },
+    {
+      "event": "mined",
+      "ok": true,
+      "step": 6,
+      "hash": "0x0acc1ec97f1a5edddfa200747acdd5e7a6a2ac381cd041626ecbca82ce5df751",
+      "block": 77857318,
+      "gasUsed": "114250",
+      "costWei": "911490727250"
+    },
+    {
+      "event": "signed",
+      "step": 7,
+      "hash": "0x01d78ff1134904e97dcdc07457e5fc7cb005b91330cfbcc85e07b3c1da931932",
+      "from": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+      "nonce": "56",
+      "valueWei": "0",
+      "ceilingWei": "11299350000000",
+      "proposalSha256": "4c2439e65a86c49eb600a93890ee8d2f250a97331ca861ad0a2e93f25fef4dc4",
+      "artifactSha256": "0x1ba3070e4118ff6758171012e3a96d81c3e4723ebfdfbcf55ee37af28da38f29"
+    },
+    {
+      "event": "mined",
+      "ok": true,
+      "step": 7,
+      "hash": "0x01d78ff1134904e97dcdc07457e5fc7cb005b91330cfbcc85e07b3c1da931932",
+      "block": 77857319,
+      "gasUsed": "185838",
+      "costWei": "1297496385384"
+    }
+  ]
+}

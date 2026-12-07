@@ -274,3 +274,72 @@ Anyone can check the published content without trusting Nweta:
 3. Run `cast call` on `isLive` and `fallbackPath` as above.
 
 **Not yet available:** a reviewed mainnet DeWEB executor with a journal before broadcast, like `proposal-b.mjs`. It would be built and reviewed before signing. Nothing is signed or funded until the owner approves this proposal.
+
+### DeWEB executor (reviewed, fork-rehearsed; nothing signed)
+
+[`protocol/deweb-exec.mjs`](../protocol/deweb-exec.mjs) is the narrow owner-side executor. It runs one transaction per invocation, and cast signs at its own keystore password prompt. The executor never reads a key or a password.
+
+**Bindings**
+- `docs/deweb-approval.json` must exist and name the reviewed commit `1ea548d36e2f4e48e538b1a574f72e4f364f611f`.
+- It must also hold the SHA-256 of the proposal (`4c2439e6…4dc4`) and of the rehearsal (`f018bbea…1331`) at that commit, the artifact hash, the maximum of 80,585,163,350,000,000 wei and `bindMonths: 1`.
+- The working copies of the proposal and the rehearsal must equal the committed ones.
+- `deweb/index.html` must hash to `0x1ba3…8f29`. `node protocol/build-web.mjs` reproduces it exactly.
+
+**Live checks before every signature**
+- The chain is 196.
+- The runtime code hashes of the ContainerOpener, both proxy implementations and the processor are pinned. Any upgrade stops the executor.
+- Processor 272 is unchanged, and circuit 43 is owned by the signer.
+- The container address equals `accountOf(processor, 43)`.
+- `FEE()` is exactly 0.08 OKB, and `monthlyFee()` is 0.
+- The wiring between SiteRegistry, the opener and DomainBinding is unchanged.
+- The name `43.2.272.tape` is unbound or already bound to our container.
+
+**Transactions**
+- Exactly the seven reviewed steps, in order. Each step's calldata is rebuilt from the artifact and must match the rehearsed calldata byte for byte.
+- On-chain state (`isOpened`, `chunksOf`, `fileInfo` hash, `fallbackPath`, `isLive`) decides the next step. A completed step is never sent again, even if the journal is lost, so the 0.08 OKB container fee cannot be paid twice.
+- Gas is `min(1.2 × estimate, step limit)` with at least 10% headroom. The maximum fee is 0.05 gwei, and the L1 and operator fee bounds are included.
+- Each step must stay within its own maximum, and the running total within the approved maximum.
+- The signed bytes are decoded and checked field by field, including the value. Each transaction is journaled to `docs/deweb-submissions.log` (gitignored) before a single broadcast.
+- An unresolved signature blocks all further steps until `reconcile` settles it from the receipt or the nonce.
+
+**Fork rehearsal** ([deweb-exec-rehearsal.json](deweb-exec-rehearsal.json))
+- 24 of 24 checks passed on an Anvil fork of X Layer. The signer was funded with exactly the approved maximum.
+- Refusals:
+  - no approval record;
+  - a tampered artifact;
+  - the fork override used against mainnet;
+  - steps out of order;
+  - a second container payment;
+  - re-signing while a transaction was pending;
+  - resending a completed chunk after the journal was lost;
+  - an eighth transaction.
+- Recoveries:
+  - interrupted after signing (never broadcast): reconciled as dropped, then re-signed with the same nonce;
+  - interrupted after broadcast (pending): blocked until mined, then reconciled from its receipt, and the upload resumed at the next chunk.
+- Every byte read back matches, and so does the SHA-256 through `read()`.
+- `isLive` is true and `fallbackPath` is `/index.html`. The bytes read back rendered in Chromium with no external requests.
+- Actual fork spend: 80,111,636,104,212,357 wei.
+
+**Binding expiry: not permanent**
+- `bind(name, container, 1)` pays for one `MONTH()`, which is 2,592,000 s (30 days). On the fork, `isLive` turned false after the paid month. The content stays in SiteRegistry; only name resolution lapses.
+- To renew, the owner calls `bind` again with value `monthlyFee() × months`, up to `MAX_AHEAD()` (311,040,000 s, which is 120 months).
+- `monthlyFee()` is 0 today, but the DomainBinding owner (`0xE4fc10592FA8ad7c408B81e99CfC54Ef4B14283d`, not Nweta) can change it. The contract is also an upgradeable proxy.
+
+**TapeKit**
+- No public TapeKit gateway URL is documented, so resolution was verified with the on-chain calls a resolver makes: `isLive`, `fallbackPath` and `read`.
+
+**Funding requirement**
+- Maximum total: 80,585,163,350,000,000 wei.
+- Deployer balance: 2,021,817,713,306,886 wei (nonce 25).
+- **Additional funding required: 78,563,345,636,693,114 wei (0.078563345636693114 OKB).**
+
+**Owner execution, after the final approval record is committed**
+
+```
+node protocol/deweb-exec.mjs status
+node protocol/deweb-exec.mjs step 1 --dry-run
+node protocol/deweb-exec.mjs step 1        # repeat for steps 2 to 7, one at a time, each after its dry run
+node protocol/deweb-exec.mjs verify
+```
+
+If a step is interrupted, run `node protocol/deweb-exec.mjs reconcile` and do not resend.

@@ -248,3 +248,15 @@ No mainnet spending, signing or publication is approved. The original C01 bytes 
 - Settlement and x402 are off. TapeSend is gated. The entry is not submitted.
 - The voice transcription test is pending the owner's run on `/app/voice`.
 - Next: owner approval of the DeWEB proposal, and then a reviewed DeWEB executor.
+
+## 2026-12-07 — Voice fix and DeWEB executor
+
+**Voice**
+- Production cause, most likely: iPhone Chrome (WebKit) records MP4/AAC, and the app uploaded it as `speech.webm`.
+- Fixed in `backend/src/voice.ts`, `frontend/components/experience/recording.ts` and `Voice.tsx`, and deployed (Worker `20f6abae`).
+- The next metered test, with the owner's approval, will report a sanitized category and request ID.
+
+**DeWEB**
+- Executor `protocol/deweb-exec.mjs`, fork rehearsal 24/24 (`docs/deweb-exec-rehearsal.json`).
+- Awaiting the owner's final approval record and funding.
+- Open decision: the reviewed artifact contains three U+FFFD characters (selector labels).
