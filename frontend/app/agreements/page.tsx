@@ -7,8 +7,8 @@ export const metadata={title:"Agreements",description:"Fixed-term financial agre
 
 export default function AgreementPage(){
   return <Shell width="reading">
-    <PageIntro kicker="Nweta Agreements" title="Every spending authority starts with an agreement." lede="An agreement names the owner, the agent and the approver, fixes the recipient and task, sets the financial limits and the validity period, and says when a human must approve. Prepare one in your workspace and test it against the live circuit.">
-      <div className="cta"><Link className="button" href="/app/agreements">Prepare an agreement</Link><Link className="button secondary" href="/demo">See one decide</Link></div>
+    <PageIntro kicker="Nweta Agreements" title="Every spending authority starts with an agreement." lede="An agreement names the owner, the agent and the approver, fixes the recipient and task, sets the financial limits and the validity period, and says when a human must approve. Create your own below and sign each action yourself. The official demonstration agreement is historical and revoked; it cannot be used for new spending.">
+      <div className="cta"><a className="button" href="#shared-agreement">Create an agreement</a><Link className="button secondary" href="/app/agreements">Draft and test first</Link><Link className="button secondary" href="/demo">See one decide</Link></div>
     </PageIntro>
     <WalletProvider><SharedAgreement/></WalletProvider>
   </Shell>;

@@ -363,3 +363,4 @@ a.row:hover,button.row:hover{color:var(--brand);background:none}
 @keyframes shadow{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.86);opacity:.7}}
 @media(prefers-reduced-motion:reduce){.art-hero,.art-doc,.art-node,.hero-shadow{animation:none!important}.art-hero{transform:rotateX(4deg) rotateY(-6deg)}}
 @media(max-width:900px){.hero-stage{overflow:hidden;padding:16px 12px 36px;margin:0 -12px}}
+.landing{overflow-x:clip}

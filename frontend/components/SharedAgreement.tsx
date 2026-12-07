@@ -257,8 +257,8 @@ export function SharedAgreement() {
   }
   const participant = agreement && signer && (same(signer,agreement.owner) || same(signer,agreement.agent));
   return <div className="shared-agreement">
-    <h2>A deployed agreement</h2>
-    <p>Once an agreement account exists on X Layer, this is where its participants review the exact terms before accepting or initiating a protected USDC payment.</p>
+    <h2 id="shared-agreement">Create or open an agreement on X Layer</h2>
+    <p>Connect your own wallet to create an agreement, or open one by address. Its owner, agent and approver each review the exact terms here and sign their own actions: funding, acceptance, approval, payment, revocation and closure. Every write is previewed first, and you pay the network fee in OKB. Nweta has not been independently audited, so fund only what you are prepared to put at risk.</p>
     {!address && <p className="callout">No agreement account is connected here, so there is nothing to accept or pay from. Prepare and save the terms in your workspace, and test them against the live circuit, without spending anything.</p>}
     {address && <button disabled={busy} onClick={()=>void action(()=>open(address))}>Read agreement from X Layer</button>}
     <button className="secondary" disabled={busy} onClick={()=>setShowLookup(value=>!value)}>Open an agreement by address</button>
