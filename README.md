@@ -248,7 +248,7 @@ These tests do not establish mainnet execution, independent audit or full SDK/MC
 | Supabase / Privy | Live in production; migrations 0001–0007 applied |
 | x402 | One live 0.01 USDC purchase by Claude Code on mainnet; route now disabled |
 | DeWEB | Published and read back on mainnet; see [deweb-publication.json](docs/deweb-publication.json) |
-| TapeSend | Integration code exists but is security-gated: the hub implementation differs from the accepted one and its provenance is unverified |
+| TapeSend | Seven public notices of historical demonstration events delivered on mainnet from circuit 43's container to the agreement inbox; hub implementation pinned by owner trust decision ([TAPESEND.md](docs/TAPESEND.md)) |
 | FabX, TapeCode | Not implemented |
 
 Generate netlists, check actual processor implementations, fee denomination and supply, and rehearse registration on a fork using [the fee planner](scripts/plan-policy-registration.sh). Register children before generating final REF bytes from confirmed receipt IDs. Verify metadata, byte hashes and outputs. Dry-run [DeployPolicy.s.sol](contracts/script/DeployPolicy.s.sol) with verified descriptor and token configuration; use keccak256 netlist hashes, not SHA-256 artifact hashes.
@@ -261,7 +261,7 @@ See [protocol runbook](docs/PROTOCOL-V2.md) and [baseline deployment guide](docs
 
 Unaudited contracts: controlled demonstration funds only after explicit approval. Processor implementations are upgradeable; pinning netlists and checking results reduces but does not remove execution or availability risk. Exact evidence is public; never include personal transcripts or unnecessary financial information. The fixed-term account is not generalized agreement/recovery infrastructure. No gas sponsorship, fiat banking, validated revenue, audited custody or published SDK packages are claimed.
 
-Remaining engineering: broader fuzz/invariant coverage, general policy activation, TapeSend, FabX/TapeCode, npm publication and optional designer royalties. Stage 3 deployment, enabling x402 and any real settlement each need separate owner approval.
+Remaining engineering: broader fuzz/invariant coverage, general policy activation, automatic TapeSend delivery, FabX/TapeCode and optional designer royalties. Re-enabling x402 or settlement needs separate owner approval.
 
 ## Repository
 

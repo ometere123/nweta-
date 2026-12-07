@@ -37,6 +37,7 @@ const evidenceLinks:[string,string,string][]=[
   ["Claude Code transcripts",`https://github.com/ometere123/nweta-/tree/main/docs/proposal-b-agent`,"Unedited stream-json records of the agent’s runs: accept, pay, x402 purchase and the two refusals by its session limits"],
   ["32 matching circuit replays",`${repo}/docs/proposal-b-agent/replay-summary.txt`,"Every decision replayed with npx @nweta/cli@0.1.0 verify; raw outputs in docs/proposal-b-agent/replay"],
   ["DeWEB publication (TapeKit)","https://43-2-272.tapekit.org/proof","The Proof laboratory served from chain by the TapeKit gateway, which reports it verified against chain"],
+  ["TapeSend notices","/proof#notices-h","Seven public notices of the demonstration’s historical events, sent on mainnet from circuit 43’s container; each digest verified in the browser"],
   ["DeWEB publication record",`${repo}/docs/deweb-publication.json`,"Seven receipts, the 38,521-byte readback, SHA-256 and binding expiry"],
   ["Full evidence table",`${repo}/docs/SUBMISSION-EVIDENCE.md`,"Every claim with how it was evidenced"],
 ];
@@ -44,6 +45,7 @@ const packages=["policy-sdk","cli","mcp","tools","signer"];
 const evidence=[
   ["Live on mainnet","Six registered circuits, and one deployed agreement account (0xa10E…41e2) that made 8 real USDC decisions: 0.22 USDC paid, 3 refused, all replayable on the Proof page."],
   ["Published on DeWEB","The Proof laboratory is stored on X Layer in circuit 43’s container (0x2a9d…28E9) as 38,521 bytes with SHA-256 0x844c…fb87, read back byte for byte, and bound to 43.2.272.tape until 2 December 2027. Resolution is verified on chain, and the TapeKit gateway serves it at 43-2-272.tapekit.org/proof and reports it verified against chain. The bare root returns 404 because the file is stored as /index.html."],
+  ["TapeSend notices","Seven public TapeSend messages on mainnet (0.000022725 OKB) announce historical demonstration events to the agreement’s inbox: acceptance, approval required, a verified receipt, the brake activating and resetting, a refusal and the revocation. Each arrived once and its digest verifies. They are not current requests and carry no authority; the hub implementation is trusted by owner decision, not audited."],
   ["Live in production","Sign-in, saved preferences, contacts and drafts, with each person’s data isolated, plus a read-only MCP server for agents."],
   ["Local simulation","The policy lab and Studio evaluate circuits in your browser."],
   ["Fork-rehearsed","Interrupted-payment recovery and x402 cross-challenge replay rejection ran on local X Layer forks."],

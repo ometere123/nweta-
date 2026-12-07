@@ -24,13 +24,14 @@ export function NotificationInbox(){
 
   return <div className="inbox" aria-live="polite">
     <p className="muted">Recipient endpoint <code>{short(endpointOf(TAPESEND.account))}</code> (the agreement account). Sender: circuit 43’s container <code>{short(TAPESEND.container)}</code>, signed by its holder. These notices are <strong>public</strong>: anyone can read them, and they are not encrypted. They carry no authority over money.</p>
+    <p className="callout"><strong>Historical events.</strong> These notices describe events from the completed financial demonstration (6–7 December 2026). They are not current approval requests and do not reflect active agent authority: the agent’s authority is revoked.</p>
     {state.phase==="checking"&&<p role="status">Checking the TapeSend hub implementation on two independent RPC operators…</p>}
     {state.phase==="disabled"&&<p role="alert" className="callout"><strong>TapeSend is disabled.</strong> {state.gate.reason}</p>}
     {state.phase==="error"&&<p role="alert" className="callout">The inbox could not be read: {state.message}. <button type="button" onClick={()=>void load()}>Try again</button></p>}
     {state.phase==="ready"&&<>
       <p className="muted">Hub implementation <code>{short(TAPESEND.acceptedImplementation)}</code> confirmed by {state.gate.reports.length} operators. This implementation is accepted by the owner as a trusted dependency; it is not audited or reproduced from published source.</p>
       {state.messages.length===0
-        ?<p className="callout">No notifications have been sent yet. Seven notices drawn from the indexed mainnet events are prepared and await the owner’s approval.</p>
+        ?<p className="callout">No notifications have been sent yet. </p>
         :<ol className="inbox-list">{state.messages.map(m=><li key={m.index} className="inbox-item">
           <p className="inbox-meta"><strong>{senderLabel(m)}</strong> · message {m.index} · block {m.blockNumber} · {new Date(m.timestamp*1000).toISOString().slice(0,16).replace("T"," ")} UTC</p>
           {m.kind==="sealed"?<p>Encrypted message. Its contents are not shown here.</p>

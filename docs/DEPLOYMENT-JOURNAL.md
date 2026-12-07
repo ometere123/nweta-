@@ -506,7 +506,7 @@ The owner approved the revised DeWEB proposal at commit `06909a3ab26b513b7bab4cc
 - Deployer afterwards: 829,551,023,693,552 wei, nonce 32.
 - `node protocol/deweb-exec.mjs verify` passed. It confirmed every byte, the SHA-256 through `read()`, `isLive`, the fallback, and expiry 2027-12-02 09:46:32 UTC, which is 31,104,000 s after the bind block.
 - The bytes read back from mainnet rendered in Chromium.
-- No TapeKit browser visit has been confirmed.
+- No TapeKit browser visit had been confirmed at the time (later confirmed at https://43-2-272.tapekit.org/proof).
 - Record: [deweb-publication.json](deweb-publication.json).
 
 ## TapeSend notifications: proposal (unsigned)
@@ -532,4 +532,19 @@ The owner approved the revised DeWEB proposal at commit `06909a3ab26b513b7bab4cc
   - Latest and pending nonce are both 34 on two providers.
   - The balance is unchanged at 822,572,243,344,613 wei, and the inbox holds 2 digests.
 - Cause: the guard server closed idle keep-alive connections after 5 s, and the executor reused one. The guard now keeps idle connections for 600 s.
-- **Not resent.** Awaiting the owner's decision.
+- Not resent until the owner approved re-signing at nonce 34.
+
+| Step | Transaction | Block | Gas used | Cost (wei) | Check |
+| --- | --- | --- | --- | --- | --- |
+| 3 Payment verified | `0xd9dbb3657c48271d1496d2a098935be49e258ce245e98e71fba685aab15a3c47` | 77,874,946 | 158,116 | 3,162,320,158,116 | Same hash as the unbroadcast signature; mined once; nonce 34 to 35 |
+| 4 Brake activated | `0x1ab9e0556bd5c7613b34cff357143bb7e6346e58f21ead3e8c2f3cc16644f104` | 77,875,122 | 158,443 | 3,168,860,158,443 | Success; canonical on two providers; nonce 35 to 36 |
+| 5 Refusal | `0x09e76e61e8be6dd0f7ea52537d8d6d3560b4bb038a3b944bc935ebd6ecd47cb7` | 77,875,249 | 156,671 | 3,133,420,156,671 | Success; canonical on two providers; nonce 36 to 37 |
+| 6 Brake reset | `0xbc140c956950b347f5baa562d0cb73a495de0b63d25222f88fe5868bad147cdf` | 77,875,441 | 156,731 | 3,134,620,156,731 | Success; canonical on two providers; nonce 37 to 38 |
+| 7 Revocation | `0x189e4e2c07fc1f6f2f37b3a5aa26ab9227eca1f1fa92029b76c29b69fd1272e5` | 77,875,555 | 157,350 | 3,147,000,157,350 | Success; canonical on two providers; nonce 38 to 39 |
+
+**Result**
+- 7 of 7 transactions succeeded. The guard admitted each one after re-checking the implementation.
+- Total cost 22,725,001,136,250 wei, against the approved 102,020,150,000,000.
+- Deployer afterwards: 806,826,022,557,302 wei, nonce 39.
+- `tapesend-exec.mjs verify` passed: 7 digests, each delivered once. A second provider agrees.
+- Circuit ownership is unchanged. DeWEB and TapeKit work. Settlement and x402 are disabled.

@@ -36,6 +36,18 @@ Nothing here claims an audit or accessibility conformance.
 
 Full record: [deweb-publication.json](deweb-publication.json); transaction list: [deployment journal](DEPLOYMENT-JOURNAL.md).
 
+## TapeSend notices (mainnet)
+
+| Item | Evidence |
+| --- | --- |
+| Sender and recipient | Circuit 43's container `0x2a9d…28E9` (holder unchanged: the deployer) to the agreement endpoint `0x…00c4 ‖ 0xa10E…41e2` on hub `0xe61A…25ee` |
+| Implementation | `0xf6b8…9261`, runtime code hash `0x3857…4b9e`, checked on two operators before signing and again before every broadcast |
+| Transactions | 7 at nonces 32–38, value 0, all successful and canonical on two providers. Total 22,725,001,136,250 wei, against the approved 102,020,150,000,000. |
+| Delivery | Inbox and outbox 0 → 7. All 7 payloads match their stored digests, and each arrived exactly once. Read back on a second provider. |
+| Meaning | Historical events from the completed demonstration; not approval requests, not active authority |
+
+Record: [tapesend-mainnet-verify.json](tapesend-mainnet-verify.json), [TAPESEND.md](TAPESEND.md), [deployment journal](DEPLOYMENT-JOURNAL.md).
+
 ## x402: live versus fork-tested
 
 | Kind | What | Evidence |
@@ -72,7 +84,7 @@ No live replay-rejection test was run, and none is claimed.
 ## Not done, or not live
 
 - **TapeKit root URL:** `/` returns 404; `/proof` works.
-- **TapeSend:** the owner accepted the observed hub implementation as a trusted dependency, pinned by address and code hash on two operators. Notifications are implemented, fork-rehearsed (30/30) and shown on `/proof`; the seven mainnet notices await owner approval ([TAPESEND.md](TAPESEND.md)).
+- **TapeSend:** the hub implementation is trusted by owner decision (pinned address and code hash), not audited or reproduced. Notices are public and historical; automatic delivery is not live.
 - **Voice:** owner-assisted acceptance passed on iPhone in production.
 - **Hackathon entry:** not submitted.
 - **Settlement and x402:** switched off. The agreement is revoked but not closed.

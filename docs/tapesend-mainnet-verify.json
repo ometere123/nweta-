@@ -1,0 +1,85 @@
+{
+  "verified": true,
+  "endpoint": "0x0000000000000000000000c4a10ee1fdcb412e5e5b65c79644a1faa248e741e2",
+  "sender": "0x2a9dfb568641B6Ae29957571D4450b2faC0928E9",
+  "outboxCount": "7",
+  "gate": [
+    {
+      "rpc": "https://rpc.xlayer.tech",
+      "block": "77875694",
+      "implementation": "0xf6b86f44bd039bacc8d3670971d556202d579261",
+      "codeHash": "0x3857c713f83a7659641fffa2e5f10d1e43962954115773d49b01eb815f524b9e"
+    },
+    {
+      "rpc": "https://xlayer.drpc.org",
+      "block": "77875694",
+      "implementation": "0xf6b86f44bd039bacc8d3670971d556202d579261",
+      "codeHash": "0x3857c713f83a7659641fffa2e5f10d1e43962954115773d49b01eb815f524b9e"
+    }
+  ],
+  "messages": [
+    {
+      "step": 1,
+      "inboxIndex": 0,
+      "tx": "0xaac1e5be65ae40e114132c50a80f71bfd4b1803582f8c02f092ec23d4f1bfc22",
+      "block": 77874377,
+      "digest": "0xe7e5c0990aed9f5ced4f81103096acaa347972662811557838b563cd1638723b",
+      "subject": "Agreement accepted",
+      "verified": true
+    },
+    {
+      "step": 2,
+      "inboxIndex": 1,
+      "tx": "0xafaa72efaecd42cf6f660724e163c73edae6b20279a2efff2649c3fb50a5d2ea",
+      "block": 77874613,
+      "digest": "0x8d9a89f7d5cb1ccef3b50b21fcd63ea96407f0dbb51bdcdfc984a480431b3b21",
+      "subject": "Approval required for 0.15 USDC",
+      "verified": true
+    },
+    {
+      "step": 3,
+      "inboxIndex": 2,
+      "tx": "0xd9dbb3657c48271d1496d2a098935be49e258ce245e98e71fba685aab15a3c47",
+      "block": 77874946,
+      "digest": "0x95cb0ae036839a5537c28c03707c1d06be89c8e9660d330934bc4ba231b0edea",
+      "subject": "Payment of 0.15 USDC verified",
+      "verified": true
+    },
+    {
+      "step": 4,
+      "inboxIndex": 3,
+      "tx": "0x1ab9e0556bd5c7613b34cff357143bb7e6346e58f21ead3e8c2f3cc16644f104",
+      "block": 77875122,
+      "digest": "0x81dfbb6c6a98102fa11fc5fb7c4c912b30c23fa8ef643d0804e5f2fa832f79e1",
+      "subject": "Refused 0.21 USDC: financial brake activated",
+      "verified": true
+    },
+    {
+      "step": 5,
+      "inboxIndex": 4,
+      "tx": "0x09e76e61e8be6dd0f7ea52537d8d6d3560b4bb038a3b944bc935ebd6ecd47cb7",
+      "block": 77875249,
+      "digest": "0xa892a01bb1bbc063a666b9e959e97c022a4aa60f7408d09dbe07b7eb2251f5c5",
+      "subject": "Payment of 0.01 USDC refused",
+      "verified": true
+    },
+    {
+      "step": 6,
+      "inboxIndex": 5,
+      "tx": "0xbc140c956950b347f5baa562d0cb73a495de0b63d25222f88fe5868bad147cdf",
+      "block": 77875441,
+      "digest": "0x14ff889d882e58d233affeec2c8f6a5c90e29d4b4d3f4ba60c733a1951d86e88",
+      "subject": "Financial brake reset",
+      "verified": true
+    },
+    {
+      "step": 7,
+      "inboxIndex": 6,
+      "tx": "0x189e4e2c07fc1f6f2f37b3a5aa26ab9227eca1f1fa92029b76c29b69fd1272e5",
+      "block": 77875555,
+      "digest": "0xa12d036432033a8f9141f3748efb5424e593127b1f4a72e57a92c048f4ef77f2",
+      "subject": "Agent authority revoked",
+      "verified": true
+    }
+  ]
+}

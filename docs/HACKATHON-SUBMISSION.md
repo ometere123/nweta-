@@ -18,8 +18,9 @@ Judge entry: https://nweta.vercel.app/judge. Evidence with labels: [submission e
 - **Live in production.** Sign-in (Privy), Supabase persistence, the hosted read-only MCP server, and the Proof explorer with all 12 indexed events (refreshed every 5 minutes by Supabase Cron).
 - **Published on DeWEB.** The Proof laboratory is stored in circuit 43’s container `0x2a9dfb568641B6Ae29957571D4450b2faC0928E9` as 38,521 bytes (SHA-256 `0x844c…fb87`), read back byte for byte. It is bound to `43.2.272.tape` until 2027-12-02, and resolution is verified on chain. The TapeKit gateway serves it at https://43-2-272.tapekit.org/proof and reports it verified against chain; the bare root returns 404 because the file is stored as `/index.html`.
 - **Fork-tested only.** x402 cross-challenge replay rejection, interrupted-payment recovery at six points, plus the DeWEB executor’s interruption cases.
+- **TapeSend notices.** Seven public notices of historical demonstration events (acceptance, approval required, a verified receipt, brake activation, a refusal while latched, brake reset, revocation) were sent on mainnet from circuit 43's DeWEB container to the agreement's TapeSend inbox. All 7 digests verify, each arrived once, cost 0.000022725 OKB. The hub implementation is an owner-accepted trusted dependency, pinned by address and code hash. They are not current approval requests and carry no authority. See [TAPESEND.md](TAPESEND.md).
 - **Voice.** Owner-assisted voice acceptance passed on iPhone in production (record, transcribe, interpret, review).
-- **Switched off now.** Settlement and x402. The agreement is revoked but **not closed**: 0.28 USDC remains until the owner calls `close()` after 2026-12-20 16:00 UTC. TapeSend is security-gated: the hub was upgraded at block 76218561 to an implementation the official TapeKit source does not list.
+- **Switched off now.** Settlement and x402. The agreement is revoked but **not closed**: 0.28 USDC remains until the owner calls `close()` after 2026-12-20 16:00 UTC. TapeSend is live for public notices only; see below.
 
 ## Demo video recording plan (under three minutes)
 
@@ -41,7 +42,7 @@ Judge entry: https://nweta.vercel.app/judge. Evidence with labels: [submission e
 | 6 | 1:50–2:10 | Mainnet | The x402 purchase receipt plus `step5-x402-resume.jsonl` | "Agents can buy paid resources by x402. When the seller made it wait for finality, it resumed with the same payment instead of paying twice." |
 | 7 | 2:10–2:30 | Mainnet | Terminal: `npx @nweta/cli@0.1.0 verify` on one decision, then `replay-summary.txt` showing 32/32 | "Every decision carries its inputs and state. Anyone can replay it against the live circuits: 32 of 32 evaluations match." |
 | 8 | 2:30–2:45 | Mainnet | Terminal: `node protocol/deweb-exec.mjs verify` (38,521 bytes, SHA-256 `0x844c…fb87`, `isLive` true, expiry 2027-12-02), then https://43-2-272.tapekit.org/proof in the browser | "The Proof laboratory itself lives on X Layer: 38,521 bytes in circuit 43’s container, read back byte for byte and bound to 43.2.272.tape for a year." |
-| 9 | 2:45–2:58 | Production | Proof explorer with 12 events, ending on "revoked, not closed"; closing card | "The agent revoked its authority; the remaining 0.28 returns to the owner when the term ends. Nweta: money on your terms." |
+| 9 | 2:45–2:58 | Mainnet | `/proof` Notifications: the seven TapeSend notices with "Digest verified", then the explorer ending on "revoked, not closed"; closing card | "The agent revoked its authority; the remaining 0.28 returns to the owner when the term ends. Nweta: money on your terms." |
 
 **After recording**
 - Check that every label matches [SUBMISSION-EVIDENCE.md](SUBMISSION-EVIDENCE.md), the cut runs under 3:00, and captions are included.
@@ -72,7 +73,7 @@ Judge entry: https://nweta.vercel.app/judge. Evidence with labels: [submission e
 - **Solution:** A person sets exact terms (payee, task, budget, per-payment cap, approval threshold, allowance, end date). The agent's own signer must accept the terms hash. TapeOut circuits evaluate every payment on chain; one violation latches a brake until the owner resets it.
 - **What was demonstrated on mainnet:** a real agreement account holding real USDC. Claude Code accepted, paid 0.03 and bought a 0.01 x402 resource. The owner executed the approved 0.15 (signed by the human approver through Privy), the over-cap refusal and the brake reset. 0.22 USDC paid, 3 refused, 32 of 32 replayed evaluations match.
 - **TapeOut usage:** circuits 38–43 on processor `0x57F319CF056F72F48cF1dbb670F2A3DB007Aa355` (312 NAND, 1 LATCH, a native REF root); the Proof laboratory on DeWEB at `43.2.272.tape`.
-- **Current state, stated plainly:** settlement and hosted x402 are switched off; the public app runs in practice mode; the agreement is revoked but not closed (0.28 USDC until `close()` after 2026-12-20 16:00 UTC); TapeSend is security-gated; no independent audit.
+- **Current state, stated plainly:** settlement and hosted x402 are switched off; the public app runs in practice mode; the agreement is revoked but not closed (0.28 USDC until `close()` after 2026-12-20 16:00 UTC); TapeSend notices are historical and public; the TapeSend hub implementation is trusted by owner decision, not audited; no independent audit.
 
 ## Links
 
@@ -88,6 +89,7 @@ Judge entry: https://nweta.vercel.app/judge. Evidence with labels: [submission e
 | DeWEB via TapeKit | https://43-2-272.tapekit.org/proof (status: https://43-2-272.tapekit.org/.tape/status) |
 | DeWEB record | [deweb-publication.json](deweb-publication.json) |
 | Repository | https://github.com/ometere123/nweta- (`main`) |
+| TapeSend notices | https://nweta.vercel.app/proof#notices-h and [TAPESEND.md](TAPESEND.md) |
 | Evidence | [SUBMISSION-EVIDENCE.md](SUBMISSION-EVIDENCE.md) |
 
 ## Screens to record, in order
@@ -100,7 +102,7 @@ Judge entry: https://nweta.vercel.app/judge. Evidence with labels: [submission e
 6. The x402 receipt `0x280c…18c5` and `step5-x402-resume.jsonl`.
 7. Terminal: `npx @nweta/cli@0.1.0 verify` on one decision; `replay-summary.txt` (32/32).
 8. https://43-2-272.tapekit.org/proof and `/.tape/status` ("verified against chain").
-9. `/proof` ending on "revoked, not closed"; closing card.
+9. `/proof` → Notifications (seven TapeSend notices, "Digest verified", historical label), then the explorer ending on "revoked, not closed"; closing card.
 
 ## Submission checklist
 

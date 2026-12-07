@@ -111,3 +111,4 @@ See [Git history](https://github.com/ometere123/nweta-/commits/main/) for exact 
 - Corrected attribution between Claude Code, the owner and the Privy approver.
 - Judge page: mainnet demonstration section, 13 attributed receipts and complete evidence links.
 - TapeKit gateway verified at /proof; TapeSend provenance recorded and the gate retained.
+- TapeSend: seven public notices of historical demonstration events delivered on mainnet (nonces 32-38, 22,725,001,136,250 wei); inbox on /proof labels them historical.

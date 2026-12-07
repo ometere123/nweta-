@@ -268,3 +268,4 @@ No mainnet spending, signing or publication is approved. The original C01 bytes 
 
 ## 2026-12-07 final closeout
 The closeout corrections, judge evidence, final submission pack ([HACKATHON-SUBMISSION.md](HACKATHON-SUBMISSION.md)) and the TapeSend provenance finding are complete. No transactions were made. Settlement and x402 stay off; TapeSend stays gated. The owner records the video and submits.
+TapeSend: seven owner-approved public notices delivered on mainnet and verified (see docs/TAPESEND.md). This was the final approved expenditure. Automatic delivery is evaluated only.

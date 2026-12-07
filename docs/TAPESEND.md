@@ -1,6 +1,33 @@
 # TapeSend notifications
 
-Status 2026-12-07: implemented and fork-rehearsed. **Nothing has been sent on mainnet.** The seven transactions below await the owner's approval of this exact proposal.
+Status 2026-12-07: **delivered on mainnet.** The owner approved the seven-notice proposal at `2b40a9e` (record: [tapesend-approval.json](tapesend-approval.json)) and signed each transaction at cast's prompt. A local broadcast guard re-checked the implementation before every broadcast.
+
+| Step | Notice (historical event) | Transaction | Block | Gas | Cost (wei) |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Agreement accepted | `0xaac1e5be65ae40e114132c50a80f71bfd4b1803582f8c02f092ec23d4f1bfc22` | 77,874,377 | 190,859 | 3,817,180,190,859 |
+| 2 | Approval required for 0.15 USDC | `0xafaa72efaecd42cf6f660724e163c73edae6b20279a2efff2649c3fb50a5d2ea` | 77,874,613 | 158,080 | 3,161,600,158,080 |
+| 3 | Payment of 0.15 USDC verified | `0xd9dbb3657c48271d1496d2a098935be49e258ce245e98e71fba685aab15a3c47` | 77,874,946 | 158,116 | 3,162,320,158,116 |
+| 4 | Refused 0.21 USDC: brake activated | `0x1ab9e0556bd5c7613b34cff357143bb7e6346e58f21ead3e8c2f3cc16644f104` | 77,875,122 | 158,443 | 3,168,860,158,443 |
+| 5 | Payment of 0.01 USDC refused | `0x09e76e61e8be6dd0f7ea52537d8d6d3560b4bb038a3b944bc935ebd6ecd47cb7` | 77,875,249 | 156,671 | 3,133,420,156,671 |
+| 6 | Financial brake reset | `0xbc140c956950b347f5baa562d0cb73a495de0b63d25222f88fe5868bad147cdf` | 77,875,441 | 156,731 | 3,134,620,156,731 |
+| 7 | Agent authority revoked | `0x189e4e2c07fc1f6f2f37b3a5aa26ab9227eca1f1fa92029b76c29b69fd1272e5` | 77,875,555 | 157,350 | 3,147,000,157,350 |
+
+**Totals**
+- 22,725,001,136,250 wei (0.00002272500113625 OKB), against the approved 102,020,150,000,000 wei. This equals the deployer's balance change.
+- Deployer afterwards: 806,826,022,557,302 wei, nonce 39.
+
+**Checks**
+- Every receipt is canonical, with the same block hash on two providers.
+- Inbox and outbox 0 → 7. All 7 digests verify on both providers, and each notice arrived exactly once ([tapesend-mainnet-verify.json](tapesend-mainnet-verify.json)).
+- Circuits 38–43 are still held by the deployer.
+- DeWEB `isLive` is true, and TapeKit still serves `/proof`.
+- `/health` shows settlement and x402 false, and `/v1/x402/report` returns 404.
+
+**Step 3 recovery.** The first signature never reached the guard: an idle keep-alive connection was closed, so the broadcast failed with "fetch failed". Read-only reconciliation found it unknown to three providers, nonce 34 unused and the balance unchanged. With the owner's approval it was re-signed at the same nonce, producing the byte-identical hash, which mined once.
+
+These notices are **historical events from the completed demonstration**. They are not current approval requests and not active agent authority.
+
+The original proposal follows.
 
 ## Trust decision
 
